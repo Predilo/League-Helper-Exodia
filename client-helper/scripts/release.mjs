@@ -12,10 +12,11 @@ const exePath = path.join(clientHelperDir, 'binary', 'Client Tools.exe');
 const bumpKind = process.argv[2] || 'patch'; // patch | minor | major
 
 function run(cmd, args, cwd = repoRoot, extraEnv = {}) {
-  const res = spawnSync(cmd, args, {
+  const isNpm = cmd === 'npm';
+  const res = spawnSync(isNpm && process.platform === 'win32' ? 'npm.cmd' : cmd, args, {
     cwd,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    shell: isNpm && process.platform === 'win32',
     env: { ...process.env, ...extraEnv },
   });
   if (res.status !== 0) {
