@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -26,10 +26,14 @@ interface DragState {
   fromIndex: number;
   currentIndex: number;
   startY: number;
+  startScrollTop: number;
+  lastClientY: number;
   offsetY: number;
   stride: number;
   pointerId: number;
 }
+
+const AUTO_SCROLL_EDGE_PX = 52;
 
 export const PriorityColumn: React.FC<PriorityColumnProps> = ({
   mode,
@@ -44,8 +48,12 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
   const [query, setQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const dragRef = useRef<DragState | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const itemCountRef = useRef(priorityIds.length);
+  itemCountRef.current = priorityIds.length;
 
   const isBan = mode === 'ban';
   const accentColor = isBan ? '#e04f5f' : '#c89b3c';
@@ -98,11 +106,95 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
     onChangePriority(next);
   };
 
+  const computeDragPosition = useCallback(
+    (base: DragState, clientY: number): DragState => {
+      const listEl = listRef.current;
+      const scrollDelta = listEl ? listEl.scrollTop - base.startScrollTop : 0;
+      const rawOffset = clientY - base.startY + scrollDelta;
+      const count = itemCountRef.current;
+      const minOffset = -base.fromIndex * base.stride;
+      const maxOffset = Math.max(0, count - 1 - base.fromIndex) * base.stride;
+      const clampedOffset = Math.max(minOffset, Math.min(maxOffset, rawOffset));
+      const targetIndex = Math.max(
+        0,
+        Math.min(
+          count - 1,
+          Math.round(base.fromIndex + clampedOffset / base.stride)
+        )
+      );
+
+      return {
+        ...base,
+        lastClientY: clientY,
+        offsetY: clampedOffset,
+        currentIndex: targetIndex,
+      };
+    },
+    []
+  );
+
+  // Smooth frame-rate-independent auto-scroll when dragging near top/bottom edge
+  useEffect(() => {
+    if (!drag) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const active = dragRef.current;
+      const listEl = listRef.current;
+      if (!active || !listEl) return;
+
+      const dt = Math.min(40, now - lastTime) / 16.667;
+      lastTime = now;
+
+      const rect = listEl.getBoundingClientRect();
+      const maxScroll = listEl.scrollHeight - listEl.clientHeight;
+
+      if (maxScroll > 0) {
+        let scrollStep = 0;
+        const distFromBottom = rect.bottom - active.lastClientY;
+        const distFromTop = active.lastClientY - rect.top;
+
+        if (distFromBottom < AUTO_SCROLL_EDGE_PX && listEl.scrollTop < maxScroll) {
+          const intensity = Math.max(
+            0,
+            Math.min(1.5, (AUTO_SCROLL_EDGE_PX - distFromBottom) / AUTO_SCROLL_EDGE_PX)
+          );
+          scrollStep = (2.2 + intensity * intensity * 7.5) * dt;
+        } else if (distFromTop < AUTO_SCROLL_EDGE_PX && listEl.scrollTop > 0) {
+          const intensity = Math.max(
+            0,
+            Math.min(1.5, (AUTO_SCROLL_EDGE_PX - distFromTop) / AUTO_SCROLL_EDGE_PX)
+          );
+          scrollStep = -(2.2 + intensity * intensity * 7.5) * dt;
+        }
+
+        if (scrollStep !== 0) {
+          const prevScroll = listEl.scrollTop;
+          listEl.scrollTop = Math.max(
+            0,
+            Math.min(maxScroll, prevScroll + scrollStep)
+          );
+          if (listEl.scrollTop !== prevScroll) {
+            const updated = computeDragPosition(active, active.lastClientY);
+            dragRef.current = updated;
+            setDrag(updated);
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [Boolean(drag), computeDragPosition]);
+
   const handlePointerDown = (
     e: React.PointerEvent<HTMLDivElement>,
     index: number
   ) => {
-    // Only primary button, and ignore clicks on action buttons
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button')) return;
     if (priorityIds.length < 2) return;
@@ -125,48 +217,44 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
     }
 
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({
+    const initial: DragState = {
       fromIndex: index,
       currentIndex: index,
       startY: e.clientY,
+      startScrollTop: listRef.current?.scrollTop ?? 0,
+      lastClientY: e.clientY,
       offsetY: 0,
       stride,
       pointerId: e.pointerId,
-    });
+    };
+    dragRef.current = initial;
+    setDrag(initial);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag || e.pointerId !== drag.pointerId) return;
-    const rawOffset = e.clientY - drag.startY;
-    const minOffset = -drag.fromIndex * drag.stride;
-    const maxOffset = (priorityIds.length - 1 - drag.fromIndex) * drag.stride;
-    const clampedOffset = Math.max(minOffset, Math.min(maxOffset, rawOffset));
+    const active = dragRef.current;
+    if (!active || e.pointerId !== active.pointerId) return;
+    const updated = computeDragPosition(active, e.clientY);
+    dragRef.current = updated;
+    setDrag(updated);
+  };
 
-    const targetIndex = Math.max(
-      0,
-      Math.min(
-        priorityIds.length - 1,
-        Math.round(drag.fromIndex + clampedOffset / drag.stride)
-      )
-    );
-
-    setDrag((prev) =>
-      prev
-        ? {
-            ...prev,
-            offsetY: clampedOffset,
-            currentIndex: targetIndex,
-          }
-        : null
-    );
+  const handleListScroll = () => {
+    const active = dragRef.current;
+    if (!active) return;
+    const updated = computeDragPosition(active, active.lastClientY);
+    dragRef.current = updated;
+    setDrag(updated);
   };
 
   const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag || e.pointerId !== drag.pointerId) return;
+    const active = dragRef.current;
+    if (!active || e.pointerId !== active.pointerId) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    const { fromIndex, currentIndex } = drag;
+    const { fromIndex, currentIndex } = active;
+    dragRef.current = null;
     setDrag(null);
     if (fromIndex !== currentIndex) {
       moveEntry(fromIndex, currentIndex);
@@ -268,8 +356,12 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
         )}
       </div>
 
-      {/* Priority List with Smooth Live Displacement */}
-      <div className="flex-1 min-h-0 overflow-y-auto arena-scroll pr-1 py-0.5 space-y-1.5">
+      {/* Priority List with Smooth Live Displacement & Edge Auto-Scroll */}
+      <div
+        ref={listRef}
+        onScroll={handleListScroll}
+        className="flex-1 min-h-0 overflow-y-auto arena-scroll pr-1 py-0.5 space-y-1.5"
+      >
         {priorityIds.length === 0 ? (
           <div className="h-full min-h-[160px] rounded-lg border border-dashed border-[#282a30] flex flex-col items-center justify-center text-center px-5">
             <p className="text-sm font-medium text-[#c4c7cf]">
