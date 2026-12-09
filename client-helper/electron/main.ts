@@ -10,6 +10,7 @@ import {
 } from 'electron';
 import { ConfigStore } from './store';
 import { ArenaAutomationEngine } from './automation';
+import { syncExodiaHandbook } from './exodia';
 import {
   checkForGitHubUpdate,
   installGitHubUpdate,
@@ -209,6 +210,9 @@ if (!gotLock) {
     createTray();
     createWindow();
     engine.start();
+
+    // Sync latest Exodia handbook from GitHub in the background for standalone .exe users
+    void syncExodiaHandbook(app.getPath('userData'));
 
     // Check GitHub Releases 4s after launch
     setTimeout(() => {

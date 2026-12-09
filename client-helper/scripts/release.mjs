@@ -123,7 +123,9 @@ async function createGitHubRelease(tag, version, notes) {
     );
   }
 
-  console.log(`[release] Published ${release.html_url} with Client Tools.exe attached!`);
+  const uploaded = await uploadRes.json();
+  console.log(`[release] Published ${release.html_url}`);
+  console.log(`[release] Direct EXE download: ${uploaded.browser_download_url}`);
 }
 
 async function main() {

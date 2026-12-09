@@ -1,8 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import https from 'node:https';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { shell } from 'electron';
+
+const REMOTE_HANDBOOK_URL =
+  'https://raw.githubusercontent.com/Predilo/League-Helper-Exodia/main/arena-exodia-builds.html';
+
+let cachedHandbookPath: string | null = null;
 
 interface ExodiaBuildRaw {
   id?: string;
@@ -50,8 +56,73 @@ export function buildMetaSrcArenaUrl(championName: string): string {
   return `https://www.metasrc.com/lol/arena/champions/${slug}/build`;
 }
 
+function fetchText(url: string, redirects = 3): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (redirects < 0) {
+      resolve(null);
+      return;
+    }
+    const req = https.get(
+      url,
+      {
+        timeout: 8000,
+        headers: { 'User-Agent': 'Client-Tools-Handbook-Sync' },
+      },
+      (res) => {
+        if (
+          res.statusCode &&
+          res.statusCode >= 300 &&
+          res.statusCode < 400 &&
+          res.headers.location
+        ) {
+          res.resume();
+          void fetchText(res.headers.location, redirects - 1).then(resolve);
+          return;
+        }
+        if (res.statusCode !== 200) {
+          res.resume();
+          resolve(null);
+          return;
+        }
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      }
+    );
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(null);
+    });
+  });
+}
+
 /**
- * Resolves arena-exodia-builds.html relative to client-helper/ (parent directory).
+ * Configures the local cache path in %APPDATA% and downloads the latest
+ * arena-exodia-builds.html from GitHub in the background for standalone `.exe` users.
+ */
+export async function syncExodiaHandbook(userDataDir: string): Promise<boolean> {
+  cachedHandbookPath = path.join(userDataDir, 'arena-exodia-builds.html');
+
+  // If a local repo/adjacent handbook exists, no need to overwrite anything,
+  // but we still refresh the cache in case the .exe is moved later.
+  const html = await fetchText(REMOTE_HANDBOOK_URL);
+  if (!html || !html.includes('const BUILDS = [')) {
+    return fs.existsSync(cachedHandbookPath);
+  }
+
+  try {
+    fs.mkdirSync(path.dirname(cachedHandbookPath), { recursive: true });
+    fs.writeFileSync(cachedHandbookPath, html, 'utf8');
+    return true;
+  } catch {
+    return fs.existsSync(cachedHandbookPath);
+  }
+}
+
+/**
+ * Resolves arena-exodia-builds.html: prefers a local repo/adjacent copy first,
+ * falling back to the auto-synced copy in %APPDATA%\lol-arena-helper\.
  */
 export function resolveExodiaHtmlPath(): string | null {
   const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
@@ -67,6 +138,7 @@ export function resolveExodiaHtmlPath(): string | null {
     path.resolve(__dirname, '../../../arena-exodia-builds.html'),
     path.resolve(process.cwd(), '../arena-exodia-builds.html'),
     path.resolve(process.cwd(), 'arena-exodia-builds.html'),
+    ...(cachedHandbookPath ? [cachedHandbookPath] : []),
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
