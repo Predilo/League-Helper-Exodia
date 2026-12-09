@@ -1752,6 +1752,8 @@
       Neeko:       { name: "Neeko",         img: champUrl("Neeko") },
       MonkeyKing:  { name: "Wukong",        img: champUrl("MonkeyKing") },
       Leblanc:     { name: "LeBlanc",       img: champUrl("Leblanc") },
+      Akshan:      { name: "Akshan",        img: champUrl("Akshan") },
+      Tristana:    { name: "Tristana",      img: champUrl("Tristana") },
     };
 
     const ITEMS = {
@@ -1825,6 +1827,8 @@
       GuardianAngel:      { name: "Guardian Angel",           tier: "item",      kind: "Legendary Item", img: itemUrl("223026") },
       NavoriFlickerblade: { name: "Navori Flickerblade",      tier: "item",      kind: "Legendary Item", img: itemUrl("6675") },
       RealityFracture:    { name: "Reality Fracture",         tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447102") },
+      WitsEnd:            { name: "Wit's End",                tier: "item",      kind: "Legendary Item", img: itemUrl("223091") },
+      Terminus:           { name: "Terminus",                 tier: "item",      kind: "Legendary Item", img: itemUrl("223302") },
     };
 
     const AUGS = {
@@ -1908,6 +1912,7 @@
       GambaAnvil:         { name: "Gamba Anvil",              tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/thiefsgloves_large.png") },
       Chauffeur:          { name: "Chauffeur",                tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/chauffeur_large.png") },
       Minionmancer:       { name: "Minionmancer",             tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/minionmancer_large.png") },
+      DoubleTap:          { name: "Double Tap",               tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/dualwield_large.png") },
     };
 
     const CATEGORY_LABELS = {
@@ -2706,6 +2711,7 @@
                 "title": "Titan's Resolve (Juggernaut) Stat Engine",
                 "champs": [
                       "Urgot",
+                      "Akshan",
                       "KogMaw",
                       "Twitch",
                       "Ashe",
@@ -2714,7 +2720,7 @@
                       "Ezreal",
                       "Graves"
                 ],
-                "champDisplay": "Urgot, Kog'Maw, Twitch, Ashe, Kalista, Kai'Sa, Ezreal",
+                "champDisplay": "Urgot, Akshan, Kog'Maw, Twitch, Ashe, Kalista, Kai'Sa, Ezreal",
                 "summary": "Titan's Resolve (Juggernauting stacks) + Runaan's Hurricane rapidly stacks adaptive force, resistances, +10% size, +8% tenacity per level, and extreme attack range (2,000–2,775+ reported).",
                 "core": [
                       {
@@ -2875,6 +2881,174 @@
                 ],
                 "powerScore": 92,
                 "topRank": 10
+          },
+          {
+                "id": "vulnerability-double-tap",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Vulnerability + Double Tap (21+ On-Hits Per Auto)",
+                "champs": [
+                      "Tristana",
+                      "Belveth",
+                      "Akshan",
+                      "Urgot",
+                      "Kayle",
+                      "KogMaw",
+                      "Twitch"
+                ],
+                "champDisplay": "Tristana, Bel'Veth, Akshan, Urgot, Kayle, Kog'Maw, Twitch",
+                "summary": "With 100% Crit, Vulnerability makes every individual on-hit item damage instance crit, and each item crit re-triggers Double Tap for 21+ on-hit procs per basic attack.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "Allows every individual on-hit item damage instance to critically strike independently"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DoubleTap",
+                            "note": "Re-triggers on-hit effects on EVERY critical strike — including every item crit from Vulnerability"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Doubles attack/bolt cadence to multiply the cascade into 21+ procs per click"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "DarksteelTalons",
+                            "note": "Distinct true-damage on-hit source that crits via Vulnerability"
+                      },
+                      {
+                            "type": "item",
+                            "key": "WitsEnd",
+                            "note": "Distinct magic on-hit source + Attack Speed"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NashorsTooth",
+                            "note": "Distinct magic on-hit source + Attack Speed"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RunaansHurricane",
+                            "note": "Multi-target on-hit spread + Crit Chance"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Terminus",
+                            "note": "Distinct magic on-hit source + hybrid penetration & resists"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Alternative max-HP deletion payoff"
+                      }
+                ],
+                "chain": [
+                      "Reach 100% Crit Chance + stack 4–5 distinct on-hit damage items",
+                      "Vulnerability causes EVERY individual on-hit item proc to critically strike",
+                      "Double Tap triggers extra on-hits off EACH item crit",
+                      "Dual Wield + Runaan's multiply one click into 21+ simultaneous on-hit procs"
+                ],
+                "interaction": "Vulnerability enables item damage — including individual on-hit item procs like Darksteel Talons, Wit's End, Nashor's Tooth, and Terminus — to critically strike independently. Because Double Tap triggers additional on-hit applications off every critical strike (not just the base auto), stacking 100% Crit Chance with 5 distinct on-hit items and Dual Wield causes a single auto-attack to cascade into 10×–21+ on-hit procs in one frame.",
+                "result": "Demonstrated by King Nidhogg on Nov 22, 2026 (Patch 26.23) on Tristana at 4.00 AS and 100% Crit (23/1/6) — melting targets instantaneously from max range with 21+ on-hits per basic attack.",
+                "caution": "Prioritize hitting 100% Crit Chance alongside multiple distinct on-hit damage items; without high Crit Chance, item procs won't reliably chain Double Tap.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg — 21+ On-Hits Showcase (Nov 22, 2026)",
+                            "url": "https://www.youtube.com/watch?v=tWbxLFFoNLM"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 93
+          },
+          {
+                "id": "kayle-ethereal-waves",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Kayle — 4× On-Hit Flame Wave Exodia",
+                "champs": [
+                      "Kayle"
+                ],
+                "champDisplay": "Kayle",
+                "summary": "Kayle's Lv. 11+ flame waves count as ability damage — Ethereal Weapon + Guinsoo's Rageblade + Fan the Hammer multiplies every auto into 4×+ AoE on-hit triggers.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "EtherealWeapon",
+                            "tag": "Lv. 2+",
+                            "note": "Makes Kayle's Lv. 11+ flame waves (coded as ability damage) apply on-hit effects AoE"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Phantom Hit adds an extra on-hit trigger every 3rd attack"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "FanTheHammer",
+                            "note": "Fires 5 on-hit bolts per auto-attack"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Permanently deletes enemy max HP bars across every wave & bolt"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NashorsTooth",
+                            "note": "Massive AP on-hit damage on every multiplied trigger"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BladeOfRuinedKing",
+                            "note": "% current-HP shred on every multiplied proc"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Further multiplies attack & wave frequency"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TwiceThrice",
+                            "note": "Additional on-hit multiplier"
+                      }
+                ],
+                "chain": [
+                      "Kayle Lv. 11+ basic attack fires Aflame wave (coded as ability damage)",
+                      "Ethereal Weapon makes every flame wave apply on-hit effects AoE",
+                      "Fan the Hammer (5 bolts) + Guinsoo's Phantom Hit stack on top",
+                      "4×+ on-hit procs per auto → 174,000+ damage team wipes (Nov 27, 2026)"
+                ],
+                "interaction": "Once Kayle reaches Level 11 (Divine Ascent), her basic attacks launch flame waves that are coded as spell/ability damage. Ethereal Weapon forces every flame wave to apply on-hit effects across every enemy pierced, stacking directly with her base auto, Fan the Hammer's 5-bolt spread, and Guinsoo's Rageblade's Phantom Hit for 4×+ on-hit applications per attack.",
+                "result": "Demonstrated by King Nidhogg on Nov 27, 2026 (Patch 26.23) reaching 174,000 total damage — every auto-attack melts entire teams and deletes tanks instantly when paired with Reaper's Toll or Nashor's Tooth.",
+                "caution": "Requires reaching Level 11 for Aflame waves, and upgrading Ethereal Weapon (Lv. 2+) is important to avoid the 1-second per-target internal cooldown gating repeated wave procs.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg — 174k Damage Showcase (Nov 27, 2026)",
+                            "url": "https://www.youtube.com/watch?v=9ygDsBA2K-w"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 92
           },
           {
                 "id": "reapers-toll-shredder",
@@ -4549,7 +4723,6 @@
       { discovery: "Annie summon scaling",                  result: "3,500 AP and 15,000 HP Tibbers",          recency: "Dec 2" },
       { discovery: "Nasus recursive HP/AD stacking",        result: "5,000 AD",                                recency: "Nov 30" },
       { discovery: "Nunu flying ultimate tech",             result: "12,000+ damage flying ultimates",         recency: "Nov 29" },
-      { discovery: "Ethereal Weapon multiplication",        result: "Over four on-hits per attack",            recency: "November" },
       { discovery: "AP Thresh + ADAPt + Jeweled Gauntlet",  result: "1,400 AP burst build",                    recency: "November" },
       { discovery: "Iceborn Gauntlet conversion",           result: "800 true damage attacks",                 recency: "November" },
     ];
