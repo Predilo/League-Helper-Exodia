@@ -333,7 +333,7 @@ export const App: React.FC = () => {
                   disabled={!config.autoPickEnabled || !config.randomizePick}
                   nestLevel={2}
                   label="Open Exodia Build"
-                  description="Opens main Exodia builds and MetaSrc Arena tabs once your champion locks in (or loads via Bravery)."
+                  description="Opens a new browser window with main Exodia builds and MetaSrc Arena tabs once your champion locks in."
                   accent="gold"
                 />
               </div>

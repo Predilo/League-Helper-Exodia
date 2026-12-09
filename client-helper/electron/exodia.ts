@@ -207,7 +207,7 @@ export async function openUrlsInBrowserTabs(urls: string[]): Promise<void> {
   const browserExe = findWindowsBrowserExe();
 
   if (browserExe) {
-    const child = spawn(browserExe, urls, {
+    const child = spawn(browserExe, ['--new-window', ...urls], {
       detached: true,
       stdio: 'ignore',
     });
