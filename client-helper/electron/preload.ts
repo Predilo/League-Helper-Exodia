@@ -9,6 +9,7 @@ import type {
   HelperConfig,
   OpenCapsulesResult,
 } from './types';
+import type { UpdateInfo } from './updater';
 
 export interface ArenaHelperApi {
   getConfig: () => Promise<HelperConfig>;
@@ -40,8 +41,17 @@ export interface ArenaHelperApi {
     chatId: string,
     label?: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  checkForUpdates: () => Promise<UpdateInfo>;
+  getUpdateInfo: () => Promise<UpdateInfo | null>;
+  installUpdate: () => Promise<{
+    ok: boolean;
+    mode: 'self-update' | 'browser';
+    error?: string;
+  }>;
+  openReleasePage: () => Promise<void>;
   onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
   onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
+  onUpdateAvailable: (cb: (info: UpdateInfo) => void) => () => void;
   windowMinimize: () => void;
   windowClose: () => void;
 }
@@ -64,6 +74,10 @@ const api: ArenaHelperApi = {
   getFriends: () => ipcRenderer.invoke('friends:list'),
   removeFriend: (chatId, label) =>
     ipcRenderer.invoke('friends:remove', chatId, label),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  getUpdateInfo: () => ipcRenderer.invoke('update:getInfo'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  openReleasePage: () => ipcRenderer.invoke('update:openRelease'),
   onStatusChange: (cb) => {
     const listener = (_event: Electron.IpcRendererEvent, status: ClientStatus) =>
       cb(status);
@@ -77,6 +91,14 @@ const api: ArenaHelperApi = {
     ) => cb(entry);
     ipcRenderer.on('logs:entry', listener);
     return () => ipcRenderer.removeListener('logs:entry', listener);
+  },
+  onUpdateAvailable: (cb) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      info: UpdateInfo
+    ) => cb(info);
+    ipcRenderer.on('update:available', listener);
+    return () => ipcRenderer.removeListener('update:available', listener);
   },
   windowMinimize: () => ipcRenderer.send('window:minimize'),
   windowClose: () => ipcRenderer.send('window:close'),

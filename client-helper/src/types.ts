@@ -87,6 +87,16 @@ export interface FriendEntry {
   statusTier: FriendStatusTier;
 }
 
+export interface UpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseUrl: string;
+  downloadUrl: string | null;
+  releaseNotes: string;
+  canSelfUpdate: boolean;
+}
+
 export const SPECIAL_CHAMPIONS = {
   NO_BAN: -1,
   BRAVERY: -3,
@@ -136,8 +146,17 @@ export interface ArenaHelperApi {
     chatId: string,
     label?: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  checkForUpdates: () => Promise<UpdateInfo>;
+  getUpdateInfo: () => Promise<UpdateInfo | null>;
+  installUpdate: () => Promise<{
+    ok: boolean;
+    mode: 'self-update' | 'browser';
+    error?: string;
+  }>;
+  openReleasePage: () => Promise<void>;
   onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
   onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
+  onUpdateAvailable: (cb: (info: UpdateInfo) => void) => () => void;
   windowMinimize: () => void;
   windowClose: () => void;
 }

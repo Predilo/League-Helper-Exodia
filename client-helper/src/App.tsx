@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronUp, Minus, Trash2, X } from 'lucide-react';
+import { ChevronUp, Download, Minus, Trash2, X } from 'lucide-react';
 import { fetchChampions } from './ddragon';
 import {
   ActivityLogEntry,
@@ -9,6 +9,7 @@ import {
   HelperConfig,
   NO_BAN_ENTRY,
   SPECIAL_CHAMPIONS,
+  UpdateInfo,
 } from './types';
 import { ToggleSwitch } from './components/ToggleSwitch';
 import { PriorityColumn } from './components/PriorityColumn';
@@ -60,6 +61,10 @@ export const App: React.FC = () => {
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [champions, setChampions] = useState<ChampionEntry[]>([]);
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   useEffect(() => {
     const api = window.arenaHelper;
@@ -67,14 +72,24 @@ export const App: React.FC = () => {
       void api.getConfig().then(setConfig);
       void api.getStatus().then(setStatus);
       void api.getLogs().then(setLogs);
+      void api.getUpdateInfo().then((info) => {
+        if (info?.updateAvailable) setUpdateInfo(info);
+      });
 
       const unsubStatus = api.onStatusChange(setStatus);
       const unsubLog = api.onLog((entry) => {
         setLogs((prev) => [entry, ...prev].slice(0, 60));
       });
+      const unsubUpdate = api.onUpdateAvailable((info) => {
+        if (info.updateAvailable) {
+          setUpdateInfo(info);
+          setUpdateDismissed(false);
+        }
+      });
       return () => {
         unsubStatus();
         unsubLog();
+        unsubUpdate();
       };
     }
     return undefined;
@@ -108,6 +123,21 @@ export const App: React.FC = () => {
   const handleClearLogs = () => {
     setLogs([]);
     void window.arenaHelper?.clearLogs();
+  };
+
+  const handleInstallUpdate = async () => {
+    const api = window.arenaHelper;
+    if (!api || updating) return;
+    setUpdating(true);
+    setUpdateError(null);
+    try {
+      const res = await api.installUpdate();
+      if (!res.ok) {
+        setUpdateError(res.error ?? 'Update failed.');
+      }
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const latestLog = logs[0] ?? null;
@@ -184,7 +214,8 @@ export const App: React.FC = () => {
           <button
             type="button"
             onClick={() => window.arenaHelper?.windowClose()}
-            aria-label="Close window"
+            aria-label="Minimize to tray"
+            title="Minimize to system tray"
             className="w-7 h-7 rounded-md flex items-center justify-center text-[#8f949e] hover:text-[#f0e6d2] hover:bg-[#361d25] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -254,6 +285,54 @@ export const App: React.FC = () => {
           Friends
         </button>
       </nav>
+
+      {/* One-Click GitHub Releases Update Banner */}
+      {updateInfo?.updateAvailable && !updateDismissed && (
+        <div className="px-5 py-2 border-b border-[#3a311d] bg-[#211d13] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0 text-xs">
+            <Download className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
+            <span className="text-[#f0e6d2] font-medium truncate">
+              Client Tools v{updateInfo.latestVersion} is available
+            </span>
+            <span className="text-[#9e937c] shrink-0">
+              (current v{updateInfo.currentVersion})
+            </span>
+            {updateError && (
+              <span className="text-[#f28b97] truncate">· {updateError}</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => void window.arenaHelper?.openReleasePage()}
+              className="text-xs text-[#c4c7cf] hover:text-[#f0e6d2] underline underline-offset-4 cursor-pointer"
+            >
+              Notes
+            </button>
+            <button
+              type="button"
+              disabled={updating}
+              onClick={() => void handleInstallUpdate()}
+              className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#c89b3c] hover:bg-[#d8ab4c] text-[#121315] disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {updating
+                ? 'Downloading...'
+                : updateInfo.canSelfUpdate
+                  ? 'Update Now'
+                  : 'Download'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setUpdateDismissed(true)}
+              aria-label="Dismiss update banner"
+              className="p-0.5 rounded text-[#8f949e] hover:text-[#f0e6d2] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Tab Panel */}
       <main

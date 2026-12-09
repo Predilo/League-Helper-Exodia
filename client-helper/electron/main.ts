@@ -1,14 +1,94 @@
 import path from 'node:path';
-import { app, BrowserWindow, ipcMain } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  Menu,
+  nativeImage,
+  shell,
+  Tray,
+} from 'electron';
 import { ConfigStore } from './store';
 import { ArenaAutomationEngine } from './automation';
+import {
+  checkForGitHubUpdate,
+  installGitHubUpdate,
+  UpdateInfo,
+} from './updater';
 import type { HelperConfig } from './types';
 
 let mainWindow: BrowserWindow | null = null;
+let tray: Tray | null = null;
+let isQuitting = false;
 let store: ConfigStore;
 let engine: ArenaAutomationEngine;
+let latestUpdateInfo: UpdateInfo | null = null;
 
-const isDev = !app.isPackaged && Boolean(process.env.VITE_DEV_SERVER_URL || process.env.NODE_ENV === 'development');
+const isDev =
+  !app.isPackaged &&
+  Boolean(process.env.VITE_DEV_SERVER_URL || process.env.NODE_ENV === 'development');
+
+function showMainWindow() {
+  if (!mainWindow) {
+    createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) {
+    mainWindow.restore();
+  }
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function quitApp() {
+  isQuitting = true;
+  engine?.stop();
+  tray?.destroy();
+  tray = null;
+  app.quit();
+}
+
+async function runUpdateCheck(): Promise<UpdateInfo> {
+  const info = await checkForGitHubUpdate();
+  latestUpdateInfo = info;
+  if (info.updateAvailable) {
+    mainWindow?.webContents.send('update:available', info);
+  }
+  return info;
+}
+
+function createTray() {
+  const iconPath = path.join(__dirname, '../assets/icon.png');
+  const trayIcon = nativeImage
+    .createFromPath(iconPath)
+    .resize({ width: 16, height: 16 });
+
+  tray = new Tray(trayIcon);
+  tray.setToolTip('Client Tools');
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Show Client Tools',
+      click: () => showMainWindow(),
+    },
+    {
+      label: 'Check for Updates',
+      click: () => {
+        showMainWindow();
+        void runUpdateCheck();
+      },
+    },
+    { type: 'separator' },
+    {
+      label: 'Exit Client Tools',
+      click: () => quitApp(),
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+  tray.on('click', () => showMainWindow());
+  tray.on('double-click', () => showMainWindow());
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -33,76 +113,120 @@ function createWindow() {
     void mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 
+  // Closing via X hides to system tray instead of exiting
+  mainWindow.on('close', (e) => {
+    if (!isQuitting) {
+      e.preventDefault();
+      mainWindow?.hide();
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
 
-app.whenReady().then(() => {
-  store = new ConfigStore(app.getPath('userData'));
-  engine = new ArenaAutomationEngine(store.get(), {
-    onStatusChange: (status) => {
-      mainWindow?.webContents.send('status:changed', status);
-    },
-    onLog: (entry) => {
-      mainWindow?.webContents.send('logs:entry', entry);
-    },
+// Single-instance lock so double-clicking Client Tools.exe restores the tray window
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    showMainWindow();
   });
 
-  ipcMain.handle('config:get', () => store.get());
-  ipcMain.handle('config:update', (_event, patch: Partial<HelperConfig>) => {
-    const updated = store.update(patch);
-    engine.updateConfig(updated);
-    return updated;
+  app.whenReady().then(() => {
+    store = new ConfigStore(app.getPath('userData'));
+    engine = new ArenaAutomationEngine(store.get(), {
+      onStatusChange: (status) => {
+        mainWindow?.webContents.send('status:changed', status);
+      },
+      onLog: (entry) => {
+        mainWindow?.webContents.send('logs:entry', entry);
+      },
+    });
+
+    ipcMain.handle('config:get', () => store.get());
+    ipcMain.handle('config:update', (_event, patch: Partial<HelperConfig>) => {
+      const updated = store.update(patch);
+      engine.updateConfig(updated);
+      return updated;
+    });
+    ipcMain.handle('status:get', () => engine.getStatus());
+    ipcMain.handle('logs:get', () => engine.getLogs());
+    ipcMain.handle('logs:clear', () => {
+      engine.clearLogs();
+    });
+    ipcMain.handle(
+      'champions:setNames',
+      (_event, entries: Array<{ id: number; name: string; key?: string }>) => {
+        engine.setChampionNames(entries);
+      }
+    );
+    ipcMain.handle('loot:getShardSummary', () =>
+      engine.getChampionShardSummary()
+    );
+    ipcMain.handle(
+      'loot:disenchant',
+      (
+        _event,
+        mode: 'duplicates' | 'all' | 'owned-cosmetics' | 'eternals'
+      ) => engine.disenchantLoot(mode)
+    );
+    ipcMain.handle('loot:getCapsuleSummary', () => engine.getCapsuleSummary());
+    ipcMain.handle('loot:openCapsules', () => engine.openAllCapsules());
+    ipcMain.handle('client:restartUx', () => engine.restartClientUx());
+    ipcMain.handle(
+      'lobby:create',
+      (_event, mode: 'arena' | 'aram' | 'practice') => engine.createLobby(mode)
+    );
+    ipcMain.handle('lobby:inviteSquad', () => engine.inviteSquad());
+    ipcMain.handle('lobby:leave', () => engine.leaveLobby());
+    ipcMain.handle('friends:list', () => engine.getFriends());
+    ipcMain.handle(
+      'friends:remove',
+      (_event, chatId: string, label?: string) =>
+        engine.removeFriend(chatId, label)
+    );
+    ipcMain.handle('update:check', () => runUpdateCheck());
+    ipcMain.handle('update:getInfo', () => latestUpdateInfo);
+    ipcMain.handle('update:install', async () => {
+      const info = latestUpdateInfo ?? (await runUpdateCheck());
+      if (!info.updateAvailable) {
+        return { ok: false, mode: 'browser' as const, error: 'Already up to date.' };
+      }
+      return installGitHubUpdate(info, () => quitApp());
+    });
+    ipcMain.handle('update:openRelease', async () => {
+      if (latestUpdateInfo?.releaseUrl) {
+        await shell.openExternal(latestUpdateInfo.releaseUrl);
+      }
+    });
+
+    ipcMain.on('window:minimize', () => mainWindow?.minimize());
+    ipcMain.on('window:close', () => mainWindow?.hide());
+
+    createTray();
+    createWindow();
+    engine.start();
+
+    // Check GitHub Releases 4s after launch
+    setTimeout(() => {
+      void runUpdateCheck();
+    }, 4000);
+
+    app.on('activate', () => {
+      showMainWindow();
+    });
   });
-  ipcMain.handle('status:get', () => engine.getStatus());
-  ipcMain.handle('logs:get', () => engine.getLogs());
-  ipcMain.handle('logs:clear', () => {
-    engine.clearLogs();
+
+  app.on('before-quit', () => {
+    isQuitting = true;
   });
-  ipcMain.handle(
-    'champions:setNames',
-    (_event, entries: Array<{ id: number; name: string; key?: string }>) => {
-      engine.setChampionNames(entries);
+
+  app.on('window-all-closed', () => {
+    if (isQuitting && process.platform !== 'darwin') {
+      app.quit();
     }
-  );
-  ipcMain.handle('loot:getShardSummary', () =>
-    engine.getChampionShardSummary()
-  );
-  ipcMain.handle(
-    'loot:disenchant',
-    (
-      _event,
-      mode: 'duplicates' | 'all' | 'owned-cosmetics' | 'eternals'
-    ) => engine.disenchantLoot(mode)
-  );
-  ipcMain.handle('loot:getCapsuleSummary', () => engine.getCapsuleSummary());
-  ipcMain.handle('loot:openCapsules', () => engine.openAllCapsules());
-  ipcMain.handle('client:restartUx', () => engine.restartClientUx());
-  ipcMain.handle(
-    'lobby:create',
-    (_event, mode: 'arena' | 'aram' | 'practice') => engine.createLobby(mode)
-  );
-  ipcMain.handle('lobby:inviteSquad', () => engine.inviteSquad());
-  ipcMain.handle('lobby:leave', () => engine.leaveLobby());
-  ipcMain.handle('friends:list', () => engine.getFriends());
-  ipcMain.handle(
-    'friends:remove',
-    (_event, chatId: string, label?: string) =>
-      engine.removeFriend(chatId, label)
-  );
-  ipcMain.on('window:minimize', () => mainWindow?.minimize());
-  ipcMain.on('window:close', () => mainWindow?.close());
-
-  createWindow();
-  engine.start();
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
-});
-
-app.on('window-all-closed', () => {
-  engine?.stop();
-  if (process.platform !== 'darwin') app.quit();
-});
+}

@@ -157,10 +157,10 @@ export function findMainExodiaBuilds(
   for (const build of builds) {
     if (!build || typeof build.id !== 'string') continue;
 
-    const mainChamps =
-      Array.isArray(build.duoRoles) && build.duoRoles.length > 0
-        ? (build.duoRoles[0]?.champs ?? [])
-        : (build.champs ?? []);
+    // Never open duo-required or supporting-duo builds
+    if (Array.isArray(build.duoRoles) && build.duoRoles.length > 0) continue;
+
+    const mainChamps = build.champs ?? [];
 
     const isMain = mainChamps.some((c) =>
       targetTokens.has(normalizeChampToken(c))
