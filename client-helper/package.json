@@ -10,6 +10,8 @@
     "build": "npm run build:renderer && npm run build:electron",
     "build:exe": "npm run build && electron-builder --win portable && powershell -NoProfile -Command \"Remove-Item -Recurse -Force binary\\win-unpacked, binary\\builder-debug.yml -ErrorAction SilentlyContinue\"",
     "watch:exe": "node scripts/watch-exe.mjs",
+    "release": "node scripts/release.mjs patch",
+    "release:minor": "node scripts/release.mjs minor",
     "start": "npm run build && electron ."
   },
   "build": {
