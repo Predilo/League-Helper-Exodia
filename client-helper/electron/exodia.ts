@@ -54,8 +54,16 @@ export function buildMetaSrcArenaUrl(championName: string): string {
  * Resolves arena-exodia-builds.html relative to client-helper/ (parent directory).
  */
 export function resolveExodiaHtmlPath(): string | null {
+  const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
   const candidates = [
+    ...(portableDir
+      ? [
+          path.resolve(portableDir, '../arena-exodia-builds.html'),
+          path.resolve(portableDir, 'arena-exodia-builds.html'),
+        ]
+      : []),
     path.resolve(__dirname, '../../arena-exodia-builds.html'),
+    path.resolve(__dirname, '../../../arena-exodia-builds.html'),
     path.resolve(process.cwd(), '../arena-exodia-builds.html'),
     path.resolve(process.cwd(), 'arena-exodia-builds.html'),
   ];

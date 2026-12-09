@@ -23,3 +23,11 @@ For hot-reloading development:
 ```powershell
 npm run dev
 ```
+
+To build or auto-update the standalone `../binary/Client Tools.exe`:
+
+```powershell
+npm run build:exe
+npm run watch:exe
+```
+*(A git `post-commit` hook also rebuilds `binary/Client Tools.exe` automatically whenever changes under `client-helper/` are committed.)*

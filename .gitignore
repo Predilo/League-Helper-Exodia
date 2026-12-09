@@ -1,4 +1,5 @@
 node_modules/
+binary/
 client-helper/node_modules/
 client-helper/dist/
 client-helper/dist-electron/

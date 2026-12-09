@@ -8,7 +8,29 @@
     "build:electron": "tsc -p tsconfig.electron.json",
     "build:renderer": "vite build",
     "build": "npm run build:renderer && npm run build:electron",
+    "build:exe": "npm run build && electron-builder --win portable",
+    "watch:exe": "node scripts/watch-exe.mjs",
     "start": "npm run build && electron ."
+  },
+  "build": {
+    "appId": "com.mattee.client-tools",
+    "productName": "Client Tools",
+    "directories": {
+      "output": "../binary"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Client Tools.exe"
+    }
   },
   "dependencies": {
     "input-switch-polyfill": "^1.12.0",
@@ -24,6 +46,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "concurrently": "^9.1.2",
     "electron": "^35.2.1",
+    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3",
     "vite": "^6.3.2",
