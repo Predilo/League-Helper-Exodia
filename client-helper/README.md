@@ -31,3 +31,10 @@ npm run build:exe
 npm run watch:exe
 ```
 *(A git `post-commit` hook also rebuilds `client-helper/binary/Client Tools.exe` automatically whenever changes under `client-helper/` are committed.)*
+
+## Publishing Updates for Friends (GitHub Releases)
+
+1. Bump `"version"` in `client-helper/package.json` (e.g. `1.0.0` → `1.1.0`).
+2. Run `npm run build:exe` to produce `client-helper/binary/Client Tools.exe`.
+3. Create a GitHub Release on `Predilo/League-Helper-Exodia` with tag `v1.1.0` and attach `Client Tools.exe`.
+4. Friends running `Client Tools.exe` will see the **Update Now** banner on launch and can self-update in one click.
