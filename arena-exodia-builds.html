@@ -1754,6 +1754,8 @@
       Leblanc:     { name: "LeBlanc",       img: champUrl("Leblanc") },
       Akshan:      { name: "Akshan",        img: champUrl("Akshan") },
       Tristana:    { name: "Tristana",      img: champUrl("Tristana") },
+      Cassiopeia:  { name: "Cassiopeia",    img: champUrl("Cassiopeia") },
+      Ekko:        { name: "Ekko",          img: champUrl("Ekko") },
     };
 
     const ITEMS = {
@@ -1913,6 +1915,11 @@
       Chauffeur:          { name: "Chauffeur",                tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/chauffeur_large.png") },
       Minionmancer:       { name: "Minionmancer",             tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/minionmancer_large.png") },
       DoubleTap:          { name: "Double Tap",               tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/dualwield_large.png") },
+      Dreadbringer:       { name: "Dreadbringer",             tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/plaguebearer_large.png") },
+      Desecrator:         { name: "Desecrator",               tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/desecrator_large.png") },
+      DarkBlessing:       { name: "Dark Blessing",            tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/darkblessing_large.png") },
+      Deathtouch:         { name: "Deathtouch",               tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/deathtouch_large.png") },
+      Despoil:            { name: "Despoil",                  tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/desecrator_large.png") },
     };
 
     const CATEGORY_LABELS = {
@@ -1923,7 +1930,7 @@
       healing: "Healing & Sustain",
     };
 
-        // Verified & Audited True Exodia Roster — Ranked #1 to #34 by Strength (Patch 26.23)
+            // Verified & Audited True Exodia Roster — Ranked #1 to #38 by Strength (Patch 26.23)
     const BUILDS = [
           {
                 "id": "recursive-braum",
@@ -1940,37 +1947,103 @@
                 "duoRoles": [
                       {
                             "role": "Resistance Generator",
-                            "champs": ["Braum"],
+                            "champs": [
+                                  "Braum"
+                            ],
                             "core": [
-                                  { "type": "aug",  "key": "Dashing", "note": "Recast W continuously before expiry" },
-                                  { "type": "item", "key": "Dragonheart", "note": "% resistance amp — mandatory for runaway recursion" }
+                                  {
+                                        "type": "aug",
+                                        "key": "Dashing",
+                                        "note": "Recast W continuously before expiry"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "Dragonheart",
+                                        "note": "% resistance amp — mandatory for runaway recursion"
+                                  }
                             ],
                             "optimal": [
-                                  { "type": "aug",  "key": "MysticPunch" },
-                                  { "type": "aug",  "key": "BreadAndJam" },
-                                  { "type": "aug",  "key": "BreadAndCheese" },
-                                  { "type": "item", "key": "DemonKingsCrown" },
-                                  { "type": "item", "key": "JakSho" },
-                                  { "type": "item", "key": "ShieldMoltenStone" },
-                                  { "type": "item", "key": "FrozenHeart" },
-                                  { "type": "aug",  "key": "TitansResolve" },
-                                  { "type": "item", "key": "DarksteelTalons" },
-                                  { "type": "item", "key": "Thornmail" }
+                                  {
+                                        "type": "aug",
+                                        "key": "MysticPunch"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "BreadAndJam"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "BreadAndCheese"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "DemonKingsCrown"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "JakSho"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "ShieldMoltenStone"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "FrozenHeart"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "TitansResolve"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "DarksteelTalons"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "Thornmail"
+                                  }
                             ]
                       },
                       {
                             "role": "Resistance Converter",
-                            "champs": ["Belveth"],
+                            "champs": [
+                                  "Belveth"
+                            ],
                             "core": [
-                                  { "type": "aug",  "key": "ProteinShake", "note": "MUST be on Bel'Veth — converts Braum's transferred resists into HSP" },
-                                  { "type": "item", "key": "BlossomingDawn", "note": "Converts HSP into extreme Attack Speed & ally healing" }
+                                  {
+                                        "type": "aug",
+                                        "key": "ProteinShake",
+                                        "note": "MUST be on Bel'Veth — converts Braum's transferred resists into HSP"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "BlossomingDawn",
+                                        "note": "Converts HSP into extreme Attack Speed & ally healing"
+                                  }
                             ],
                             "optimal": [
-                                  { "type": "item", "key": "NashorsTooth" },
-                                  { "type": "aug",  "key": "AngelOfRetribution" },
-                                  { "type": "aug",  "key": "UpgradeBlossoming", "tag": "UPG" },
-                                  { "type": "item", "key": "ProtoplasmHarness" },
-                                  { "type": "item", "key": "GuinsoosRageblade" }
+                                  {
+                                        "type": "item",
+                                        "key": "NashorsTooth"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "AngelOfRetribution"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "UpgradeBlossoming",
+                                        "tag": "UPG"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "ProtoplasmHarness"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "GuinsoosRageblade"
+                                  }
                             ]
                       }
                 ],
@@ -2474,25 +2547,58 @@
                 "duoRoles": [
                       {
                             "role": "Anvil Discount",
-                            "champs": ["Ornn"],
+                            "champs": [
+                                  "Ornn"
+                            ],
                             "core": [
-                                  { "type": "aug",  "key": "GambaAnvil", "note": "Accelerates anvil economy for both teammates" },
-                                  { "type": "aug",  "key": "StatsOnStats", "note": "Free stat anvils multiplied by Shardholder" }
+                                  {
+                                        "type": "aug",
+                                        "key": "GambaAnvil",
+                                        "note": "Accelerates anvil economy for both teammates"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "StatsOnStats",
+                                        "note": "Free stat anvils multiplied by Shardholder"
+                                  }
                             ],
                             "optimal": [
-                                  { "type": "item", "key": "GamblersBlade", "note": "Optional extra gold printing if rolled on Ornn" }
+                                  {
+                                        "type": "item",
+                                        "key": "GamblersBlade",
+                                        "note": "Optional extra gold printing if rolled on Ornn"
+                                  }
                             ]
                       },
                       {
                             "role": "Gold Printer",
-                            "champs": ["TwistedFate", "Pyke"],
+                            "champs": [
+                                  "TwistedFate",
+                                  "Pyke"
+                            ],
                             "core": [
-                                  { "type": "item", "key": "GamblersBlade", "note": "Prints raw gold on champion hits to fund 30–50+ anvils" },
-                                  { "type": "aug",  "key": "StatsOnStats", "note": "Multiplied by Shardholder (+20%–+80%)" }
+                                  {
+                                        "type": "item",
+                                        "key": "GamblersBlade",
+                                        "note": "Prints raw gold on champion hits to fund 30–50+ anvils"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "StatsOnStats",
+                                        "note": "Multiplied by Shardholder (+20%–+80%)"
+                                  }
                             ],
                             "optimal": [
-                                  { "type": "aug",  "key": "DualWield", "note": "Maximizes Gambler's Blade hit rate" },
-                                  { "type": "aug",  "key": "FanTheHammer", "note": "Rapidly prints Gambler's Blade stacks" }
+                                  {
+                                        "type": "aug",
+                                        "key": "DualWield",
+                                        "note": "Maximizes Gambler's Blade hit rate"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "FanTheHammer",
+                                        "note": "Rapidly prints Gambler's Blade stacks"
+                                  }
                             ]
                       }
                 ],
@@ -2636,6 +2742,97 @@
                 "topRank": 7
           },
           {
+                "id": "curse-exodia",
+                "isNewAddition": true,
+                "difficulty": "Very high",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "4-Curse Permanent Stat-God Exodia",
+                "champs": [
+                      "Ryze",
+                      "Cassiopeia",
+                      "Hecarim",
+                      "Swain",
+                      "Leona",
+                      "Maokai"
+                ],
+                "champDisplay": "Any spam/CC/aura champ — best: Ryze, Cassiopeia, Hecarim, Swain, Leona, Maokai",
+                "summary": "All Curse augments share one permanent, retroactive Cursed Power pool — stacking 3–4 Curses prints 30,000–40,000+ gold in permanent AP/AD, HP, Armor/MR, and Ability Haste.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Doomsayer",
+                            "note": "Ability hits grant permanent Cursed Power → Adaptive Force"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Dreadbringer",
+                            "note": "Aura harvests permanent Cursed Power → Max Health"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Desecrator",
+                            "note": "Immobilizations grant permanent Cursed Power → Armor & MR"
+                      }
+                ],
+                "enablers": [
+                      {
+                            "type": "aug",
+                            "key": "DarkBlessing",
+                            "note": "Heals/shields grant permanent Cursed Power → Ability Haste"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Deathtouch",
+                            "note": "Attacks grant permanent Cursed Power → Magic On-Hit Damage"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Despoil",
+                            "note": "Dashes/blinks grant permanent Cursed Power → Move Speed"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Dragonheart",
+                            "note": "% multiplier on all accumulated permanent Curse stats"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DemonKingsCrown",
+                            "note": "Further % stat amplification"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Multiplies Doomsayer AP into thousands"
+                      }
+                ],
+                "chain": [
+                      "Collect 3–4 Curse augments (all share ONE permanent Cursed Power pool)",
+                      "Every spell hit, aura tick, CC, or heal stacks Cursed Power permanently",
+                      "Every Curse scales retroactively off the shared pool simultaneously",
+                      "30,000–40,000+ free gold in AP/AD, HP, Armor/MR & Haste by late rounds"
+                ],
+                "interaction": "Every Curse augment (Doomsayer, Dreadbringer, Desecrator, Dark Blessing, Deathtouch, Despoil) feeds into and scales retroactively off a single permanent Cursed Power counter. Stacking 3–4 Curses on spam/aura/CC champions (or coordinating Curse rolls with your duo) balloons every offensive and defensive stat simultaneously to absurd raid-boss levels.",
+                "result": "By Round 8+, you permanently sit on thousands of Adaptive Force, 10,000+ HP, hundreds of Armor/MR, and massive Haste — stat-checking the entire lobby effortlessly.",
+                "caution": "Very high RNG to hit 3–4 Curse augments in one match; getting your first Curse early (Augment 1–2) is key so Cursed Power snowballs across rounds.",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 95,
+                "topRank": 8
+          },
+          {
                 "id": "universal-ap-recursion",
                 "difficulty": "Very high",
                 "category": "universal",
@@ -2699,11 +2896,100 @@
                       }
                 ],
                 "powerScore": 93,
-                "topRank": 8
+                "topRank": 9
+          },
+          {
+                "id": "vulnerability-double-tap",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Vulnerability + Double Tap (21+ On-Hits Per Auto)",
+                "champs": [
+                      "Tristana",
+                      "Belveth",
+                      "Akshan",
+                      "Urgot",
+                      "Kayle",
+                      "KogMaw",
+                      "Twitch"
+                ],
+                "champDisplay": "Tristana, Bel'Veth, Akshan, Urgot, Kayle, Kog'Maw, Twitch",
+                "summary": "With 100% Crit, Vulnerability makes every individual on-hit item damage instance crit, and each item crit re-triggers Double Tap for 21+ on-hit procs per basic attack.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "Allows every individual on-hit item damage instance to critically strike independently"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DoubleTap",
+                            "note": "Re-triggers on-hit effects on EVERY critical strike — including every item crit from Vulnerability"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Doubles attack/bolt cadence to multiply the cascade into 21+ procs per click"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "DarksteelTalons",
+                            "note": "Distinct true-damage on-hit source that crits via Vulnerability"
+                      },
+                      {
+                            "type": "item",
+                            "key": "WitsEnd",
+                            "note": "Distinct magic on-hit source + Attack Speed"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NashorsTooth",
+                            "note": "Distinct magic on-hit source + Attack Speed"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RunaansHurricane",
+                            "note": "Multi-target on-hit spread + Crit Chance"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Terminus",
+                            "note": "Distinct magic on-hit source + hybrid penetration & resists"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Alternative max-HP deletion payoff"
+                      }
+                ],
+                "chain": [
+                      "Reach 100% Crit Chance + stack 4–5 distinct on-hit damage items",
+                      "Vulnerability causes EVERY individual on-hit item proc to critically strike",
+                      "Double Tap triggers extra on-hits off EACH item crit",
+                      "Dual Wield + Runaan's multiply one click into 21+ simultaneous on-hit procs"
+                ],
+                "interaction": "Vulnerability enables item damage — including individual on-hit item procs like Darksteel Talons, Wit's End, Nashor's Tooth, and Terminus — to critically strike independently. Because Double Tap triggers additional on-hit applications off every critical strike (not just the base auto), stacking 100% Crit Chance with 5 distinct on-hit items and Dual Wield causes a single auto-attack to cascade into 10×–21+ on-hit procs in one frame.",
+                "result": "Demonstrated by King Nidhogg on Nov 22, 2026 (Patch 26.23) on Tristana at 4.00 AS and 100% Crit (23/1/6) — melting targets instantaneously from max range with 21+ on-hits per basic attack.",
+                "caution": "Prioritize hitting 100% Crit Chance alongside multiple distinct on-hit damage items; without high Crit Chance, item procs won't reliably chain Double Tap.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg — 21+ On-Hits Showcase (Nov 22, 2026)",
+                            "url": "https://www.youtube.com/watch?v=tWbxLFFoNLM"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 93,
+                "topRank": 10
           },
           {
                 "id": "titans-stat-engine",
-                "topRank": 9,
                 "difficulty": "Medium",
                 "category": "universal",
                 "verification": "recent",
@@ -2879,97 +3165,7 @@
                             "url": "https://arenasweats.lol/wiki/"
                       }
                 ],
-                "powerScore": 92,
-                "topRank": 10
-          },
-          {
-                "id": "vulnerability-double-tap",
-                "isNewAddition": true,
-                "difficulty": "High",
-                "category": "onhit",
-                "verification": "recent",
-                "verificationLabel": "Recent evidence",
-                "title": "Vulnerability + Double Tap (21+ On-Hits Per Auto)",
-                "champs": [
-                      "Tristana",
-                      "Belveth",
-                      "Akshan",
-                      "Urgot",
-                      "Kayle",
-                      "KogMaw",
-                      "Twitch"
-                ],
-                "champDisplay": "Tristana, Bel'Veth, Akshan, Urgot, Kayle, Kog'Maw, Twitch",
-                "summary": "With 100% Crit, Vulnerability makes every individual on-hit item damage instance crit, and each item crit re-triggers Double Tap for 21+ on-hit procs per basic attack.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "Vulnerability",
-                            "note": "Allows every individual on-hit item damage instance to critically strike independently"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "DoubleTap",
-                            "note": "Re-triggers on-hit effects on EVERY critical strike — including every item crit from Vulnerability"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "DualWield",
-                            "note": "Doubles attack/bolt cadence to multiply the cascade into 21+ procs per click"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "DarksteelTalons",
-                            "note": "Distinct true-damage on-hit source that crits via Vulnerability"
-                      },
-                      {
-                            "type": "item",
-                            "key": "WitsEnd",
-                            "note": "Distinct magic on-hit source + Attack Speed"
-                      },
-                      {
-                            "type": "item",
-                            "key": "NashorsTooth",
-                            "note": "Distinct magic on-hit source + Attack Speed"
-                      },
-                      {
-                            "type": "item",
-                            "key": "RunaansHurricane",
-                            "note": "Multi-target on-hit spread + Crit Chance"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Terminus",
-                            "note": "Distinct magic on-hit source + hybrid penetration & resists"
-                      },
-                      {
-                            "type": "item",
-                            "key": "ReapersToll",
-                            "note": "Alternative max-HP deletion payoff"
-                      }
-                ],
-                "chain": [
-                      "Reach 100% Crit Chance + stack 4–5 distinct on-hit damage items",
-                      "Vulnerability causes EVERY individual on-hit item proc to critically strike",
-                      "Double Tap triggers extra on-hits off EACH item crit",
-                      "Dual Wield + Runaan's multiply one click into 21+ simultaneous on-hit procs"
-                ],
-                "interaction": "Vulnerability enables item damage — including individual on-hit item procs like Darksteel Talons, Wit's End, Nashor's Tooth, and Terminus — to critically strike independently. Because Double Tap triggers additional on-hit applications off every critical strike (not just the base auto), stacking 100% Crit Chance with 5 distinct on-hit items and Dual Wield causes a single auto-attack to cascade into 10×–21+ on-hit procs in one frame.",
-                "result": "Demonstrated by King Nidhogg on Nov 22, 2026 (Patch 26.23) on Tristana at 4.00 AS and 100% Crit (23/1/6) — melting targets instantaneously from max range with 21+ on-hits per basic attack.",
-                "caution": "Prioritize hitting 100% Crit Chance alongside multiple distinct on-hit damage items; without high Crit Chance, item procs won't reliably chain Double Tap.",
-                "sources": [
-                      {
-                            "label": "King Nidhogg — 21+ On-Hits Showcase (Nov 22, 2026)",
-                            "url": "https://www.youtube.com/watch?v=tWbxLFFoNLM"
-                      },
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 93
+                "powerScore": 92
           },
           {
                 "id": "kayle-ethereal-waves",
@@ -3605,6 +3801,79 @@
                 "powerScore": 90
           },
           {
+                "id": "veigar-stackosaurus-ap",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Veigar — Stackosaurus + Phenomenal Evil AP Singularity",
+                "champs": [
+                      "Veigar"
+                ],
+                "champDisplay": "Veigar",
+                "summary": "Stackosaurus Rex (+75% ability stacks) + Phenomenal Evil double-dips Veigar's permanent AP scaling into 2,500–4,000+ AP with 3,000+ HP Big Brain shields and one-button executions.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "StackosaurusRex",
+                            "note": "+75% permanent ability stacks — multiplies Veigar's passive Phenomenal Evil Power"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "PhenomenalEvil",
+                            "note": "Double-dips permanent AP on every ability hit"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Multiplies massive permanent AP pool"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "Eureka",
+                            "note": "Converts thousands of AP into ~0.8s W meteors and permanent E cages"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BigBrain",
+                            "note": "Converts massive AP into a 3,000+ HP round-start shield"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Lets 4,000-AP Q/W/R critically strike to one-shot tanks"
+                      },
+                      {
+                            "type": "item",
+                            "key": "WoogletsWitchcap",
+                            "note": "Even higher AP ceiling + Stasis safety"
+                      }
+                ],
+                "chain": [
+                      "Roll Stackosaurus Rex (+75% stacks) + Phenomenal Evil early",
+                      "Every Q/W hit double-stacks permanent AP across rounds",
+                      "Rabadon's + Eureka / Big Brain turn 2,500–4,000+ AP into sub-1s CDs + giant shield",
+                      "Single Q or point-and-click R deletes targets from near-full HP"
+                ],
+                "interaction": "Stackosaurus Rex increases Veigar's innate Phenomenal Evil Power stack gain by 75%, while the Phenomenal Evil augment layers a second permanent AP stacking engine on every spell hit. Pairing that ballooning AP pool with Rabadon's Deathcap, Eureka (AP → Ability Haste), and Big Brain (AP → Shield) turns Veigar into an unkillable nuclear turret.",
+                "result": "2,500–4,000+ permanent AP by late rounds with sub-second W cooldowns, permanent Event Horizon cages, and single-button one-shots.",
+                "caution": "Needs Stackosaurus Rex or Phenomenal Evil in early rounds (Augment 1–2) to reach truly game-breaking AP numbers before elimination.",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 90
+          },
+          {
                 "id": "katarina-chauffeur-lotus",
                 "isNewAddition": true,
                 "difficulty": "High",
@@ -3621,28 +3890,71 @@
                 "duoRoles": [
                       {
                             "role": "Chauffeur Carry",
-                            "champs": ["Katarina"],
+                            "champs": [
+                                  "Katarina"
+                            ],
                             "core": [
-                                  { "type": "aug",  "key": "Chauffeur", "note": "MUST be on Katarina — lets ally carry Death Lotus (R) mid-channel" },
-                                  { "type": "item", "key": "ReapersToll", "note": "15 on-hit stacks per target during mobile R" },
-                                  { "type": "item", "key": "Runecarver", "note": "Rapidly charges Energized missiles during R" }
+                                  {
+                                        "type": "aug",
+                                        "key": "Chauffeur",
+                                        "note": "MUST be on Katarina — lets ally carry Death Lotus (R) mid-channel"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "ReapersToll",
+                                        "note": "15 on-hit stacks per target during mobile R"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "Runecarver",
+                                        "note": "Rapidly charges Energized missiles during R"
+                                  }
                             ],
                             "optimal": [
-                                  { "type": "item", "key": "BladeOfRuinedKing" },
-                                  { "type": "aug",  "key": "DualWield" },
-                                  { "type": "aug",  "key": "EtherealWeapon" }
+                                  {
+                                        "type": "item",
+                                        "key": "BladeOfRuinedKing"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "DualWield"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "EtherealWeapon"
+                                  }
                             ]
                       },
                       {
                             "role": "High-MS Driver",
-                            "champs": ["Hecarim", "Singed", "Lillia"],
+                            "champs": [
+                                  "Hecarim",
+                                  "Singed",
+                                  "Lillia"
+                            ],
                             "core": [
-                                  { "type": "item", "key": "CosmicDrive", "note": "Sustained combat Move Speed to carry Katarina onto enemies" }
+                                  {
+                                        "type": "item",
+                                        "key": "CosmicDrive",
+                                        "note": "Sustained combat Move Speed to carry Katarina onto enemies"
+                                  }
                             ],
                             "optimal": [
-                                  { "type": "aug",  "key": "WithHaste", "note": "Converts Ability Haste into extra Move Speed" },
-                                  { "type": "aug",  "key": "TapDancer", "note": "Stacking Move Speed on attacks" },
-                                  { "type": "item", "key": "PhantomDancer", "note": "Ghosting + Move Speed to stick on targets" }
+                                  {
+                                        "type": "aug",
+                                        "key": "WithHaste",
+                                        "note": "Converts Ability Haste into extra Move Speed"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "TapDancer",
+                                        "note": "Stacking Move Speed on attacks"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "PhantomDancer",
+                                        "note": "Ghosting + Move Speed to stick on targets"
+                                  }
                             ]
                       }
                 ],
@@ -3846,6 +4158,81 @@
                       }
                 ],
                 "caution": "Very high difficulty because rolling two specific Prismatic augments (Nesting Doll + Ultimate Revolution) in one match is rare. Guardian Angel (1-round CD in Arena) fits Kindred/AD Kayle, while AP Kayle and Taric prefer Zhonya's Hourglass / Wooglet's Witchcap as an extra stasis layer.",
+                "powerScore": 88
+          },
+          {
+                "id": "dusk-dawn-double-onhit",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Dusk & Dawn Double-On-Hit Stance Engine",
+                "champs": [
+                      "Volibear",
+                      "Udyr",
+                      "Ekko",
+                      "Kaisa"
+                ],
+                "champDisplay": "Volibear, Udyr, Ekko, Kai'Sa",
+                "summary": "Dusk and Dawn's Spellblade applies on-hit effects twice after every ability — doubling Mystic Punch's flat 1.25s CD refund (2.5s+ per auto) for nonstop stance/W-bite loops.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "DuskAndDawn",
+                            "note": "Spellblade causes your next basic attack after any ability to apply on-hit effects an additional time"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Flat 1.25s CD refund on-hit (26.02 revert) — doubled to 2.5s+ by Dusk and Dawn Spellblade"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NashorsTooth",
+                            "note": "AP + Attack Speed + doubled magic on-hit damage"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Stacks Phantom Hit on top of Dusk and Dawn for triple on-hit bursts"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "Omnivamp + AP sustain in melee brawls"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlossomingDawn",
+                            "note": "Doubled on-hit ally healing + Attack Speed"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Further accelerates on-hit & Mystic Punch cycling"
+                      }
+                ],
+                "chain": [
+                      "Cast stance (Udyr) or W/Q (Volibear) → primes Dusk and Dawn Spellblade",
+                      "Next basic attack triggers ALL on-hit effects TWICE (builtin Guinsoo's)",
+                      "Mystic Punch refunds 2 × 1.25s = 2.5s CD off a single auto",
+                      "Instant stance / W-bite recast → nonstop sustain, lightning & burst loop"
+                ],
+                "interaction": "Dusk and Dawn is an Arena-exclusive AP/AS Spellblade item that makes your next basic attack after casting an ability apply on-hit effects an additional time. On Volibear (W bite + chain lightning passive) and Udyr (constant stance cycling), every cast primes a double on-hit auto that doubles Mystic Punch's flat 1.25s cooldown refund — letting them chain stances, shields, heals, and bites continuously.",
+                "result": "Volibear and Udyr become virtually unduelable melee blenders with nonstop W bites, shields, and doubled AP/on-hit damage (also lets Ekko/Kai'Sa detonate passive stacks in half the hits).",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
                 "powerScore": 88
           },
           {
@@ -4290,49 +4677,6 @@
                       }
                 ],
                 "powerScore": 86
-          },
-          {
-                "id": "garen-ult-resets",
-                "difficulty": "Very high",
-                "category": "cooldown",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Garen — Ultimate Resets",
-                "champs": [
-                      "Garen"
-                ],
-                "champDisplay": "Garen",
-                "summary": "Purist: Caster, Ethereal Weapon, and Mystic Punch let Garen refund enough cooldown to repeatedly cast R.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "EtherealWeapon"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "MysticPunch"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "PuristCaster",
-                            "note": "Heavy ability haste amplification"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "IonianBoots"
-                      }
-                ],
-                "interaction": "Purist: Caster's bonus AS-to-AH conversion (~0.65 AH per 1% bonus AS) plus +10% additive cap-breaking CDR (up to ~93.3% CDR) is what drops Demacian Justice (R) below 2 seconds — making Attack Speed items essential alongside haste. Ethereal Weapon's per-target ICD gates E ticks, so Q and basic attacks remain key Mystic Punch triggers.",
-                "result": "Repeated Demacian Justice executions within a single round.",
-                "sources": [
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 85
           },
           {
                 "id": "nami-quadratic-ap",
