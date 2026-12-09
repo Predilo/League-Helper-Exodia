@@ -8,7 +8,7 @@
     "build:electron": "tsc -p tsconfig.electron.json",
     "build:renderer": "vite build",
     "build": "npm run build:renderer && npm run build:electron",
-    "build:exe": "npm run build && electron-builder --win portable",
+    "build:exe": "npm run build && electron-builder --win portable && powershell -NoProfile -Command \"Remove-Item -Recurse -Force binary\\win-unpacked, binary\\builder-debug.yml -ErrorAction SilentlyContinue\"",
     "watch:exe": "node scripts/watch-exe.mjs",
     "start": "npm run build && electron ."
   },
@@ -16,7 +16,7 @@
     "appId": "com.mattee.client-tools",
     "productName": "Client Tools",
     "directories": {
-      "output": "../binary"
+      "output": "binary"
     },
     "files": [
       "dist/**/*",

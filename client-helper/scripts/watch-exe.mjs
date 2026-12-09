@@ -15,7 +15,7 @@ function runBuild() {
     return;
   }
   building = true;
-  console.log('\n[watch:exe] Rebuilding binary/Client Tools.exe...');
+  console.log('\n[watch:exe] Rebuilding client-helper/binary/Client Tools.exe...');
   const child = spawn('npm.cmd', ['run', 'build:exe'], {
     cwd: root,
     stdio: 'inherit',
@@ -25,7 +25,7 @@ function runBuild() {
     building = false;
     console.log(
       code === 0
-        ? '[watch:exe] Updated binary/Client Tools.exe'
+        ? '[watch:exe] Updated client-helper/binary/Client Tools.exe'
         : `[watch:exe] Build exited with code ${code}`
     );
     if (queued) {

@@ -58,8 +58,9 @@ export function resolveExodiaHtmlPath(): string | null {
   const candidates = [
     ...(portableDir
       ? [
-          path.resolve(portableDir, '../arena-exodia-builds.html'),
           path.resolve(portableDir, 'arena-exodia-builds.html'),
+          path.resolve(portableDir, '../arena-exodia-builds.html'),
+          path.resolve(portableDir, '../../arena-exodia-builds.html'),
         ]
       : []),
     path.resolve(__dirname, '../../arena-exodia-builds.html'),
