@@ -1505,6 +1505,7 @@ export class ArenaAutomationEngine {
     const out: number[] = [];
     for (const champId of this.config.pickPriority) {
       if (champId === SPECIAL_CHAMPIONS.BRAVERY) {
+        if (this.config.randomizePick) continue;
         out.push(champId);
         continue;
       }
