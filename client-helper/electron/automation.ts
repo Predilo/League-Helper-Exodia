@@ -1520,10 +1520,15 @@ export class ArenaAutomationEngine {
       out.push(champId);
     }
 
-    if (this.config.randomizePick && out.length > 1) {
-      for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
+    if (this.config.randomizePick) {
+      if (out.length > 1) {
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+      } else if (out.length === 0) {
+        // Exception fallback: only pick Bravery if none of the real champions in the list are available
+        out.push(SPECIAL_CHAMPIONS.BRAVERY);
       }
     }
 
