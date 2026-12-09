@@ -1,0 +1,523 @@
+import React, { useEffect, useState } from 'react';
+import { ChevronUp, Minus, Trash2, X } from 'lucide-react';
+import { fetchChampions } from './ddragon';
+import {
+  ActivityLogEntry,
+  BRAVERY_ENTRY,
+  ChampionEntry,
+  ClientStatus,
+  HelperConfig,
+  NO_BAN_ENTRY,
+  SPECIAL_CHAMPIONS,
+} from './types';
+import { ToggleSwitch } from './components/ToggleSwitch';
+import { PriorityColumn } from './components/PriorityColumn';
+import { UtilitiesTab } from './components/UtilitiesTab';
+import { FriendsTab } from './components/FriendsTab';
+
+type ActiveTab = 'toggles' | 'priority' | 'friends' | 'utilities';
+
+const FALLBACK_CONFIG: HelperConfig = {
+  autoAccept: true,
+  autoBanEnabled: false,
+  autoPickEnabled: false,
+  randomizePick: false,
+  openExodiaOnPick: false,
+  autoPlayAgain: false,
+  arenaOnly: true,
+  actionDelayMs: 600,
+  banPriority: [SPECIAL_CHAMPIONS.NO_BAN],
+  pickPriority: [SPECIAL_CHAMPIONS.BRAVERY],
+  squadMembers: [],
+  starredFriends: [],
+  autoAcceptInvitesEnabled: false,
+  autoAcceptInviteFriends: [],
+  autoInviteEnabled: false,
+  autoInviteFriends: [],
+};
+
+const FALLBACK_STATUS: ClientStatus = {
+  connected: false,
+  summonerName: null,
+  phase: 'Disconnected',
+  isArena: false,
+  queueId: null,
+  mapId: null,
+  lastAction: null,
+};
+
+const DELAY_OPTIONS = [
+  { label: 'Instant', value: 0 },
+  { label: '0.6s', value: 600 },
+  { label: '1.2s', value: 1200 },
+];
+
+export const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('toggles');
+  const [logExpanded, setLogExpanded] = useState(false);
+  const [config, setConfig] = useState<HelperConfig>(FALLBACK_CONFIG);
+  const [status, setStatus] = useState<ClientStatus>(FALLBACK_STATUS);
+  const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
+  const [champions, setChampions] = useState<ChampionEntry[]>([]);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const api = window.arenaHelper;
+    if (api) {
+      void api.getConfig().then(setConfig);
+      void api.getStatus().then(setStatus);
+      void api.getLogs().then(setLogs);
+
+      const unsubStatus = api.onStatusChange(setStatus);
+      const unsubLog = api.onLog((entry) => {
+        setLogs((prev) => [entry, ...prev].slice(0, 60));
+      });
+      return () => {
+        unsubStatus();
+        unsubLog();
+      };
+    }
+    return undefined;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchChampions()
+      .then(({ champions: list }) => {
+        if (!active) return;
+        setChampions(list);
+        setCatalogError(null);
+        void window.arenaHelper?.setChampionNames(
+          list.map((c) => ({ id: c.id, name: c.name, key: c.key }))
+        );
+      })
+      .catch(() => {
+        if (!active) return;
+        setCatalogError('Champion list could not load. No Ban and Bravery still work.');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const patchConfig = (patch: Partial<HelperConfig>) => {
+    setConfig((prev) => ({ ...prev, ...patch }));
+    void window.arenaHelper?.updateConfig(patch).then(setConfig);
+  };
+
+  const handleClearLogs = () => {
+    setLogs([]);
+    void window.arenaHelper?.clearLogs();
+  };
+
+  const latestLog = logs[0] ?? null;
+
+  return (
+    <div className="h-full flex flex-col bg-[#121315] text-[#f0e6d2] overflow-hidden border border-[#282a30]">
+      {/* Symmetric Frameless Titlebar */}
+      <header className="titlebar-drag h-12 px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-[#24262b] bg-[#16171a] shrink-0">
+        {/* Left: App Logo + Name */}
+        <div className="flex items-center gap-2.5 min-w-0 justify-self-start">
+          <img
+            src="./logo.png"
+            alt=""
+            draggable={false}
+            className="w-6 h-6 rounded-md object-cover shrink-0 pointer-events-none"
+          />
+          <h1 className="font-display text-sm font-bold tracking-wider text-[#f0e6d2] truncate">
+            Client Tools
+          </h1>
+        </div>
+
+        {/* Center: Live Client Status Pill */}
+        <div
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1c1d21] border border-[#2b2d34] text-xs leading-none max-w-[360px]"
+          title={
+            status.connected
+              ? 'Connected to League Client'
+              : 'Waiting for League Client'
+          }
+        >
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{
+              backgroundColor: status.connected ? '#0ac8b9' : '#636770',
+            }}
+          />
+          {status.connected ? (
+            <>
+              <span className="font-medium text-[#e6e8ec] truncate">
+                {status.summonerName ?? 'Connected'}
+              </span>
+              {status.phase !== 'None' && (
+                <>
+                  <span className="h-3 w-px bg-[#32353d] shrink-0" />
+                  <span className="text-[#9ea3ae] shrink-0">
+                    {status.phase}
+                  </span>
+                </>
+              )}
+              {status.isArena && (
+                <>
+                  <span className="h-3 w-px bg-[#32353d] shrink-0" />
+                  <span className="font-medium text-[#e5be67] shrink-0">
+                    Arena
+                  </span>
+                </>
+              )}
+            </>
+          ) : (
+            <span className="text-[#8f949e]">Waiting for League</span>
+          )}
+        </div>
+
+        {/* Right: Window Controls */}
+        <div className="titlebar-no-drag flex items-center gap-1 justify-self-end">
+          <button
+            type="button"
+            onClick={() => window.arenaHelper?.windowMinimize()}
+            aria-label="Minimize window"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-[#8f949e] hover:text-[#f0e6d2] hover:bg-[#25272c] transition-colors cursor-pointer"
+          >
+            <Minus className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.arenaHelper?.windowClose()}
+            aria-label="Close window"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-[#8f949e] hover:text-[#f0e6d2] hover:bg-[#361d25] transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Navigation Tabs */}
+      <nav
+        role="tablist"
+        aria-label="Helper sections"
+        className="px-5 pt-3 border-b border-[#24262b] bg-[#16171a] flex items-center gap-6 shrink-0"
+      >
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === 'toggles'}
+          onClick={() => setActiveTab('toggles')}
+          className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'toggles'
+              ? 'border-[#c89b3c] text-[#f0e6d2]'
+              : 'border-transparent text-[#8f949e] hover:text-[#c4c7cf]'
+          }`}
+        >
+          Toggles
+        </button>
+
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === 'priority'}
+          onClick={() => setActiveTab('priority')}
+          className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'priority'
+              ? 'border-[#c89b3c] text-[#f0e6d2]'
+              : 'border-transparent text-[#8f949e] hover:text-[#c4c7cf]'
+          }`}
+        >
+          Pick &amp; Ban Priority
+        </button>
+
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === 'utilities'}
+          onClick={() => setActiveTab('utilities')}
+          className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'utilities'
+              ? 'border-[#c89b3c] text-[#f0e6d2]'
+              : 'border-transparent text-[#8f949e] hover:text-[#c4c7cf]'
+          }`}
+        >
+          Utilities
+        </button>
+
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === 'friends'}
+          onClick={() => setActiveTab('friends')}
+          className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'friends'
+              ? 'border-[#c89b3c] text-[#f0e6d2]'
+              : 'border-transparent text-[#8f949e] hover:text-[#c4c7cf]'
+          }`}
+        >
+          Friends
+        </button>
+      </nav>
+
+      {/* Main Tab Panel */}
+      <main
+        role="tabpanel"
+        className="flex-1 min-h-0 flex flex-col overflow-hidden px-6 py-5"
+      >
+        {activeTab === 'toggles' ? (
+          <div className="flex-1 min-h-0 overflow-y-auto arena-scroll max-w-[760px] w-full mx-auto px-2">
+            {/* Automation Toggles */}
+            <div className="divide-y divide-[#24262b]">
+              <ToggleSwitch
+                checked={config.autoAccept}
+                onChange={(autoAccept) => patchConfig({ autoAccept })}
+                label="Auto-Accept Match"
+                description="Accepts ready checks automatically when queue pops."
+                accent="teal"
+              />
+
+              <ToggleSwitch
+                checked={config.autoBanEnabled}
+                onChange={(autoBanEnabled) => patchConfig({ autoBanEnabled })}
+                label="Auto-Ban"
+                description="Bans the first available entry from your Ban Priority list."
+                accent="crimson"
+                meta={
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('priority')}
+                    className="text-xs text-[#8f949e] hover:text-[#e5be67] underline underline-offset-4 cursor-pointer"
+                  >
+                    {config.banPriority.length === 0
+                      ? 'Add bans'
+                      : `${config.banPriority.length} in list`}
+                  </button>
+                }
+              />
+
+              <div>
+                <ToggleSwitch
+                  checked={config.autoPickEnabled}
+                  onChange={(autoPickEnabled) => patchConfig({ autoPickEnabled })}
+                  label="Auto-Pick"
+                  description={
+                    config.randomizePick
+                      ? 'Locks in a random open champion from your Pick list.'
+                      : 'Locks in the first open champion from your Pick Priority list.'
+                  }
+                  accent="gold"
+                  meta={
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('priority')}
+                      className="text-xs text-[#8f949e] hover:text-[#e5be67] underline underline-offset-4 cursor-pointer"
+                    >
+                      {config.pickPriority.length === 0
+                        ? 'Add picks'
+                        : `${config.pickPriority.length} in list`}
+                    </button>
+                  }
+                />
+
+                <ToggleSwitch
+                  checked={config.randomizePick}
+                  onChange={(randomizePick) => patchConfig({ randomizePick })}
+                  disabled={!config.autoPickEnabled}
+                  nestLevel={1}
+                  label="Randomize Pick"
+                  description="Picks randomly from your Pick list when on; follows priority order when off."
+                  accent="gold"
+                />
+
+                <ToggleSwitch
+                  checked={config.openExodiaOnPick}
+                  onChange={(openExodiaOnPick) =>
+                    patchConfig({ openExodiaOnPick })
+                  }
+                  disabled={!config.autoPickEnabled || !config.randomizePick}
+                  nestLevel={2}
+                  label="Open Exodia Build"
+                  description="Opens main Exodia builds and MetaSrc Arena tabs once your champion locks in (or loads via Bravery)."
+                  accent="gold"
+                />
+              </div>
+
+              <ToggleSwitch
+                checked={config.autoPlayAgain}
+                onChange={(autoPlayAgain) => patchConfig({ autoPlayAgain })}
+                label="Auto Play Again"
+                description="Skips post-game screens and returns straight to the lobby after a match."
+                accent="teal"
+              />
+            </div>
+
+            {/* Behavior Controls */}
+            <div className="mt-4 pt-3 border-t border-[#30333b] divide-y divide-[#24262b]">
+              <ToggleSwitch
+                checked={config.arenaOnly}
+                onChange={(arenaOnly) => patchConfig({ arenaOnly })}
+                label="Arena Only"
+                description="Only run Auto-Ban and Auto-Pick in Arena and Multi-Team Arena queues."
+                accent="gold"
+              />
+
+              <div className="flex items-center justify-between gap-4 py-3.5">
+                <div>
+                  <div className="text-[15px] font-semibold text-[#f0e6d2]">
+                    Lock-in Delay
+                  </div>
+                  <p className="text-[13px] text-[#8f949e] mt-0.5">
+                    Brief pause before locking your ban or pick.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1 bg-[#1c1d21] p-1 rounded-lg border border-[#30333b] shrink-0">
+                  {DELAY_OPTIONS.map((opt) => {
+                    const active = config.actionDelayMs === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => patchConfig({ actionDelayMs: opt.value })}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#c89b3c] text-[#121315]'
+                            : 'text-[#8f949e] hover:text-[#f0e6d2]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : activeTab === 'priority' ? (
+          <div className="flex-1 min-h-0 flex flex-col gap-3">
+            {catalogError && (
+              <div className="px-3 py-2 rounded-lg bg-[#2a1720] border border-[#e04f5f]/40 text-xs text-[#f5b4bc] shrink-0">
+                {catalogError}
+              </div>
+            )}
+
+            <div className="flex-1 min-h-0 grid grid-cols-2 gap-6">
+              <PriorityColumn
+                mode="ban"
+                title="Ban Priority"
+                enabled={config.autoBanEnabled}
+                priorityIds={config.banPriority}
+                onChangePriority={(banPriority) => patchConfig({ banPriority })}
+                champions={champions}
+                specialEntry={NO_BAN_ENTRY}
+                specialDescription="skip banning"
+              />
+
+              <PriorityColumn
+                mode="pick"
+                title="Pick Priority"
+                enabled={config.autoPickEnabled}
+                priorityIds={config.pickPriority}
+                onChangePriority={(pickPriority) =>
+                  patchConfig({ pickPriority })
+                }
+                champions={champions}
+                specialEntry={BRAVERY_ENTRY}
+                specialDescription="random Arena pick"
+              />
+            </div>
+          </div>
+        ) : activeTab === 'friends' ? (
+          <FriendsTab
+            connected={status.connected}
+            config={config}
+            onPatchConfig={patchConfig}
+          />
+        ) : (
+          <UtilitiesTab connected={status.connected} />
+        )}
+      </main>
+
+      {/* Progressive-Disclosure Activity Footer */}
+      <footer className="border-t border-[#24262b] bg-[#16171a] shrink-0">
+        <div className="h-9 px-5 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setLogExpanded((v) => !v)}
+            className="flex items-center gap-2 min-w-0 text-xs text-[#8f949e] hover:text-[#f0e6d2] transition-colors cursor-pointer"
+          >
+            <ChevronUp
+              className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                logExpanded ? 'rotate-180' : ''
+              }`}
+            />
+            <span className="truncate">
+              {latestLog ? (
+                <>
+                  <span className="tabular-nums text-[#6d717a] mr-2">
+                    {latestLog.timestamp}
+                  </span>
+                  <span
+                    className={
+                      latestLog.level === 'success'
+                        ? 'text-[#5ce8dc]'
+                        : latestLog.level === 'warn'
+                          ? 'text-[#e5be67]'
+                          : latestLog.level === 'error'
+                            ? 'text-[#f28b97]'
+                            : 'text-[#c4c7cf]'
+                    }
+                  >
+                    {latestLog.message}
+                  </span>
+                </>
+              ) : (
+                'Activity log'
+              )}
+            </span>
+          </button>
+
+          {logExpanded && logs.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearLogs}
+              className="text-xs text-[#8f949e] hover:text-[#f0e6d2] flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <Trash2 className="w-3 h-3" />
+              Clear
+            </button>
+          )}
+        </div>
+
+        <div className="drawer-collapse" data-open={logExpanded}>
+          <div className="drawer-collapse-inner">
+            <div className="h-28 overflow-y-auto arena-scroll px-5 pb-3 pt-1.5 border-t border-[#202227] space-y-1 text-xs">
+              {logs.length === 0 ? (
+                <div className="text-[#8f949e]">No events yet.</div>
+              ) : (
+                logs.map((entry) => (
+                  <div key={entry.id} className="flex items-baseline gap-2.5">
+                    <span className="text-[11px] text-[#6d717a] tabular-nums shrink-0">
+                      {entry.timestamp}
+                    </span>
+                    <span
+                      className={
+                        entry.level === 'success'
+                          ? 'text-[#5ce8dc]'
+                          : entry.level === 'warn'
+                            ? 'text-[#e5be67]'
+                            : entry.level === 'error'
+                              ? 'text-[#f28b97]'
+                              : 'text-[#c4c7cf]'
+                      }
+                    >
+                      {entry.message}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;

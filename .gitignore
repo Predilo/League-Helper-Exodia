@@ -1,0 +1,8 @@
+node_modules/
+client-helper/node_modules/
+client-helper/dist/
+client-helper/dist-electron/
+**/.impeccable/
+*.log
+.DS_Store
+Thumbs.db

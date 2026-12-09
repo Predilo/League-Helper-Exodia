@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg-void: #121315;
+  --bg-surface: #1c1d21;
+  --bg-elevated: #23252a;
+  --bg-hover: #2b2d33;
+  --border-subtle: #282a30;
+  --border-strong: #373a42;
+  --accent-gold: #c89b3c;
+  --accent-teal: #0ac8b9;
+  --accent-crimson: #e04f5f;
+  --text-primary: #f0e6d2;
+  --text-secondary: #c4c7cf;
+  --text-muted: #8f949e;
+  --focus-ring: #c89b3c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--accent-gold);
+  user-select: none;
+}
+
+::selection {
+  background-color: rgba(200, 155, 60, 0.28);
+  color: var(--text-primary);
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Never show focus rings on mouse click; only show on keyboard Tab navigation */
+button:focus,
+input:focus,
+[role="switch"]:focus,
+[role="tab"]:focus {
+  outline: none;
+}
+
+html[data-input-mode="keyboard"] button:focus-visible,
+html[data-input-mode="keyboard"] [role="switch"]:focus-visible,
+html[data-input-mode="keyboard"] [role="tab"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Smooth collapsible drawer */
+.drawer-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.drawer-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.drawer-collapse-inner {
+  overflow: hidden;
+}
+
+/* Standard scrollbar styling with WebKit fallback */
+.arena-scroll {
+  --scrollbar-thumb: #444852;
+  --scrollbar-track: #16171a;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  .arena-scroll {
+    scrollbar-width: auto;
+  }
+
+  .arena-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .arena-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  .arena-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}

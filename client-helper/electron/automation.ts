@@ -1,0 +1,1611 @@
+import https from 'node:https';
+import { LcuClient, discoverLcuCredentials } from './lcu';
+import {
+  buildMetaSrcArenaUrl,
+  findMainExodiaBuilds,
+  openUrlsInBrowserTabs,
+} from './exodia';
+import {
+  ActivityLogEntry,
+  CapsuleSummary,
+  ChampionShardSummary,
+  ClientStatus,
+  DisenchantResult,
+  FriendEntry,
+  FriendStatusTier,
+  GameflowPhase,
+  HelperConfig,
+  OpenCapsulesResult,
+  SPECIAL_CHAMPIONS,
+} from './types';
+
+interface GameflowSession {
+  gameData?: {
+    queue?: {
+      id?: number;
+      gameMode?: string;
+      name?: string;
+      description?: string;
+      shortName?: string;
+      type?: string;
+    };
+  };
+  map?: {
+    id?: number;
+    gameMode?: string;
+    name?: string;
+  };
+}
+
+interface ReadyCheckState {
+  state?: string;
+  playerResponse?: string;
+}
+
+interface ChampSelectAction {
+  id: number;
+  actorCellId: number;
+  championId: number;
+  type: 'ban' | 'pick' | 'ten_bans_reveal' | string;
+  completed: boolean;
+  isInProgress: boolean;
+}
+
+interface ChampSelectMember {
+  cellId: number;
+  championId: number;
+  championPickIntent?: number;
+}
+
+interface ChampSelectSession {
+  localPlayerCellId: number;
+  actions?: ChampSelectAction[][];
+  bans?: {
+    myTeamBans?: number[];
+    theirTeamBans?: number[];
+  };
+  myTeam?: ChampSelectMember[];
+  theirTeam?: ChampSelectMember[];
+}
+
+interface SummonerInfo {
+  gameName?: string;
+  tagLine?: string;
+  displayName?: string;
+}
+
+interface PlayerLootItem {
+  lootId: string;
+  type?: string;
+  displayCategories?: string;
+  itemStatus?: string;
+  disenchantRecipeName?: string;
+  count: number;
+  disenchantValue: number;
+  itemDesc?: string;
+  localizedName?: string;
+}
+
+interface GameQueueInfo {
+  id: number;
+  name?: string;
+  gameMode?: string;
+  mapId?: number;
+  queueAvailability?: string;
+  type?: string;
+}
+
+interface LootRecipe {
+  recipeName: string;
+  type?: string;
+  slots?: Array<{ lootIds?: string[]; quantity?: number }>;
+}
+
+interface OpenableCapsule {
+  lootId: string;
+  name: string;
+  count: number;
+  recipeName: string;
+}
+
+interface ChatFriend {
+  id?: string;
+  pid?: string;
+  summonerId?: number;
+  puuid?: string;
+  gameName?: string;
+  gameTag?: string;
+  name?: string;
+  availability?: string;
+  groupId?: number;
+  groupName?: string;
+}
+
+interface ChatFriendGroup {
+  id: number;
+  name: string;
+}
+
+interface ReceivedInvitation {
+  invitationId: string;
+  fromSummonerId: number;
+  state?: string;
+  canAcceptInvitation?: boolean;
+}
+
+interface LobbySnapshot {
+  localMember?: {
+    allowedInviteOthers?: boolean;
+    summonerId?: number;
+  };
+  members?: Array<{
+    summonerId?: number;
+  }>;
+}
+
+interface LiveClientAllGameData {
+  activePlayer?: {
+    riotIdGameName?: string;
+    riotId?: string;
+    summonerName?: string;
+  };
+  allPlayers?: Array<{
+    championName?: string;
+    riotIdGameName?: string;
+    riotId?: string;
+    summonerName?: string;
+  }>;
+}
+
+const ARENA_QUEUE_IDS = new Set([1700, 1710, 1750]);
+
+export class ArenaAutomationEngine {
+  private lcu = new LcuClient();
+  private config: HelperConfig;
+  private status: ClientStatus = {
+    connected: false,
+    summonerName: null,
+    phase: 'Disconnected',
+    isArena: false,
+    queueId: null,
+    mapId: null,
+    lastAction: null,
+  };
+
+  private logs: ActivityLogEntry[] = [];
+  private timer: NodeJS.Timeout | null = null;
+  private ticking = false;
+
+  // Per-session guards
+  private lastAcceptedAt = 0;
+  private lastPlayAgainAt = 0;
+  private actionCooldownUntil = new Map<number, number>();
+  private inFlightActionIds = new Set<number>();
+  private failedActionAttempts = new Map<number, number>();
+  private loggedArenaSkip = false;
+  private loggedChampSelectActions = false;
+  private pickableIds: Set<number> | null = null;
+  private bannableIds: Set<number> | null = null;
+  private exodiaOpenedForMatch = false;
+  private pendingBraveryExodia = false;
+  private lastLiveApiCheckAt = 0;
+  private lastInviteCheckAt = 0;
+  private autoInvitedThisLobby = false;
+  private acceptedInvitationIds = new Set<string>();
+  private championNameLookup = new Map<number, string>();
+  private championKeyLookup = new Map<number, string>();
+  private liveAgent = new https.Agent({ rejectUnauthorized: false });
+
+  private onStatusChange: (status: ClientStatus) => void;
+  private onLog: (entry: ActivityLogEntry) => void;
+
+  constructor(
+    initialConfig: HelperConfig,
+    callbacks: {
+      onStatusChange: (status: ClientStatus) => void;
+      onLog: (entry: ActivityLogEntry) => void;
+    }
+  ) {
+    this.config = initialConfig;
+    this.onStatusChange = callbacks.onStatusChange;
+    this.onLog = callbacks.onLog;
+  }
+
+  setChampionNames(entries: Array<{ id: number; name: string; key?: string }>) {
+    this.championNameLookup.clear();
+    this.championKeyLookup.clear();
+    for (const entry of entries) {
+      this.championNameLookup.set(entry.id, entry.name);
+      if (entry.key) {
+        this.championKeyLookup.set(entry.id, entry.key);
+      }
+    }
+    this.championNameLookup.set(SPECIAL_CHAMPIONS.NO_BAN, 'No Ban');
+    this.championNameLookup.set(SPECIAL_CHAMPIONS.BRAVERY, 'Bravery');
+  }
+
+  updateConfig(config: HelperConfig) {
+    this.config = config;
+  }
+
+  getStatus(): ClientStatus {
+    return { ...this.status };
+  }
+
+  getLogs(): ActivityLogEntry[] {
+    return [...this.logs];
+  }
+
+  clearLogs() {
+    this.logs = [];
+  }
+
+  async getChampionShardSummary(): Promise<ChampionShardSummary | null> {
+    if (!this.status.connected) return null;
+    const res = await this.lcu.request<PlayerLootItem[]>(
+      'GET',
+      '/lol-loot/v1/player-loot'
+    );
+    if (!res.ok || !Array.isArray(res.data)) return null;
+
+    const shards = res.data.filter(
+      (item) => item.type === 'CHAMPION_RENTAL' && item.count > 0
+    );
+
+    let totalShards = 0;
+    let totalBlueEssence = 0;
+    let duplicateShards = 0;
+    let duplicateBlueEssence = 0;
+
+    for (const shard of shards) {
+      const value = Math.max(0, shard.disenchantValue || 0);
+      totalShards += shard.count;
+      totalBlueEssence += shard.count * value;
+      if (shard.count > 1) {
+        const extra = shard.count - 1;
+        duplicateShards += extra;
+        duplicateBlueEssence += extra * value;
+      }
+    }
+
+    const ownedCosmetics = res.data.filter(
+      (item) =>
+        item.count > 0 &&
+        item.itemStatus === 'OWNED' &&
+        (item.type === 'SKIN_RENTAL' || item.type === 'WARD_SKIN_RENTAL')
+    );
+
+    let ownedCosmeticShards = 0;
+    let ownedCosmeticOrangeEssence = 0;
+    for (const item of ownedCosmetics) {
+      const value = Math.max(0, item.disenchantValue || 0);
+      ownedCosmeticShards += item.count;
+      ownedCosmeticOrangeEssence += item.count * value;
+    }
+
+    const eternals = res.data.filter(
+      (item) => item.count > 0 && item.type === 'STATSTONE_SHARD'
+    );
+
+    let eternalsShards = 0;
+    let eternalsOrangeEssence = 0;
+    for (const item of eternals) {
+      const value = Math.max(0, item.disenchantValue || 0);
+      eternalsShards += item.count;
+      eternalsOrangeEssence += item.count * value;
+    }
+
+    return {
+      totalShards,
+      totalBlueEssence,
+      duplicateShards,
+      duplicateBlueEssence,
+      uniqueChampions: shards.length,
+      ownedCosmeticShards,
+      ownedCosmeticOrangeEssence,
+      eternalsShards,
+      eternalsOrangeEssence,
+    };
+  }
+
+  async disenchantLoot(
+    mode: 'duplicates' | 'all' | 'owned-cosmetics' | 'eternals'
+  ): Promise<DisenchantResult> {
+    const essenceType: 'BE' | 'OE' =
+      mode === 'duplicates' || mode === 'all' ? 'BE' : 'OE';
+
+    if (!this.status.connected) {
+      return {
+        ok: false,
+        disenchantedCount: 0,
+        essenceGained: 0,
+        essenceType,
+        error: 'League Client is not connected.',
+      };
+    }
+
+    const res = await this.lcu.request<PlayerLootItem[]>(
+      'GET',
+      '/lol-loot/v1/player-loot'
+    );
+    if (!res.ok || !Array.isArray(res.data)) {
+      return {
+        ok: false,
+        disenchantedCount: 0,
+        essenceGained: 0,
+        essenceType,
+        error: 'Could not read player loot from League Client.',
+      };
+    }
+
+    const targets = res.data
+      .filter((item) => {
+        if (item.count <= 0) return false;
+        if (mode === 'duplicates' || mode === 'all') {
+          return item.type === 'CHAMPION_RENTAL';
+        }
+        if (mode === 'owned-cosmetics') {
+          return (
+            item.itemStatus === 'OWNED' &&
+            (item.type === 'SKIN_RENTAL' || item.type === 'WARD_SKIN_RENTAL')
+          );
+        }
+        return item.type === 'STATSTONE_SHARD';
+      })
+      .map((item) => ({
+        lootId: item.lootId,
+        recipeName: item.disenchantRecipeName || `${item.type}_disenchant`,
+        qty: mode === 'duplicates' ? item.count - 1 : item.count,
+        value: Math.max(0, item.disenchantValue || 0),
+      }))
+      .filter((t) => t.qty > 0);
+
+    if (targets.length === 0) {
+      return {
+        ok: true,
+        disenchantedCount: 0,
+        essenceGained: 0,
+        essenceType,
+      };
+    }
+
+    let disenchantedCount = 0;
+    let essenceGained = 0;
+
+    for (const target of targets) {
+      const craftRes = await this.lcu.request(
+        'POST',
+        `/lol-loot/v1/recipes/${encodeURIComponent(
+          target.recipeName
+        )}/craft?repeat=${target.qty}`,
+        [target.lootId]
+      );
+      if (craftRes.ok) {
+        disenchantedCount += target.qty;
+        essenceGained += target.qty * target.value;
+      }
+      await new Promise((r) => setTimeout(r, 80));
+    }
+
+    const label =
+      mode === 'duplicates'
+        ? 'duplicate champion shards'
+        : mode === 'all'
+          ? 'champion shards'
+          : mode === 'owned-cosmetics'
+            ? 'owned skin/ward shards'
+            : 'Eternals shards';
+
+    const msg = `Disenchanted ${disenchantedCount} ${label} (+${essenceGained.toLocaleString()} ${essenceType})`;
+    this.emitStatus({ lastAction: msg });
+    this.addLog('success', msg);
+
+    return {
+      ok: true,
+      disenchantedCount,
+      essenceGained,
+      essenceType,
+    };
+  }
+
+  async restartClientUx(): Promise<{ ok: boolean; error?: string }> {
+    if (!this.status.connected) {
+      return { ok: false, error: 'League Client is not connected.' };
+    }
+
+    const res = await this.lcu.request('POST', '/riotclient/kill-and-restart-ux');
+    if (res.ok) {
+      const msg = 'Restarted League Client UX';
+      this.emitStatus({ lastAction: msg });
+      this.addLog('success', msg);
+      return { ok: true };
+    }
+
+    return {
+      ok: false,
+      error: `Failed to restart UX (HTTP ${res.status}).`,
+    };
+  }
+
+  async createLobby(
+    mode: 'arena' | 'aram' | 'practice'
+  ): Promise<{ ok: boolean; error?: string }> {
+    if (!this.status.connected) {
+      return { ok: false, error: 'League Client is not connected.' };
+    }
+
+    if (mode === 'arena') {
+      // Dynamically find the currently active Arena queue (e.g., 1700 Arena or 1750 Arena 3x6)
+      let arenaQueueId = 1700;
+      let arenaLabel = 'Arena';
+      const queuesRes = await this.lcu.request<GameQueueInfo[]>(
+        'GET',
+        '/lol-game-queues/v1/queues'
+      );
+      if (queuesRes.ok && Array.isArray(queuesRes.data)) {
+        const activeArena = queuesRes.data.find(
+          (q) =>
+            q.queueAvailability === 'Available' &&
+            ((q.gameMode || '').toUpperCase() === 'CHERRY' ||
+              (q.name || '').toLowerCase().includes('arena'))
+        );
+        if (activeArena) {
+          arenaQueueId = activeArena.id;
+          arenaLabel = activeArena.name || 'Arena';
+        }
+      }
+
+      const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
+        queueId: arenaQueueId,
+      });
+      if (res.ok) {
+        const msg = `Created ${arenaLabel} lobby`;
+        this.emitStatus({ lastAction: msg });
+        this.addLog('success', msg);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: `Could not create ${arenaLabel} lobby (HTTP ${res.status}).`,
+      };
+    }
+
+    if (mode === 'aram') {
+      const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
+        queueId: 450,
+      });
+      if (res.ok) {
+        const msg = 'Created ARAM lobby';
+        this.emitStatus({ lastAction: msg });
+        this.addLog('success', msg);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: `Could not create ARAM lobby (HTTP ${res.status}).`,
+      };
+    }
+
+    // Practice Tool: try standard solo custom lobby (teamSize: 1), then fallback to queueId 3140
+    const customBody = {
+      customGameLobby: {
+        configuration: {
+          gameMode: 'PRACTICETOOL',
+          gameMutator: '',
+          gameServerRegion: '',
+          mapId: 11,
+          mutators: { id: 1 },
+          spectatorPolicy: 'NotAllowed',
+          teamSize: 1,
+        },
+        lobbyName: 'Practice Tool',
+        lobbyPassword: '',
+      },
+      isCustom: true,
+    };
+
+    const customRes = await this.lcu.request(
+      'POST',
+      '/lol-lobby/v2/lobby',
+      customBody
+    );
+    if (customRes.ok) {
+      const msg = 'Created Practice Tool lobby';
+      this.emitStatus({ lastAction: msg });
+      this.addLog('success', msg);
+      return { ok: true };
+    }
+
+    const queueRes = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
+      queueId: 3140,
+    });
+    if (queueRes.ok) {
+      const msg = 'Created Practice Tool lobby';
+      this.emitStatus({ lastAction: msg });
+      this.addLog('success', msg);
+      return { ok: true };
+    }
+
+    return {
+      ok: false,
+      error: `Could not create Practice Tool lobby (HTTP ${customRes.status}/${queueRes.status}).`,
+    };
+  }
+
+  async inviteSquad(): Promise<{
+    ok: boolean;
+    invitedCount: number;
+    error?: string;
+  }> {
+    if (!this.status.connected) {
+      return {
+        ok: false,
+        invitedCount: 0,
+        error: 'League Client is not connected.',
+      };
+    }
+
+    const targets = this.config.squadMembers
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (targets.length === 0) {
+      return {
+        ok: false,
+        invitedCount: 0,
+        error: 'Add at least one friend name to your squad list first.',
+      };
+    }
+
+    const friendsRes = await this.lcu.request<ChatFriend[]>(
+      'GET',
+      '/lol-chat/v1/friends'
+    );
+    if (!friendsRes.ok || !Array.isArray(friendsRes.data)) {
+      return {
+        ok: false,
+        invitedCount: 0,
+        error: 'Could not read your League friend list.',
+      };
+    }
+
+    const invites: Array<{ toSummonerId: number }> = [];
+    for (const friend of friendsRes.data) {
+      if (!friend.summonerId) continue;
+      const fullRiotId =
+        friend.gameName && friend.gameTag
+          ? `${friend.gameName}#${friend.gameTag}`.toLowerCase()
+          : '';
+      const gameName = (friend.gameName ?? '').toLowerCase();
+      const displayName = (friend.name ?? '').toLowerCase();
+
+      const matched = targets.some(
+        (t) => t === fullRiotId || t === gameName || t === displayName
+      );
+      if (matched) {
+        invites.push({ toSummonerId: friend.summonerId });
+      }
+    }
+
+    if (invites.length === 0) {
+      return {
+        ok: false,
+        invitedCount: 0,
+        error: 'No matching friends found in your League friend list.',
+      };
+    }
+
+    const invRes = await this.lcu.request(
+      'POST',
+      '/lol-lobby/v2/lobby/invitations',
+      invites
+    );
+    if (invRes.ok) {
+      const msg = `Invited ${invites.length} squad member${
+        invites.length === 1 ? '' : 's'
+      }`;
+      this.emitStatus({ lastAction: msg });
+      this.addLog('success', msg);
+      return { ok: true, invitedCount: invites.length };
+    }
+
+    return {
+      ok: false,
+      invitedCount: 0,
+      error: `Could not send invites (HTTP ${invRes.status}). Make sure you are in a lobby.`,
+    };
+  }
+
+  async leaveLobby(): Promise<{ ok: boolean; error?: string }> {
+    if (!this.status.connected) {
+      return { ok: false, error: 'League Client is not connected.' };
+    }
+
+    const res = await this.lcu.request('DELETE', '/lol-lobby/v2/lobby');
+    if (res.ok) {
+      const msg = 'Left lobby';
+      this.emitStatus({ lastAction: msg });
+      this.addLog('success', msg);
+      return { ok: true };
+    }
+
+    return {
+      ok: false,
+      error:
+        res.status === 404
+          ? 'You are not currently in a lobby.'
+          : `Could not leave lobby (HTTP ${res.status}).`,
+    };
+  }
+
+  private mapStatusTier(availability?: string): FriendStatusTier {
+    const a = (availability || 'offline').toLowerCase();
+    if (a === 'chat' || a === 'dnd') return 'online';
+    if (a === 'away' || a === 'mobile') return 'away';
+    return 'offline';
+  }
+
+  async getFriends(): Promise<FriendEntry[]> {
+    if (!this.status.connected) return [];
+
+    const [friendsRes, groupsRes] = await Promise.all([
+      this.lcu.request<ChatFriend[]>('GET', '/lol-chat/v1/friends'),
+      this.lcu.request<ChatFriendGroup[]>('GET', '/lol-chat/v1/friend-groups'),
+    ]);
+
+    if (!friendsRes.ok || !Array.isArray(friendsRes.data)) return [];
+
+    const groupMap = new Map<number, string>();
+    if (groupsRes.ok && Array.isArray(groupsRes.data)) {
+      for (const g of groupsRes.data) {
+        groupMap.set(g.id, g.name);
+      }
+    }
+
+    const entries: FriendEntry[] = [];
+    for (const f of friendsRes.data) {
+      const chatId = f.id || f.pid || '';
+      const key = f.puuid || chatId || String(f.summonerId ?? '');
+      if (!key) continue;
+
+      const displayName = f.gameName || f.name || 'Unknown';
+      const riotId =
+        f.gameName && f.gameTag
+          ? `${f.gameName}#${f.gameTag}`
+          : displayName;
+      const groupName =
+        f.groupName ||
+        (f.groupId !== undefined ? groupMap.get(f.groupId) : undefined) ||
+        'General';
+
+      entries.push({
+        key,
+        chatId,
+        summonerId: f.summonerId ?? 0,
+        displayName,
+        riotId,
+        groupName,
+        availability: f.availability || 'offline',
+        statusTier: this.mapStatusTier(f.availability),
+      });
+    }
+
+    return entries;
+  }
+
+  async removeFriend(
+    chatId: string,
+    label?: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    if (!this.status.connected) {
+      return { ok: false, error: 'League Client is not connected.' };
+    }
+    if (!chatId) {
+      return { ok: false, error: 'Missing friend identifier.' };
+    }
+
+    const res = await this.lcu.request(
+      'DELETE',
+      `/lol-chat/v1/friends/${encodeURIComponent(chatId)}`
+    );
+    if (res.ok) {
+      const msg = `Removed ${label || 'friend'} from friend list`;
+      this.emitStatus({ lastAction: msg });
+      this.addLog('warn', msg);
+      return { ok: true };
+    }
+
+    return {
+      ok: false,
+      error: `Could not remove friend (HTTP ${res.status}).`,
+    };
+  }
+
+  private async findOpenableCapsules(): Promise<OpenableCapsule[] | null> {
+    if (!this.status.connected) return null;
+    const res = await this.lcu.request<PlayerLootItem[]>(
+      'GET',
+      '/lol-loot/v1/player-loot'
+    );
+    if (!res.ok || !Array.isArray(res.data)) return null;
+
+    const chestItems = res.data.filter(
+      (item) =>
+        item.count > 0 &&
+        (item.type === 'CHEST' || item.displayCategories === 'CHEST')
+    );
+
+    const openable: OpenableCapsule[] = [];
+    for (const item of chestItems) {
+      const recipesRes = await this.lcu.request<LootRecipe[]>(
+        'GET',
+        `/lol-loot/v1/recipes/initial-item/${encodeURIComponent(item.lootId)}`
+      );
+      if (!recipesRes.ok || !Array.isArray(recipesRes.data)) continue;
+
+      // Single-slot OPEN recipe = opens directly without needing a key
+      const openRecipe = recipesRes.data.find(
+        (r) =>
+          (r.slots?.length ?? 0) === 1 &&
+          (r.type === 'OPEN' || r.recipeName.toUpperCase().includes('OPEN'))
+      );
+
+      if (openRecipe) {
+        openable.push({
+          lootId: item.lootId,
+          name: item.localizedName || item.itemDesc || item.lootId,
+          count: item.count,
+          recipeName: openRecipe.recipeName,
+        });
+      }
+    }
+
+    return openable;
+  }
+
+  async getCapsuleSummary(): Promise<CapsuleSummary | null> {
+    const items = await this.findOpenableCapsules();
+    if (!items) return null;
+
+    const totalCapsules = items.reduce((sum, i) => sum + i.count, 0);
+    return {
+      totalCapsules,
+      uniqueTypes: items.length,
+      names: items.map((i) => i.name),
+    };
+  }
+
+  async openAllCapsules(): Promise<OpenCapsulesResult> {
+    if (!this.status.connected) {
+      return {
+        ok: false,
+        openedCount: 0,
+        error: 'League Client is not connected.',
+      };
+    }
+
+    const items = await this.findOpenableCapsules();
+    if (!items) {
+      return {
+        ok: false,
+        openedCount: 0,
+        error: 'Could not read capsules from League Client.',
+      };
+    }
+
+    if (items.length === 0) {
+      return { ok: true, openedCount: 0 };
+    }
+
+    let openedCount = 0;
+    for (const item of items) {
+      const craftRes = await this.lcu.request(
+        'POST',
+        `/lol-loot/v1/recipes/${encodeURIComponent(
+          item.recipeName
+        )}/craft?repeat=${item.count}`,
+        [item.lootId]
+      );
+      if (craftRes.ok) {
+        openedCount += item.count;
+      }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+
+    const msg = `Opened ${openedCount} capsule${openedCount === 1 ? '' : 's'} & orb${
+      openedCount === 1 ? '' : 's'
+    }`;
+    this.emitStatus({ lastAction: msg });
+    this.addLog('success', msg);
+
+    return { ok: true, openedCount };
+  }
+
+  start() {
+    if (this.timer) return;
+    this.addLog('info', 'Watching for League of Legends client...');
+    this.scheduleNext(200);
+  }
+
+  stop() {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  }
+
+  private scheduleNext(ms: number) {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      void this.tick();
+    }, ms);
+  }
+
+  private addLog(level: ActivityLogEntry['level'], message: string) {
+    const entry: ActivityLogEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }),
+      level,
+      message,
+    };
+    this.logs = [entry, ...this.logs].slice(0, 60);
+    this.onLog(entry);
+  }
+
+  private emitStatus(patch: Partial<ClientStatus>) {
+    const next: ClientStatus = { ...this.status, ...patch };
+    const changed =
+      next.connected !== this.status.connected ||
+      next.summonerName !== this.status.summonerName ||
+      next.phase !== this.status.phase ||
+      next.isArena !== this.status.isArena ||
+      next.queueId !== this.status.queueId ||
+      next.mapId !== this.status.mapId ||
+      next.lastAction !== this.status.lastAction;
+
+    this.status = next;
+    if (changed) {
+      this.onStatusChange(this.getStatus());
+    }
+  }
+
+  private champLabel(id: number): string {
+    if (id === SPECIAL_CHAMPIONS.NO_BAN) return 'No Ban';
+    if (id === SPECIAL_CHAMPIONS.BRAVERY) return 'Bravery';
+    return this.championNameLookup.get(id) ?? `Champion #${id}`;
+  }
+
+  private async tick() {
+    if (this.ticking) return;
+    this.ticking = true;
+
+    try {
+      if (!this.status.connected) {
+        await this.tryConnect();
+        this.scheduleNext(this.status.connected ? 600 : 2500);
+        return;
+      }
+
+      const phaseRes = await this.lcu.request<GameflowPhase>(
+        'GET',
+        '/lol-gameflow/v1/gameflow-phase'
+      );
+
+      if (!phaseRes.ok || typeof phaseRes.data !== 'string') {
+        this.handleDisconnect();
+        this.scheduleNext(2500);
+        return;
+      }
+
+      const prevPhase = this.status.phase;
+      const phase = phaseRes.data;
+
+      if (phase !== prevPhase) {
+        if (prevPhase === 'ChampSelect') {
+          this.resetChampSelectState();
+        }
+        if (prevPhase === 'Lobby' || phase !== 'Lobby') {
+          this.autoInvitedThisLobby = false;
+        }
+        if (
+          phase === 'None' ||
+          phase === 'Lobby' ||
+          phase === 'Matchmaking' ||
+          phase === 'ReadyCheck' ||
+          phase === 'EndOfGame'
+        ) {
+          this.exodiaOpenedForMatch = false;
+          this.pendingBraveryExodia = false;
+        }
+        this.addLog('info', `Phase: ${phase}`);
+      }
+
+      if (
+        phase === 'Lobby' ||
+        phase === 'Matchmaking' ||
+        phase === 'ReadyCheck' ||
+        phase === 'ChampSelect'
+      ) {
+        await this.refreshGameflowSession(phase);
+      } else {
+        this.emitStatus({ phase, isArena: false, queueId: null, mapId: null });
+      }
+
+      if (phase === 'ReadyCheck' && this.config.autoAccept) {
+        await this.handleReadyCheck();
+      } else if (phase === 'ChampSelect') {
+        await this.handleChampSelect();
+      } else if (phase === 'InProgress') {
+        await this.handleInGameBraveryExodia();
+      } else if (
+        (phase === 'EndOfGame' || phase === 'PreEndOfGame') &&
+        this.config.autoPlayAgain
+      ) {
+        await this.handleAutoPlayAgain(phase);
+      }
+
+      if (phase === 'None' || phase === 'Lobby') {
+        await this.handleFriendAutomations(phase);
+      }
+
+      const nextInterval =
+        phase === 'ReadyCheck' || phase === 'ChampSelect' ? 400 : 1000;
+      this.scheduleNext(nextInterval);
+    } finally {
+      this.ticking = false;
+    }
+  }
+
+  private async tryConnect() {
+    const creds = await discoverLcuCredentials();
+    if (!creds) return;
+
+    this.lcu.setCredentials(creds);
+    const summonerRes = await this.lcu.request<SummonerInfo>(
+      'GET',
+      '/lol-summoner/v1/current-summoner'
+    );
+
+    if (!summonerRes.ok) {
+      this.lcu.setCredentials(null);
+      return;
+    }
+
+    const s = summonerRes.data;
+    const summonerName =
+      s?.gameName && s?.tagLine
+        ? `${s.gameName}#${s.tagLine}`
+        : s?.displayName || 'Connected Summoner';
+
+    this.emitStatus({
+      connected: true,
+      summonerName,
+      phase: 'None',
+    });
+    this.addLog('success', `Connected as ${summonerName}`);
+  }
+
+  private handleDisconnect() {
+    this.lcu.setCredentials(null);
+    this.resetChampSelectState();
+    this.emitStatus({
+      connected: false,
+      summonerName: null,
+      phase: 'Disconnected',
+      isArena: false,
+      queueId: null,
+      mapId: null,
+    });
+    this.addLog('warn', 'League Client disconnected.');
+  }
+
+  private resetChampSelectState() {
+    this.actionCooldownUntil.clear();
+    this.inFlightActionIds.clear();
+    this.failedActionAttempts.clear();
+    this.loggedArenaSkip = false;
+    this.loggedChampSelectActions = false;
+    this.pickableIds = null;
+    this.bannableIds = null;
+  }
+
+  private async refreshGameflowSession(phase: GameflowPhase) {
+    const sessionRes = await this.lcu.request<GameflowSession>(
+      'GET',
+      '/lol-gameflow/v1/session'
+    );
+    if (!sessionRes.ok || !sessionRes.data) {
+      this.emitStatus({ phase });
+      return;
+    }
+
+    const queue = sessionRes.data.gameData?.queue;
+    const map = sessionRes.data.map;
+    const queueId = queue?.id ?? null;
+    const mapId = map?.id ?? null;
+
+    const modeTokens = [
+      queue?.gameMode,
+      queue?.name,
+      queue?.description,
+      queue?.shortName,
+      queue?.type,
+      map?.gameMode,
+      map?.name,
+    ]
+      .filter((v): v is string => typeof v === 'string')
+      .join(' ')
+      .toUpperCase();
+
+    const isArena =
+      (queueId !== null && ARENA_QUEUE_IDS.has(queueId)) ||
+      mapId === 30 ||
+      modeTokens.includes('CHERRY') ||
+      modeTokens.includes('ARENA');
+
+    this.emitStatus({ phase, queueId, mapId, isArena });
+  }
+
+  private async handleReadyCheck() {
+    const now = Date.now();
+    if (now - this.lastAcceptedAt < 3000) return;
+
+    const rcRes = await this.lcu.request<ReadyCheckState>(
+      'GET',
+      '/lol-matchmaking/v1/ready-check'
+    );
+    if (!rcRes.ok || !rcRes.data) return;
+
+    if (
+      rcRes.data.state === 'InProgress' &&
+      rcRes.data.playerResponse === 'None'
+    ) {
+      const acceptRes = await this.lcu.request(
+        'POST',
+        '/lol-matchmaking/v1/ready-check/accept'
+      );
+      if (acceptRes.ok) {
+        this.lastAcceptedAt = now;
+        const msg = 'Auto-accepted ready check';
+        this.emitStatus({ lastAction: msg });
+        this.addLog('success', msg);
+      }
+    }
+  }
+
+  private async handleAutoPlayAgain(phase: GameflowPhase) {
+    const now = Date.now();
+    if (now - this.lastPlayAgainAt < 4000) return;
+
+    // On PreEndOfGame, give the client a brief moment before skipping
+    if (phase === 'PreEndOfGame') {
+      await new Promise((r) => setTimeout(r, 900));
+    }
+
+    const res = await this.lcu.request('POST', '/lol-lobby/v2/play-again');
+    if (res.ok) {
+      this.lastPlayAgainAt = Date.now();
+      const msg = 'Returned to lobby (Auto Play Again)';
+      this.emitStatus({ lastAction: msg });
+      this.addLog('success', msg);
+    }
+  }
+
+  private async handleFriendAutomations(phase: GameflowPhase) {
+    const now = Date.now();
+    if (now - this.lastInviteCheckAt < 2000) return;
+    this.lastInviteCheckAt = now;
+
+    const starredSet = new Set(this.config.starredFriends);
+    if (starredSet.size === 0) return;
+
+    const wantAccept =
+      this.config.autoAcceptInvitesEnabled &&
+      this.config.autoAcceptInviteFriends.some((k) => starredSet.has(k));
+    const wantInvite =
+      phase === 'Lobby' &&
+      !this.autoInvitedThisLobby &&
+      this.config.autoInviteEnabled &&
+      this.config.autoInviteFriends.some((k) => starredSet.has(k));
+
+    if (!wantAccept && !wantInvite) return;
+
+    const friends = await this.getFriends();
+    if (friends.length === 0) return;
+
+    if (wantAccept) {
+      const allowedKeys = new Set(
+        this.config.autoAcceptInviteFriends.filter((k) => starredSet.has(k))
+      );
+      const allowedSummonerIds = new Map<number, string>();
+      for (const f of friends) {
+        if (allowedKeys.has(f.key) && f.summonerId > 0) {
+          allowedSummonerIds.set(f.summonerId, f.displayName);
+        }
+      }
+
+      if (allowedSummonerIds.size > 0) {
+        const invRes = await this.lcu.request<ReceivedInvitation[]>(
+          'GET',
+          '/lol-lobby/v2/received-invitations'
+        );
+        if (invRes.ok && Array.isArray(invRes.data)) {
+          for (const inv of invRes.data) {
+            if (
+              inv.state === 'Pending' &&
+              inv.canAcceptInvitation !== false &&
+              !this.acceptedInvitationIds.has(inv.invitationId) &&
+              allowedSummonerIds.has(inv.fromSummonerId)
+            ) {
+              const acceptRes = await this.lcu.request(
+                'POST',
+                `/lol-lobby/v2/received-invitations/${encodeURIComponent(
+                  inv.invitationId
+                )}/accept`
+              );
+              if (acceptRes.ok) {
+                this.acceptedInvitationIds.add(inv.invitationId);
+                const fromName =
+                  allowedSummonerIds.get(inv.fromSummonerId) ?? 'friend';
+                const msg = `Auto-accepted lobby invite from ${fromName}`;
+                this.emitStatus({ lastAction: msg });
+                this.addLog('success', msg);
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (wantInvite) {
+      const lobbyRes = await this.lcu.request<LobbySnapshot>(
+        'GET',
+        '/lol-lobby/v2/lobby'
+      );
+      if (!lobbyRes.ok || !lobbyRes.data) return;
+      if (!lobbyRes.data.localMember?.allowedInviteOthers) return;
+
+      const existingIds = new Set(
+        (lobbyRes.data.members ?? [])
+          .map((m) => m.summonerId)
+          .filter((id): id is number => typeof id === 'number')
+      );
+
+      const targetKeys = new Set(
+        this.config.autoInviteFriends.filter((k) => starredSet.has(k))
+      );
+
+      // Only auto-invite friends who are strictly Online ('chat') and not already in lobby
+      const toInvite = friends.filter(
+        (f) =>
+          targetKeys.has(f.key) &&
+          f.summonerId > 0 &&
+          f.availability.toLowerCase() === 'chat' &&
+          !existingIds.has(f.summonerId)
+      );
+
+      this.autoInvitedThisLobby = true;
+
+      if (toInvite.length > 0) {
+        const invRes = await this.lcu.request(
+          'POST',
+          '/lol-lobby/v2/lobby/invitations',
+          toInvite.map((f) => ({ toSummonerId: f.summonerId }))
+        );
+        if (invRes.ok) {
+          const names = toInvite.map((f) => f.displayName).join(', ');
+          const msg = `Auto-invited ${names}`;
+          this.emitStatus({ lastAction: msg });
+          this.addLog('success', msg);
+        }
+      }
+    }
+  }
+
+  private async refreshPool(kind: 'ban' | 'pick') {
+    if (kind === 'pick') {
+      if (!this.pickableIds || this.pickableIds.size === 0) {
+        const pickRes = await this.lcu.request<number[]>(
+          'GET',
+          '/lol-champ-select/v1/pickable-champion-ids'
+        );
+        if (pickRes.ok && Array.isArray(pickRes.data) && pickRes.data.length > 0) {
+          this.pickableIds = new Set(pickRes.data);
+        }
+      }
+    } else {
+      if (!this.bannableIds || this.bannableIds.size === 0) {
+        const banRes = await this.lcu.request<number[]>(
+          'GET',
+          '/lol-champ-select/v1/bannable-champion-ids'
+        );
+        if (banRes.ok && Array.isArray(banRes.data) && banRes.data.length > 0) {
+          this.bannableIds = new Set(banRes.data);
+        }
+      }
+    }
+  }
+
+  private async handleChampSelect() {
+    if (!this.config.autoBanEnabled && !this.config.autoPickEnabled) return;
+
+    if (this.config.arenaOnly && !this.status.isArena) {
+      if (!this.loggedArenaSkip) {
+        this.loggedArenaSkip = true;
+        this.addLog(
+          'info',
+          `Skipped champ select (Arena Only active; queueId=${this.status.queueId ?? '?'}, mapId=${this.status.mapId ?? '?'})`
+        );
+      }
+      return;
+    }
+
+    const sessionRes = await this.lcu.request<ChampSelectSession>(
+      'GET',
+      '/lol-champ-select/v1/session'
+    );
+    if (!sessionRes.ok || !sessionRes.data) return;
+
+    const session = sessionRes.data;
+    const localCellId = session.localPlayerCellId;
+    const flatActions = (session.actions ?? []).flat();
+
+    const bannedIds = new Set<number>();
+    const pickedIds = new Set<number>();
+    const teammateProtectedIds = new Set<number>();
+    const teammateCellIds = new Set<number>();
+
+    for (const id of session.bans?.myTeamBans ?? []) {
+      if (id > 0) bannedIds.add(id);
+    }
+    for (const id of session.bans?.theirTeamBans ?? []) {
+      if (id > 0) bannedIds.add(id);
+    }
+
+    // Track teammates' locked or hovered champions so we never ban or duplicate them
+    for (const member of session.myTeam ?? []) {
+      if (member.cellId !== localCellId) {
+        teammateCellIds.add(member.cellId);
+        if (member.championId > 0) {
+          pickedIds.add(member.championId);
+          teammateProtectedIds.add(member.championId);
+        }
+        if (member.championPickIntent && member.championPickIntent > 0) {
+          pickedIds.add(member.championPickIntent);
+          teammateProtectedIds.add(member.championPickIntent);
+        }
+      }
+    }
+
+    for (const act of flatActions) {
+      if (act.championId > 0) {
+        if (act.completed && act.type === 'ban') {
+          bannedIds.add(act.championId);
+        }
+        if (act.type === 'pick') {
+          if (act.completed) pickedIds.add(act.championId);
+          if (teammateCellIds.has(act.actorCellId)) {
+            teammateProtectedIds.add(act.championId);
+          }
+        }
+      }
+    }
+
+    const now = Date.now();
+    const myActiveActions = flatActions.filter(
+      (a) => a.actorCellId === localCellId && a.isInProgress && !a.completed
+    );
+
+    if (!this.loggedChampSelectActions && flatActions.length > 0) {
+      this.loggedChampSelectActions = true;
+      const summary = myActiveActions
+        .map((a) => `${a.type}#${a.id}`)
+        .join(', ');
+      this.addLog(
+        'info',
+        `ChampSelect ready (cell=${localCellId}, active=[${summary || 'waiting'}])`
+      );
+    }
+
+    for (const action of myActiveActions) {
+      if (this.inFlightActionIds.has(action.id)) continue;
+
+      const cooldownUntil = this.actionCooldownUntil.get(action.id) ?? 0;
+      if (now < cooldownUntil) continue;
+
+      const attempts = this.failedActionAttempts.get(action.id) ?? 0;
+      if (attempts >= 8) continue;
+
+      const actionType = (action.type || '').toLowerCase();
+      const isBanAction =
+        actionType.includes('ban') && !actionType.includes('reveal');
+      const isPickAction = actionType.includes('pick');
+
+      if (isBanAction && this.config.autoBanEnabled) {
+        const candidates = this.getBanCandidates(
+          bannedIds,
+          teammateProtectedIds
+        );
+        if (candidates.length > 0) {
+          await this.executeWithFallback(action.id, 'ban', candidates);
+        }
+      } else if (isPickAction && this.config.autoPickEnabled) {
+        await this.refreshPool('pick');
+        const candidates = this.getPickCandidates(bannedIds, pickedIds);
+        // If one of our candidates is already hovered, prioritize locking it in first
+        if (action.championId !== 0 && candidates.includes(action.championId)) {
+          const rest = candidates.filter((id) => id !== action.championId);
+          candidates.splice(0, candidates.length, action.championId, ...rest);
+        }
+        if (candidates.length > 0) {
+          await this.executeWithFallback(action.id, 'pick', candidates);
+        }
+      }
+    }
+
+    // Auto-open Exodia build(s) ONLY when Auto-Pick + Randomize + Open Exodia are all ON
+    // and our champion is actually locked in (completed)
+    if (
+      this.config.autoPickEnabled &&
+      this.config.randomizePick &&
+      this.config.openExodiaOnPick &&
+      !this.exodiaOpenedForMatch
+    ) {
+      const completedPick = flatActions.find(
+        (a) =>
+          a.actorCellId === localCellId &&
+          a.completed &&
+          (a.type || '').toLowerCase().includes('pick')
+      );
+
+      if (completedPick) {
+        if (completedPick.championId === SPECIAL_CHAMPIONS.BRAVERY) {
+          if (!this.pendingBraveryExodia) {
+            this.pendingBraveryExodia = true;
+            this.addLog(
+              'info',
+              'Bravery locked — will open Exodia build once champion loads'
+            );
+          }
+        } else if (completedPick.championId > 0) {
+          const name = this.championNameLookup.get(completedPick.championId);
+          const key = this.championKeyLookup.get(completedPick.championId);
+          await this.triggerExodiaLookup(
+            [name, key].filter((v): v is string => Boolean(v)),
+            this.champLabel(completedPick.championId)
+          );
+        }
+      }
+    }
+  }
+
+  private async triggerExodiaLookup(identifiers: string[], label: string) {
+    this.exodiaOpenedForMatch = true;
+    this.pendingBraveryExodia = false;
+
+    const matches = findMainExodiaBuilds(identifiers);
+    const metaSrcUrl = buildMetaSrcArenaUrl(label);
+    const urls = [...matches.map((m) => m.url), metaSrcUrl];
+
+    await openUrlsInBrowserTabs(urls);
+
+    const msg =
+      matches.length > 0
+        ? `Opened ${matches.length} Exodia build${
+            matches.length === 1 ? '' : 's'
+          } + MetaSrc for ${label}`
+        : `Opened MetaSrc Arena build for ${label}`;
+    this.emitStatus({ lastAction: msg });
+    this.addLog('success', msg);
+  }
+
+  private async handleInGameBraveryExodia() {
+    if (
+      !this.pendingBraveryExodia ||
+      this.exodiaOpenedForMatch ||
+      !this.config.autoPickEnabled ||
+      !this.config.randomizePick ||
+      !this.config.openExodiaOnPick
+    ) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - this.lastLiveApiCheckAt < 2000) return;
+    this.lastLiveApiCheckAt = now;
+
+    const liveData = await this.fetchLiveClientData();
+    if (!liveData?.activePlayer || !Array.isArray(liveData.allPlayers)) return;
+
+    const activeName = (
+      liveData.activePlayer.riotId ||
+      liveData.activePlayer.riotIdGameName ||
+      liveData.activePlayer.summonerName ||
+      ''
+    ).toLowerCase();
+
+    const me = liveData.allPlayers.find((p) => {
+      const candidates = [p.riotId, p.riotIdGameName, p.summonerName]
+        .filter((v): v is string => Boolean(v))
+        .map((v) => v.toLowerCase());
+      return candidates.includes(activeName);
+    });
+
+    if (me?.championName) {
+      await this.triggerExodiaLookup([me.championName], me.championName);
+    }
+  }
+
+  private fetchLiveClientData(): Promise<LiveClientAllGameData | null> {
+    return new Promise((resolve) => {
+      const req = https.request(
+        {
+          hostname: '127.0.0.1',
+          port: 2999,
+          path: '/liveclientdata/allgamedata',
+          method: 'GET',
+          agent: this.liveAgent,
+          timeout: 1500,
+        },
+        (res) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => {
+            if ((res.statusCode ?? 0) !== 200) {
+              resolve(null);
+              return;
+            }
+            try {
+              resolve(
+                JSON.parse(
+                  Buffer.concat(chunks).toString('utf8')
+                ) as LiveClientAllGameData
+              );
+            } catch {
+              resolve(null);
+            }
+          });
+        }
+      );
+      req.on('error', () => resolve(null));
+      req.on('timeout', () => {
+        req.destroy();
+        resolve(null);
+      });
+      req.end();
+    });
+  }
+
+  private getBanCandidates(
+    bannedIds: Set<number>,
+    teammateProtectedIds: Set<number>
+  ): number[] {
+    const out: number[] = [];
+    for (const champId of this.config.banPriority) {
+      if (champId === SPECIAL_CHAMPIONS.NO_BAN) {
+        out.push(champId);
+        continue;
+      }
+      if (bannedIds.has(champId) || teammateProtectedIds.has(champId)) continue;
+      out.push(champId);
+    }
+
+    return out;
+  }
+
+  private getPickCandidates(
+    bannedIds: Set<number>,
+    pickedIds: Set<number>
+  ): number[] {
+    const out: number[] = [];
+    for (const champId of this.config.pickPriority) {
+      if (champId === SPECIAL_CHAMPIONS.BRAVERY) {
+        out.push(champId);
+        continue;
+      }
+      if (bannedIds.has(champId) || pickedIds.has(champId)) continue;
+      if (
+        this.pickableIds &&
+        this.pickableIds.size > 0 &&
+        !this.pickableIds.has(champId)
+      ) {
+        continue;
+      }
+      out.push(champId);
+    }
+
+    if (this.config.randomizePick && out.length > 1) {
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+    }
+
+    return out;
+  }
+
+  private async executeWithFallback(
+    actionId: number,
+    kind: 'ban' | 'pick',
+    candidates: number[]
+  ) {
+    this.inFlightActionIds.add(actionId);
+    try {
+      // Minimum 350ms settle time prevents racing Riot's phase transition when delay=0
+      const delay = Math.max(350, Math.min(3000, this.config.actionDelayMs));
+      await new Promise((r) => setTimeout(r, delay));
+
+      for (const championId of candidates) {
+        const ok = await this.lockAction(actionId, championId);
+        if (ok) {
+          // Short cooldown instead of permanent lock: if server didn't actually mark completed, we retry cleanly
+          this.actionCooldownUntil.set(actionId, Date.now() + 1500);
+          const verb = kind === 'ban' ? 'Banned' : 'Locked in';
+          const msg = `${verb} ${this.champLabel(championId)}`;
+          this.emitStatus({ lastAction: msg });
+          this.addLog('success', msg);
+          return;
+        }
+      }
+
+      const prev = this.failedActionAttempts.get(actionId) ?? 0;
+      this.failedActionAttempts.set(actionId, prev + 1);
+      this.actionCooldownUntil.set(actionId, Date.now() + 800);
+      this.addLog(
+        'error',
+        `Could not ${kind} any champion from priority list (attempt ${prev + 1}/8)`
+      );
+    } finally {
+      this.inFlightActionIds.delete(actionId);
+    }
+  }
+
+  /**
+   * Two-step LCU lock-in: hover via PATCH { championId }, then complete via
+   * POST .../complete (falling back to PATCH { championId, completed: true }).
+   * Works reliably for Arena, Multi-Team Arena 3x6, No Ban (-1), and Bravery (-3).
+   */
+  private async lockAction(actionId: number, championId: number): Promise<boolean> {
+    // 1. Try standard single-shot PATCH { championId, completed: true } first
+    const directRes = await this.lcu.request(
+      'PATCH',
+      `/lol-champ-select/v1/session/actions/${actionId}`,
+      { championId, completed: true }
+    );
+    if (directRes.ok) return true;
+
+    // 2. Fallback: two-step hover + POST /complete (handles Arena special picks like Bravery)
+    const hoverRes = await this.lcu.request(
+      'PATCH',
+      `/lol-champ-select/v1/session/actions/${actionId}`,
+      { championId }
+    );
+
+    if (!hoverRes.ok) {
+      this.addLog(
+        'warn',
+        `Skipping ${this.champLabel(championId)} (HTTP ${directRes.status}/${hoverRes.status})`
+      );
+      return false;
+    }
+
+    await new Promise((r) => setTimeout(r, 150));
+
+    const completeRes = await this.lcu.request(
+      'POST',
+      `/lol-champ-select/v1/session/actions/${actionId}/complete`
+    );
+    if (completeRes.ok) return true;
+
+    this.addLog(
+      'warn',
+      `Hovered ${this.champLabel(championId)} but lock failed (HTTP ${completeRes.status})`
+    );
+    return false;
+  }
+}

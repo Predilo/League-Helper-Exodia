@@ -1,0 +1,85 @@
+import { contextBridge, ipcRenderer } from 'electron';
+import type {
+  ActivityLogEntry,
+  CapsuleSummary,
+  ChampionShardSummary,
+  ClientStatus,
+  DisenchantResult,
+  FriendEntry,
+  HelperConfig,
+  OpenCapsulesResult,
+} from './types';
+
+export interface ArenaHelperApi {
+  getConfig: () => Promise<HelperConfig>;
+  updateConfig: (patch: Partial<HelperConfig>) => Promise<HelperConfig>;
+  getStatus: () => Promise<ClientStatus>;
+  getLogs: () => Promise<ActivityLogEntry[]>;
+  clearLogs: () => Promise<void>;
+  setChampionNames: (
+    entries: Array<{ id: number; name: string; key?: string }>
+  ) => Promise<void>;
+  getShardSummary: () => Promise<ChampionShardSummary | null>;
+  disenchantShards: (
+    mode: 'duplicates' | 'all' | 'owned-cosmetics' | 'eternals'
+  ) => Promise<DisenchantResult>;
+  getCapsuleSummary: () => Promise<CapsuleSummary | null>;
+  openAllCapsules: () => Promise<OpenCapsulesResult>;
+  restartUx: () => Promise<{ ok: boolean; error?: string }>;
+  createLobby: (
+    mode: 'arena' | 'aram' | 'practice'
+  ) => Promise<{ ok: boolean; error?: string }>;
+  inviteSquad: () => Promise<{
+    ok: boolean;
+    invitedCount: number;
+    error?: string;
+  }>;
+  leaveLobby: () => Promise<{ ok: boolean; error?: string }>;
+  getFriends: () => Promise<FriendEntry[]>;
+  removeFriend: (
+    chatId: string,
+    label?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
+  onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
+  windowMinimize: () => void;
+  windowClose: () => void;
+}
+
+const api: ArenaHelperApi = {
+  getConfig: () => ipcRenderer.invoke('config:get'),
+  updateConfig: (patch) => ipcRenderer.invoke('config:update', patch),
+  getStatus: () => ipcRenderer.invoke('status:get'),
+  getLogs: () => ipcRenderer.invoke('logs:get'),
+  clearLogs: () => ipcRenderer.invoke('logs:clear'),
+  setChampionNames: (entries) => ipcRenderer.invoke('champions:setNames', entries),
+  getShardSummary: () => ipcRenderer.invoke('loot:getShardSummary'),
+  disenchantShards: (mode) => ipcRenderer.invoke('loot:disenchant', mode),
+  getCapsuleSummary: () => ipcRenderer.invoke('loot:getCapsuleSummary'),
+  openAllCapsules: () => ipcRenderer.invoke('loot:openCapsules'),
+  restartUx: () => ipcRenderer.invoke('client:restartUx'),
+  createLobby: (mode) => ipcRenderer.invoke('lobby:create', mode),
+  inviteSquad: () => ipcRenderer.invoke('lobby:inviteSquad'),
+  leaveLobby: () => ipcRenderer.invoke('lobby:leave'),
+  getFriends: () => ipcRenderer.invoke('friends:list'),
+  removeFriend: (chatId, label) =>
+    ipcRenderer.invoke('friends:remove', chatId, label),
+  onStatusChange: (cb) => {
+    const listener = (_event: Electron.IpcRendererEvent, status: ClientStatus) =>
+      cb(status);
+    ipcRenderer.on('status:changed', listener);
+    return () => ipcRenderer.removeListener('status:changed', listener);
+  },
+  onLog: (cb) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      entry: ActivityLogEntry
+    ) => cb(entry);
+    ipcRenderer.on('logs:entry', listener);
+    return () => ipcRenderer.removeListener('logs:entry', listener);
+  },
+  windowMinimize: () => ipcRenderer.send('window:minimize'),
+  windowClose: () => ipcRenderer.send('window:close'),
+};
+
+contextBridge.exposeInMainWorld('arenaHelper', api);

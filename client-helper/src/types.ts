@@ -1,0 +1,149 @@
+export interface ChampionEntry {
+  id: number;
+  name: string;
+  key: string;
+  imageUrl?: string;
+  special?: 'no-ban' | 'bravery';
+}
+
+export interface HelperConfig {
+  autoAccept: boolean;
+  autoBanEnabled: boolean;
+  autoPickEnabled: boolean;
+  randomizePick: boolean;
+  openExodiaOnPick: boolean;
+  autoPlayAgain: boolean;
+  arenaOnly: boolean;
+  actionDelayMs: number;
+  banPriority: number[];
+  pickPriority: number[];
+  squadMembers: string[];
+  starredFriends: string[];
+  autoAcceptInvitesEnabled: boolean;
+  autoAcceptInviteFriends: string[];
+  autoInviteEnabled: boolean;
+  autoInviteFriends: string[];
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string;
+  level: 'info' | 'success' | 'warn' | 'error';
+  message: string;
+}
+
+export interface ClientStatus {
+  connected: boolean;
+  summonerName: string | null;
+  phase: string;
+  isArena: boolean;
+  queueId: number | null;
+  mapId: number | null;
+  lastAction: string | null;
+}
+
+export interface ChampionShardSummary {
+  totalShards: number;
+  totalBlueEssence: number;
+  duplicateShards: number;
+  duplicateBlueEssence: number;
+  uniqueChampions: number;
+  ownedCosmeticShards: number;
+  ownedCosmeticOrangeEssence: number;
+  eternalsShards: number;
+  eternalsOrangeEssence: number;
+}
+
+export interface DisenchantResult {
+  ok: boolean;
+  disenchantedCount: number;
+  essenceGained: number;
+  essenceType: 'BE' | 'OE';
+  error?: string;
+}
+
+export interface CapsuleSummary {
+  totalCapsules: number;
+  uniqueTypes: number;
+  names: string[];
+}
+
+export interface OpenCapsulesResult {
+  ok: boolean;
+  openedCount: number;
+  error?: string;
+}
+
+export type FriendStatusTier = 'online' | 'away' | 'offline';
+
+export interface FriendEntry {
+  key: string;
+  chatId: string;
+  summonerId: number;
+  displayName: string;
+  riotId: string;
+  groupName: string;
+  availability: string;
+  statusTier: FriendStatusTier;
+}
+
+export const SPECIAL_CHAMPIONS = {
+  NO_BAN: -1,
+  BRAVERY: -3,
+} as const;
+
+export const NO_BAN_ENTRY: ChampionEntry = {
+  id: SPECIAL_CHAMPIONS.NO_BAN,
+  name: 'No Ban',
+  key: 'NoBan',
+  special: 'no-ban',
+};
+
+export const BRAVERY_ENTRY: ChampionEntry = {
+  id: SPECIAL_CHAMPIONS.BRAVERY,
+  name: 'Bravery',
+  key: 'Bravery',
+  special: 'bravery',
+};
+
+export interface ArenaHelperApi {
+  getConfig: () => Promise<HelperConfig>;
+  updateConfig: (patch: Partial<HelperConfig>) => Promise<HelperConfig>;
+  getStatus: () => Promise<ClientStatus>;
+  getLogs: () => Promise<ActivityLogEntry[]>;
+  clearLogs: () => Promise<void>;
+  setChampionNames: (
+    entries: Array<{ id: number; name: string; key?: string }>
+  ) => Promise<void>;
+  getShardSummary: () => Promise<ChampionShardSummary | null>;
+  disenchantShards: (
+    mode: 'duplicates' | 'all' | 'owned-cosmetics' | 'eternals'
+  ) => Promise<DisenchantResult>;
+  getCapsuleSummary: () => Promise<CapsuleSummary | null>;
+  openAllCapsules: () => Promise<OpenCapsulesResult>;
+  restartUx: () => Promise<{ ok: boolean; error?: string }>;
+  createLobby: (
+    mode: 'arena' | 'aram' | 'practice'
+  ) => Promise<{ ok: boolean; error?: string }>;
+  inviteSquad: () => Promise<{
+    ok: boolean;
+    invitedCount: number;
+    error?: string;
+  }>;
+  leaveLobby: () => Promise<{ ok: boolean; error?: string }>;
+  getFriends: () => Promise<FriendEntry[]>;
+  removeFriend: (
+    chatId: string,
+    label?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
+  onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
+  windowMinimize: () => void;
+  windowClose: () => void;
+}
+
+declare global {
+  interface Window {
+    arenaHelper?: ArenaHelperApi;
+  }
+}
