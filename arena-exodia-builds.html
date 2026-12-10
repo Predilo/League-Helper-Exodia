@@ -1759,6 +1759,7 @@
       Smolder:     { name: "Smolder",       img: champUrl("Smolder") },
       Jax:         { name: "Jax",           img: champUrl("Jax") },
       Fiora:       { name: "Fiora",         img: champUrl("Fiora") },
+      Vayne:       { name: "Vayne",         img: champUrl("Vayne") },
     };
 
     const ITEMS = {
@@ -1778,7 +1779,7 @@
       Puppeteer:          { name: "Puppeteer",                tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447123") },
       Warmogs:            { name: "Warmog's Armor",           tier: "item",      kind: "Legendary Item", img: itemUrl("3083") },
       Reverberation:      { name: "Reverberation",            tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447114") },
-      DuskAndDawn:        { name: "Dusk and Dawn",            tier: "item",      kind: "Arena Item",     img: itemUrl("222510") },
+      DuskAndDawn:        { name: "Dusk and Dawn",            tier: "item",      kind: "Legendary Item", img: itemUrl("222510") },
       ForceOfEntropy:     { name: "Force of Entropy",         tier: "prismatic", kind: "Prismatic Item", img: itemUrl("443061") },
       RiteOfRuin:         { name: "Rite of Ruin",             tier: "item",      kind: "Arena Item",     img: itemUrl("123430") },
       NashorsTooth:       { name: "Nashor's Tooth",           tier: "item",      kind: "Legendary Item", img: itemUrl("223115") },
@@ -1835,6 +1836,12 @@
       WitsEnd:            { name: "Wit's End",                tier: "item",      kind: "Legendary Item", img: itemUrl("223091") },
       Terminus:           { name: "Terminus",                 tier: "item",      kind: "Legendary Item", img: itemUrl("223302") },
       Decapitator:        { name: "Decapitator",              tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447107") },
+      UnendingDespair:    { name: "Unending Despair",         tier: "item",      kind: "Legendary Item", img: itemUrl("222502") },
+      Eclipse:            { name: "Eclipse",                  tier: "item",      kind: "Legendary Item", img: itemUrl("226692") },
+      GargoyleStoneplate: { name: "Gargoyle Stoneplate",      tier: "prismatic", kind: "Prismatic Item", img: itemUrl("443193") },
+      KrakenSlayer:       { name: "Kraken Slayer",            tier: "item",      kind: "Legendary Item", img: itemUrl("226672") },
+      InfinityEdge:       { name: "Infinity Edge",            tier: "item",      kind: "Legendary Item", img: itemUrl("223031") },
+      SteraksGage:        { name: "Sterak's Gage",            tier: "item",      kind: "Legendary Item", img: itemUrl("223053") },
     };
 
     const AUGS = {
@@ -1925,6 +1932,8 @@
       Deathtouch:         { name: "Deathtouch",               tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/deathtouch_large.png") },
       Despoil:            { name: "Despoil",                  tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/desecrator_large.png") },
       escAPADe:           { name: "escAPADe",                 tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/escapade_large.png") },
+      Flashy:             { name: "Flashy",                   tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/flashy_large.png") },
+      AcceleratingSorcery:{ name: "Accelerating Sorcery",     tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/acceleratingsorcery_large.png") },
     };
 
     const CATEGORY_LABELS = {
@@ -3417,7 +3426,7 @@
                       "Jax"
                 ],
                 "champDisplay": "Jax",
-                "summary": "Mystic Punch (flat 1.25s/hit) + Moonflair Spellblade (0.5s/hit on non-dash E) refunds Counter Strike before its 2s dodge even expires — permanent auto-attack immunity and AoE stunlock.",
+                "summary": "Mystic Punch (flat 1.25s/hit) + Moonflair Spellblade (0.3s/hit across 3 empowered attacks on non-dash E) refunds Counter Strike before its 2s dodge even expires — permanent auto-attack immunity and AoE stunlock.",
                 "core": [
                       {
                             "type": "aug",
@@ -3427,7 +3436,7 @@
                       {
                             "type": "item",
                             "key": "MoonflairSpellblade",
-                            "note": "Relentless refunds 0.5s off non-dash abilities (Counter Strike E) on every attack + 90% AS"
+                            "note": "Relentless refunds 0.3s off non-dash abilities (Counter Strike E) on attacks + 90% AS for 3 hits"
                       },
                       {
                             "type": "aug",
@@ -3459,11 +3468,11 @@
                 ],
                 "chain": [
                       "Activate Counter Strike (E) — 2s of 100% basic-attack dodge + AoE damage reduction",
-                      "Auto-attack during E spin → Mystic Punch (1.25s) + Moonflair (0.5s) = 1.75s refunded per hit",
+                      "Auto-attack during E spin → Mystic Punch (1.25s) + Moonflair (0.3s) = 1.55s refunded per hit",
                       "E cooldown finishes BEFORE the 2s dodge ends",
                       "Recast E immediately → permanent basic-attack immunity + nonstop AoE stuns"
                 ],
-                "interaction": "Jax can auto-attack continuously while spinning Counter Strike (E), and because E is not a dash or blink, BOTH Mystic Punch (1.25s/hit) and Moonflair Spellblade (0.5s/hit) refund its cooldown on every attack. With high attack speed or Bread and Cheese, E's cooldown drops below its own 2-second dodge duration.",
+                "interaction": "Jax can auto-attack continuously while spinning Counter Strike (E), and because E is not a dash or blink, BOTH Mystic Punch (1.25s/hit) and Moonflair Spellblade (0.3s/hit across 3 empowered attacks, 0.9s total) refund its cooldown on attacks. With high attack speed or Bread and Cheese, E's cooldown drops below its own 2-second dodge duration.",
                 "result": "Every auto-attack-reliant carry and bruiser in the lobby literally cannot deal a single point of basic-attack damage to Jax while getting repeatedly AoE stunned.",
                 "caution": "Arena's Combo Breaker still grants brief stun immunity after 5s of hard CC, though Jax retains his 100% basic-attack dodge uptime regardless.",
                 "sources": [
@@ -3510,6 +3519,16 @@
                       {
                             "type": "item",
                             "key": "MoonflairSpellblade"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Reverberation",
+                            "note": "Q/E knockups trigger 3× on-hit bursts + bonus HP scaling"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndCheese",
+                            "note": "E-specific Ability Haste for perma-knockup Power Fist pivot"
                       }
                 ],
                 "interaction": "Blitzcrank's R passive consumes marks to strike enemies with lightning. With Ethereal Weapon at Lv. 2 or higher, the lightning strike itself reapplies marks fast enough to sustain continuous lightning. Base Lv. 1 Ethereal Weapon is gated by Riot's internal cooldown on R passive, so upgrading Ethereal Weapon to Lv. 2+ is strictly mandatory to sustain the infinite self-refreshing lightning loop.",
@@ -3521,7 +3540,13 @@
                             "url": "https://arenasweats.lol/wiki/champions/blitzcrank/"
                       }
                 ],
-                "powerScore": 91
+                "powerScore": 91,
+                "chain": [
+                      "Upgrade Ethereal Weapon to Lv. 2+ (mandatory to bypass R passive ICD)",
+                      "Land any ability or auto → R passive lightning strikes target",
+                      "Ethereal Weapon reapplies R passive marks from the lightning itself",
+                      "Self-refreshing lightning strikes continuously (even after Blitzcrank dies)"
+                ]
           },
           {
                 "id": "zilean-infinite-rewind",
@@ -3585,6 +3610,98 @@
                 "result": "Enemies touch the ground only to be immediately restunned until death, while Zilean's team is effectively unkillable via chained revives.",
                 "caution": "Arena's Combo Breaker grants brief CC immunity after 5s of hard CC, so weave 99% E slows and speed boosts during the brief Combo Breaker window.",
                 "sources": [
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 91
+          },
+          {
+                "id": "apex-inventor-immortal",
+                "isNewAddition": true,
+                "difficulty": "Low–medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Apex Inventor — 300 Item Haste Immortal Engine",
+                "champs": [
+                      "TahmKench",
+                      "Chogath",
+                      "Maokai",
+                      "Leona",
+                      "Nautilus",
+                      "Skarner",
+                      "Ornn",
+                      "DrMundo",
+                      "Volibear",
+                      "Sion"
+                ],
+                "champDisplay": "Tahm Kench, Cho'Gath, Maokai, Leona, Nautilus, Ornn, Mundo, Volibear",
+                "summary": "A single Gold augment (300 Item Haste = 75% Item CDR in Arena) divides every item CD by 4: 1.0s Unending Despair drain, 1.5s Fimbulwinter (3.0s shield = 200% uptime), 7.5s Heartsteel, and infinitely overlapping Black Holes.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "300 Item Haste in Arena (75% Item CDR) — divides ALL item cooldowns by 4!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "UnendingDespair",
+                            "note": "4.0s → 1.0s AoE magic drain healing for 250% of damage dealt every single second"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Fimbulwinter",
+                            "note": "6.0s → 1.5s CD for a 3.0s shield (+80% near 2 enemies) = permanent 200% overlapping shields"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Heartsteel",
+                            "note": "30.0s → 7.5s per target — 4× faster permanent Max HP stacking feeding every other item"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "BlackHoleGauntlet",
+                            "note": "30.0s → 7.5s CD with 8s+ lifetime at 6k+ HP → infinitely overlapping Black Holes"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GargoyleStoneplate",
+                            "note": "30.0s → 7.5s CD for a 5.0s 100%-bonus-HP shield (67% permanent uptime)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Eclipse",
+                            "note": "6.0s → 1.5s CD for a 2.0s shield + 8% max-HP physical proc (133% uptime on bruisers)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SunderedSky",
+                            "note": "8.0s → 2.0s per target guaranteed crit + missing-HP heal on bruisers"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "SteelYourHeart",
+                            "note": "Triples 4×-accelerated Heartsteel stacks at 400+"
+                      }
+                ],
+                "chain": [
+                      "Roll Apex Inventor (Gold — 300 Item Haste = 75% Item CDR in live Arena)",
+                      "Unending Despair pulses every 1.0s (250% heal) while Heartsteel stacks every 7.5s/target",
+                      "Fimbulwinter (1.5s CD / 3.0s shield) + Eclipse (1.5s CD / 2.0s shield) maintain 100%+ overlapping shields",
+                      "Black Hole Gauntlet (7.5s CD, 8s+ duration) + Gargoyle (7.5s CD) make you virtually unkillable"
+                ],
+                "interaction": "In live Patch 26.23 Arena, Apex Inventor grants 300 Item Haste (75% Item CDR, dividing every item cooldown by 4). Stacking cooldown-gated tank/bruiser items turns a single Gold augment into an unkillable loop: Unending Despair drains every 1.0s, Fimbulwinter's 3.0s shield refreshes every 1.5s (200% uptime), Heartsteel stacks 4× faster every 7.5s per target, Gargoyle Stoneplate shields 100% bonus HP every 7.5s, and Black Hole Gauntlet overlaps multiple active singularities simultaneously.",
+                "result": "Generates thousands of effective HP per second in overlapping shields and 1.0s AoE drains while scaling Max HP 4× faster than normal lobbies — off a single Gold augment.",
+                "caution": "Hardest counters are Reaper's Toll (permanent Max-HP shred) combined with Serpent's Fang + Grievous Wounds.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Patch 26.23 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
                       {
                             "label": "ArenaSweats Wiki",
                             "url": "https://arenasweats.lol/wiki/"
@@ -3836,6 +3953,11 @@
                 "optimal": [
                       {
                             "type": "item",
+                            "key": "SwordOfTheDivine",
+                            "note": "50% Crit + 110 Adaptive Force + random bonus Crit Damage scaling up to +50% of Crit Chance"
+                      },
+                      {
+                            "type": "item",
                             "key": "Stormrazor",
                             "note": "Crit + burst movement speed"
                       },
@@ -3861,7 +3983,7 @@
                 ],
                 "interaction": "Jhin's critical strikes grant movement speed scaling with his attack speed. Tap Dancer converts that movement speed into more attack speed, which boosts both Jhin's AD and the movement speed granted by subsequent crits — without requiring Endless Hunger. Fan the Hammer fires 5 on-hit bolts per attack, rapidly stacking Tap Dancer's on-hit Movement Speed into Jhin's passive AS-to-AD and crit-MS scaling ('THE FAST').",
                 "result": "Players have reported exceeding 50,000 movement speed and several thousand AD.",
-                "caution": "Interaction documentation was updated December 3–6 with no identified removal, though the extreme 50,000+ MS reports come from earlier 2026 patches.",
+                "caution": "Interaction documentation was updated December 3–6 with no identified removal, though the extreme 50,000+ MS reports come from earlier 2026 patches. Avoid Dual Wield on Jhin (bugged/bait interaction with Whisper's fixed AS conversion).",
                 "sources": [
                       {
                             "label": "Jhin interaction docs (ArenaSweats)",
@@ -3985,6 +4107,11 @@
                 "optimal": [
                       {
                             "type": "aug",
+                            "key": "AcceleratingSorcery",
+                            "note": "Infinitely stacking Ability Haste per cast — accelerates Q/W stacking faster than Eureka alone"
+                      },
+                      {
+                            "type": "aug",
                             "key": "Eureka",
                             "note": "Converts thousands of AP into ~0.8s W meteors and permanent E cages"
                       },
@@ -4001,7 +4128,7 @@
                       {
                             "type": "item",
                             "key": "WoogletsWitchcap",
-                            "note": "Even higher AP ceiling + Stasis safety"
+                            "note": "Requires Quest: Wooglet's Witchcap augment — even higher AP ceiling + Stasis safety"
                       }
                 ],
                 "chain": [
@@ -4085,6 +4212,173 @@
                 ],
                 "interaction": "Fiora's Duelist's Dance passive deals % maximum health true damage scaling directly off her Bonus AD. By abusing escAPADe (converting massive AP items like Rabadon's Deathcap into Bonus AD) alongside percentage stat amplifiers (Dragonheart, Demon King's Crown, Goliath), a single Vital proc scales past 100% of any champion's maximum health.",
                 "result": "Armor, MR, and 20,000+ HP Heartsteel stacks become completely meaningless — a single Q poke onto a Vital deletes any target from 100% to 0% HP instantaneously.",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 90
+          },
+          {
+                "id": "dusk-dawn-double-onhit",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Dusk & Dawn Double-On-Hit Stance Engine",
+                "champs": [
+                      "Volibear",
+                      "Udyr",
+                      "Ekko",
+                      "Kaisa"
+                ],
+                "champDisplay": "Volibear, Udyr, Ekko, Kai'Sa",
+                "summary": "Dusk and Dawn's Spellblade (1.5s base ICD → 0.375s with Apex Inventor's 300 Item Haste) applies on-hit effects twice after every ability — doubling Mystic Punch's flat 1.25s CD refund (2.5s+ per auto) for nonstop stance/W-bite loops.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "DuskAndDawn",
+                            "note": "Legendary AP/AS Spellblade (1.5s ICD) — next attack after an ability applies on-hit effects an additional time"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Flat 1.25s CD refund on-hit (26.02 revert) — doubled to 2.5s+ by Dusk and Dawn Spellblade"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "300 Item Haste (75% Item CDR in Arena) collapses Dusk and Dawn's 1.5s Spellblade ICD to 0.375s!"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "NashorsTooth",
+                            "note": "AP + Attack Speed + doubled magic on-hit damage"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Stacks Phantom Hit on top of Dusk and Dawn for triple on-hit bursts"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "Omnivamp + AP sustain in melee brawls"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlossomingDawn",
+                            "note": "Doubled on-hit ally healing + Attack Speed"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Further accelerates on-hit & Mystic Punch cycling"
+                      }
+                ],
+                "chain": [
+                      "Apex Inventor (300 Item Haste) drops Dusk and Dawn's 1.5s Spellblade ICD to 0.375s",
+                      "Cast stance (Udyr) or W/Q (Volibear) → primes Dusk and Dawn every 0.375s",
+                      "Next auto triggers ALL on-hit effects TWICE → Mystic Punch refunds 2 × 1.25s = 2.5s CD",
+                      "Instant stance / W-bite recast → nonstop sustain, shields, lightning & burst loop"
+                ],
+                "interaction": "Dusk and Dawn (Legendary item, 300 HP / 60 AP / 20 AH / 20% AS) has a 1.5s Spellblade ICD that makes your next basic attack after casting an ability apply on-hit effects an additional time. Normally the 1.5s ICD gates the loop, but Apex Inventor (300 Item Haste = 75% Item CDR in live Arena) collapses Spellblade's ICD to just 0.375s — letting Volibear and Udyr double-proc Mystic Punch (2.5s refund per weave) on practically every single ability cast.",
+                "result": "Volibear and Udyr become virtually unduelable melee blenders with nonstop W bites, shields, and doubled AP/on-hit damage (also lets Ekko/Kai'Sa detonate passive stacks in half the hits).",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 90
+          },
+          {
+                "id": "sett-haymaker-mathbreaker",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "checked",
+                "verificationLabel": "Mechanics checked",
+                "title": "Sett — 20,000+ Crit True-Damage Haymaker One-Shot",
+                "champs": [
+                      "Sett"
+                ],
+                "champDisplay": "Sett",
+                "summary": "Heartsteel + Goliath + Overlord's Bloodmail double-dips HP and AD into Sett's W, while Jeweled Gauntlet lets Haymaker's center true damage critically strike for 15,000–25,000+ unmitigable one-shots.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "Heartsteel",
+                            "note": "Stacks thousands of permanent bonus HP across rounds (7.5s/target with Apex Inventor)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Converts bonus HP into huge raw AD + extra AD at low health (peak Grit)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Verified in Arena: lets Sett W's center-line TRUE DAMAGE critically strike for 15k–25k+"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Goliath",
+                            "note": "+35% Health, +15% Adaptive Force, and +50% Champion Size"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "300 Item Haste (75% Item CDR) drops Heartsteel to 7.5s/target + nonstop Sterak's shields"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Flashy",
+                            "note": "3× Flash guarantees unavoidable E → W → Flash center-line true-damage hits"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SteraksGage",
+                            "note": "Massive bonus AD + Lifeline shield to survive long enough to fire full-Grit W"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "SteelYourHeart",
+                            "note": "Triples Heartsteel stacks at 400+ stacks"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TankEngine",
+                            "note": "Multiplies maximum health further per takedown"
+                      },
+                      {
+                            "type": "item",
+                            "key": "TitanicHydra",
+                            "note": "HP-scaling on-hit burst"
+                      }
+                ],
+                "chain": [
+                      "Stack Heartsteel (7.5s CD with Apex Inventor) + Goliath / Quest: Steel Your Heart",
+                      "Overlord's Bloodmail converts massive bonus HP → hundreds of Bonus AD at low HP",
+                      "Jeweled Gauntlet allows W (Haymaker) center-line TRUE DAMAGE to critically strike",
+                      "W → Flash (Flashy) deletes 20,000+ HP tanks in one unmitigable 15,000–25,000+ true-damage blast"
+                ],
+                "interaction": "Sett's W (Haymaker) shield and center-line true damage scale off both Maximum Health (Grit capacity) and Bonus AD. Goliath multiplies Heartsteel's stacked HP (4× faster with Apex Inventor's 300 Item Haste), Overlord's Bloodmail converts that bonus HP into massive Bonus AD at low HP, and Jeweled Gauntlet allows Haymaker's center-line true damage itself to critically strike (1.5×–1.8×).",
+                "result": "A single charged Haymaker literally vaporizes full-HP tanks and carries alike with 15,000–25,000+ unmitigable critical true damage.",
                 "sources": [
                       {
                             "label": "r/LeagueArena",
@@ -4226,7 +4520,7 @@
                 ],
                 "interaction": "Death Lotus (R) normally roots Katarina in place so enemies can walk out. Chauffeur completely breaks that limitation: your partner carries you across the arena mid-channel while Chauffeur's Attack Speed scales R damage. Although Katarina R applies on-hit damage at 25–35% effectiveness, Reaper's Toll stack applications still trigger on every dagger (15 per target — up to 30 in 2v2 or 45 in 3v3).",
                 "result": "An inescapable 800+ MS moving Death Lotus blender that shreds entire teams with Reaper's Toll and Runecarver procs.",
-                "caution": "Hard CC on Katarina still interrupts R. Hitting Chauffeur + one of Reaper's Toll or Runecarver is already enough to melt lobbies.",
+                "caution": "Hard CC on Katarina still interrupts R, and Shunpo (E) / Chauffeur tether snap-backs can occasionally desync or cancel Death Lotus while restricting dagger-pickup autonomy. Even without Chauffeur, Reaper's Toll + Runecarver + BotRK turns standalone Death Lotus into a 15-proc/target blender.",
                 "sources": [
                       {
                             "label": "r/LeagueArena",
@@ -4346,23 +4640,38 @@
                 "optimal": [
                       {
                             "type": "aug",
+                            "key": "BreadAndButter",
+                            "note": "100–200 Q-specific Ability Haste to guarantee 0s Rampage downtime"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Muramana",
+                            "note": "Solves extreme mana drain while adding shock damage to every Q"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Overflow",
+                            "note": "Scales Q damage off max Mana alongside Muramana"
+                      },
+                      {
+                            "type": "aug",
                             "key": "TwiceThrice",
                             "note": "Multiplies on-hit triggers"
                       },
                       {
                             "type": "item",
                             "key": "MoonflairSpellblade",
-                            "note": "Additional cooldown reduction"
+                            "note": "Additional 0.3s/hit cooldown reduction"
                       },
                       {
                             "type": "item",
                             "key": "SpearOfShojin",
-                            "note": "Ability haste"
+                            "note": "Ability haste + stacking Q amp"
                       },
                       {
                             "type": "aug",
                             "key": "RabbleRousing",
-                            "note": "Healing from ability spam"
+                            "note": "Constant healing from rapid Q spam"
                       },
                       {
                             "type": "item",
@@ -4371,13 +4680,8 @@
                       },
                       {
                             "type": "item",
-                            "key": "RodOfAges",
-                            "note": "Health and mana sustain"
-                      },
-                      {
-                            "type": "item",
                             "key": "ReapersToll",
-                            "note": "Additional on-hit damage"
+                            "note": "Additional on-hit max-HP shred"
                       }
                 ],
                 "interaction": "Hecarim's Q applies on-hits through Ethereal Weapon, and Mystic Punch refunds Q's own cooldown off those procs. Because Patch 26.02 reverted Mystic Punch to a flat 1.25s refund per on-hit, hitting even 1–2 targets with Ethereal Weapon Q immediately resets Rampage into literal URF helicopter spam.",
@@ -4392,145 +4696,236 @@
                             "url": "https://arenasweats.lol/pages/champions/hecarim/"
                       }
                 ],
-                "powerScore": 88
+                "powerScore": 89,
+                "chain": [
+                      "Ethereal Weapon makes Rampage (Q) apply on-hit effects on every spin",
+                      "Mystic Punch refunds flat 1.25s off Q per on-hit target",
+                      "Bread and Butter + Muramana/Overflow sustain zero-downtime Q spam",
+                      "Continuous URF helicopter Q spam without weaving autos"
+                ]
           },
           {
-                "id": "kindred-kayle-taric-immortal",
+                "id": "fan-the-hammer-shredder",
                 "isNewAddition": true,
-                "difficulty": "Very high",
-                "category": "cooldown",
+                "difficulty": "Medium",
+                "category": "onhit",
                 "verification": "recent",
                 "verificationLabel": "Recent evidence",
-                "title": "Perma-Immortal Revive & Invulnerability Loop",
+                "title": "Fan the Hammer — 6-Hit Stack-Bypass & Mystic Punch Shredder",
                 "champs": [
-                      "Kindred",
-                      "Kayle",
-                      "Taric"
+                      "Vayne",
+                      "Urgot",
+                      "Lucian",
+                      "Akshan",
+                      "Kaisa",
+                      "Twitch",
+                      "KogMaw"
                 ],
-                "champDisplay": "Kindred, Kayle, Taric",
-                "summary": "Nesting Doll + Ultimate Revolution chains back-to-back invulnerability / death-immunity ultimates with multiple automatic revives, making rounds virtually unwinnable for enemies.",
+                "champDisplay": "Vayne, Urgot, Lucian, Akshan, Kai'Sa, Twitch, Kog'Maw",
+                "summary": "Fan the Hammer's 5 extra bolts per cardinal direction only reduce on-hit damage (20%), NOT stack counts — triggering 2 full Vayne Silver Bolts procs from 1 click (8 procs / 80%+ max-HP true dmg in 1.5s) and instant Mystic Punch resets.",
                 "core": [
                       {
                             "type": "aug",
-                            "key": "NestingDoll",
-                            "note": "Grants multiple automatic revives per round, stalling out enemy burst and Ring of Fire"
+                            "key": "FanTheHammer",
+                            "note": "Fires 5 extra bolts per cardinal direction (5.0s CD/side) — each bolt counts as a FULL stack for passives & Mystic Punch!"
                       },
                       {
                             "type": "aug",
-                            "key": "UltimateRevolution",
-                            "note": "Allows casting Lamb's Respite / Divine Judgment / Cosmic Radiance twice in a single round"
+                            "key": "MysticPunch",
+                            "note": "All 5 bolts trigger flat 1.25s CD refunds → instant 0s dash/Q stealth loops on Vayne, Lucian, Akshan"
                       },
                       {
                             "type": "item",
-                            "key": "GuardianAngel",
-                            "note": "Additional revive layer on top of Nesting Doll"
+                            "key": "KrakenSlayer",
+                            "note": "3-hit passive triggers 2 full times from a single Fan the Hammer auto"
                       }
                 ],
                 "optimal": [
                       {
-                            "type": "item",
-                            "key": "AxiomArc",
-                            "note": "Further resets ultimate cooldown on Kindred"
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Extra on-hit bolt + raised AS cap for non-stop orbiting shreds"
                       },
                       {
                             "type": "aug",
-                            "key": "Eureka",
-                            "note": "Extreme Ability Haste on Kayle / Taric"
+                            "key": "TwiceThrice",
+                            "note": "Further multiplies 3-hit passive and on-hit triggers"
                       },
                       {
                             "type": "item",
-                            "key": "DiademOfSongs",
-                            "note": "26.23 buffed 1.6% Max Mana healing on Taric during invulnerability windows"
+                            "key": "GuinsoosRageblade",
+                            "note": "Phantom Hit accelerates Silver Bolts / Kraken / Kai'Sa stacks"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Each of the 5 bolts adds +0.1% max-HP shred ramp stacks"
                       }
                 ],
                 "chain": [
-                      "First R (Kindred / Kayle / Taric) prevents death / grants invulnerability",
-                      "Ultimate Revolution immediately refreshes R for a second full cast",
-                      "Nesting Doll + Guardian Angel chain multiple revives afterward",
-                      "15–25+ seconds of unkillable stall — auto-wins Ring of Fire"
+                      "Attack from cardinal direction 1 → 1 auto + 5 Fan the Hammer bolts = 6 distinct on-hit stacks",
+                      "Vayne triggers 2 full Silver Bolts (W) procs from ONE click; Mystic Punch refunds 6 × 1.25s = 7.5s CD",
+                      "Orbit target through all 4 cardinal directions (5.0s CD each) → 24 hits in ~1.5 seconds",
+                      "8× Silver Bolts / Kraken procs + permanent Q/E dash resets delete 20k HP tanks instantly"
                 ],
-                "interaction": "Ultimate Revolution lets death-defying ultimates (Kindred R, Kayle R, Taric R) be cast twice per round, and Nesting Doll layers multiple automatic revives on top. Enemies must effectively kill your team 4–5 times through back-to-back invulnerability zones.",
-                "result": "Creates an inescapable win condition in late-game rounds and Ring of Fire closures with virtually zero counterplay unless enemies match your revive/invulnerability stall.",
+                "interaction": "Fan the Hammer fires 5 additional bolts per cardinal direction (5.0s per-side CD in Arena). Crucially, its 20% on-hit modifier ONLY reduces on-hit damage numbers — it does NOT throttle stack-counting passives or flat on-hit triggers. One auto + 5 bolts = 6 full stacks: Vayne procs Silver Bolts twice in a single click (8 procs = 80%+ max-HP true damage in 1.5s orbiting 4 sides), Kai'Sa detonates plasma instantly, Urgot W auto-orbits all 4 sides effortlessly, and Mystic Punch refunds all basic cooldowns to 0s.",
+                "result": "Turns Vayne, Urgot, Lucian, and Akshan into instant tank-deleting, perma-dashing/stealthing machines even without rolling Reaper's Toll.",
+                "caution": "Requires orbiting around the target to proc all 4 cardinal directions (5.0s per-direction CD). Vulnerable to point-and-click hard CC or Jax E dodge.",
                 "sources": [
                       {
-                            "label": "r/LeagueArena (mid/late 2026 Nesting Doll + Kindred meta)",
-                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                            "label": "Live CDragon Patch 26.23 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
                       },
                       {
                             "label": "ArenaSweats Wiki",
                             "url": "https://arenasweats.lol/wiki/"
                       }
                 ],
-                "caution": "Very high difficulty because rolling two specific Prismatic augments (Nesting Doll + Ultimate Revolution) in one match is rare. Guardian Angel (1-round CD in Arena) fits Kindred/AD Kayle, while AP Kayle and Taric prefer Zhonya's Hourglass / Wooglet's Witchcap as an extra stasis layer.",
-                "powerScore": 88
+                "powerScore": 89
           },
           {
-                "id": "dusk-dawn-double-onhit",
+                "id": "gangplank-barrel-oneshot",
                 "isNewAddition": true,
-                "difficulty": "Medium",
-                "category": "onhit",
+                "difficulty": "High",
+                "category": "scaling",
                 "verification": "recent",
                 "verificationLabel": "Recent evidence",
-                "title": "Dusk & Dawn Double-On-Hit Stance Engine",
+                "title": "Gangplank — Compounding Barrel-Chain One-Shot",
                 "champs": [
-                      "Volibear",
-                      "Udyr",
-                      "Ekko",
-                      "Kaisa"
+                      "Gangplank"
                 ],
-                "champDisplay": "Volibear, Udyr, Ekko, Kai'Sa",
-                "summary": "Dusk and Dawn's Spellblade applies on-hit effects twice after every ability — doubling Mystic Punch's flat 1.25s CD refund (2.5s+ per auto) for nonstop stance/W-bite loops.",
+                "champDisplay": "Gangplank",
+                "summary": "Back to Basics (+35–40% ability damage) + Overflow compound multiplicatively across Q → Barrel 1 → Barrel 2 → Barrel 3 chains with Sword of the Divine crits for 5,000–15,000+ physical one-shots.",
                 "core": [
                       {
-                            "type": "item",
-                            "key": "DuskAndDawn",
-                            "note": "Spellblade causes your next basic attack after any ability to apply on-hit effects an additional time"
+                            "type": "aug",
+                            "key": "BackToBasics",
+                            "note": "Disables R for +35–40% ability damage & 60–90 AH — compounds multiplicatively on every barrel in a chain!"
                       },
                       {
                             "type": "aug",
-                            "key": "MysticPunch",
-                            "note": "Flat 1.25s CD refund on-hit (26.02 revert) — doubled to 2.5s+ by Dusk and Dawn Spellblade"
+                            "key": "Overflow",
+                            "note": "Max-Mana ability damage amp that ALSO compounds across multi-barrel chains"
                       },
                       {
                             "type": "item",
-                            "key": "NashorsTooth",
-                            "note": "AP + Attack Speed + doubled magic on-hit damage"
+                            "key": "SwordOfTheDivine",
+                            "note": "50% Crit + 110 Adaptive Force + up to +50% bonus Crit Damage scaling with Crit Chance"
+                      },
+                      {
+                            "type": "item",
+                            "key": "InfinityEdge",
+                            "note": "+40% Crit Damage multiplier on Q and Powder Keg explosions"
                       }
                 ],
                 "optimal": [
                       {
                             "type": "item",
-                            "key": "GuinsoosRageblade",
-                            "note": "Stacks Phantom Hit on top of Dusk and Dawn for triple on-hit bursts"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Riftmaker",
-                            "note": "Omnivamp + AP sustain in melee brawls"
-                      },
-                      {
-                            "type": "item",
-                            "key": "BlossomingDawn",
-                            "note": "Doubled on-hit ally healing + Attack Speed"
+                            "key": "EssenceReaver",
+                            "note": "Spellblade + Crit + Mana sustain to offset Overflow's doubled mana costs"
                       },
                       {
                             "type": "aug",
-                            "key": "DualWield",
-                            "note": "Further accelerates on-hit & Mystic Punch cycling"
+                            "key": "Vulnerability",
+                            "note": "Lets Passive (Trial by Fire) true-damage burn and item procs crit (note: Back to Basics disables R)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ClownCollege",
+                            "note": "Stealth setup + backstab amp for unavoidable barrel combos"
                       }
                 ],
                 "chain": [
-                      "Cast stance (Udyr) or W/Q (Volibear) → primes Dusk and Dawn Spellblade",
-                      "Next basic attack triggers ALL on-hit effects TWICE (builtin Guinsoo's)",
-                      "Mystic Punch refunds 2 × 1.25s = 2.5s CD off a single auto",
-                      "Instant stance / W-bite recast → nonstop sustain, lightning & burst loop"
+                      "Roll Back to Basics (+35–40% ability amp) + Overflow (max-Mana ability amp)",
+                      "Q detonates Barrel 1 → chains to Barrel 2 → Barrel 3 (damage amps double/triple-dip across chain)",
+                      "Sword of the Divine + Infinity Edge amplify the 100% Crit Keg through 40% armor ignore",
+                      "Single multi-barrel chain hits 5,000–15,000+ physical damage — one-shotting full-armor tanks"
                 ],
-                "interaction": "Dusk and Dawn is an Arena-exclusive AP/AS Spellblade item that makes your next basic attack after casting an ability apply on-hit effects an additional time. On Volibear (W bite + chain lightning passive) and Udyr (constant stance cycling), every cast primes a double on-hit auto that doubles Mystic Punch's flat 1.25s cooldown refund — letting them chain stances, shields, heals, and bites continuously.",
-                "result": "Volibear and Udyr become virtually unduelable melee blenders with nonstop W bites, shields, and doubled AP/on-hit damage (also lets Ekko/Kai'Sa detonate passive stacks in half the hits).",
+                "interaction": "Gangplank's Powder Keg (E) stores the damage of the triggering Q/barrel and re-applies ability damage multipliers on chained barrels. In Patch 26.23, Back to Basics and Overflow still compound multiplicatively across Q → Barrel chains, while Sword of the Divine + Infinity Edge supercharge the 100% Crit explosion through Powder Keg's built-in 40% armor penetration.",
+                "result": "Multi-barrel chains routinely deal 5,000–15,000+ physical damage, vaporizing carries and full-armor tanks alike in a single detonation.",
+                "caution": "Do NOT take Jeweled Gauntlet expecting double-crits — Riot patched natively-critting abilities (GP Q/E) so JG cannot double-crit them. Vulnerability crits Passive true-damage burn + item procs (not R, since Back to Basics seals R). Skilled enemies can still try to auto-defuse barrels.",
                 "sources": [
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      },
                       {
                             "label": "r/LeagueArena",
                             "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 88
+          },
+          {
+                "id": "ryze-mana-singularity",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Ryze — Mind to Matter + Overflow + Back to Basics Singularity",
+                "champs": [
+                      "Ryze"
+                ],
+                "champDisplay": "Ryze",
+                "summary": "Even with ADAPt removed from Ryze's pool, Ryze's unique AP → % Max Mana passive closes a 4-stat multiplicative loop (AP → Mana → HP via Mind to Matter → AP via Riftmaker + Overflow × Back to Basics) for 10k HP and 4k–6k EQ one-shots.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "MindToMatter",
+                            "note": "Converts Max Mana into Bonus HP (uncapped) → easily +6,000 to +10,000 HP on Ryze"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Overflow",
+                            "note": "Doubles Mana costs for massive Max-Mana scaling ability damage (+45–60% amp at 8k–10k mana)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BackToBasics",
+                            "note": "Seals Arena-useless Realm Warp (R) for +30–50% Ability Damage & 60–90 Ability Haste"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SeraphsEmbrace",
+                            "note": "Converts Bonus Mana → AP (feeds Ryze's AP → % Max Mana passive) + huge Mana shield"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "Converts 2% of Mind to Matter's massive Bonus HP straight back into AP + 8% damage amp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RodOfAges",
+                            "note": "Mana + HP + AP core stat engine"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "+600 Mana + 90 AP + 20–25% stored-damage instant lethal execute"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Multiplies total AP → multiplies Ryze Passive Mana → multiplies HP & Overflow"
+                      }
+                ],
+                "chain": [
+                      "Ryze Passive converts AP → % Max Mana while Seraph's converts Bonus Mana → AP",
+                      "Mind to Matter converts 8,000–10,000+ Max Mana → 8,000–10,000+ Bonus HP",
+                      "Riftmaker feeds 2% of that huge Bonus HP back into AP while Overflow scales damage off Max Mana",
+                      "Back to Basics (+30–50% amp, free since R is useless) → 1.0s CD EQ hits 4,000–6,000+ on a 10k HP raid boss"
+                ],
+                "interaction": "Although Riot removed ADAPt from Ryze's augment pool to kill infinite Overlord's Bloodmail recursion, Ryze remains the sole champion whose passive converts AP into % Max Mana. Combining Mind to Matter (Mana → HP), Riftmaker (HP → AP), Seraph's Embrace (Mana → AP), Overflow (Max-Mana damage amp), and Back to Basics (free +30–50% damage amp + 60–90 AH by sealing Realm Warp) creates a ~2.7× multiplicative damage engine on a 10,000 HP tank-mage.",
+                "result": "8,000–10,000+ HP, 8,000–10,000+ Mana, 1,200+ AP, and 4,000–6,000+ damage E-Q combos every 1.0s with zero glass-cannon fragility.",
+                "caution": "Do NOT look for ADAPt (removed from Ryze's augment pool). Needs Tear/RoA stacking early and is vulnerable to Reaper's Toll or heavy burst before scaling.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Patch 26.23 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
                       },
                       {
                             "label": "ArenaSweats Wiki",
@@ -4558,22 +4953,25 @@
                       {
                             "type": "aug",
                             "key": "MirrorImage",
-                            "note": "Spawns an expendable clone"
+                            "tag": "Lv. 2+",
+                            "note": "Lv. 2 spawns up to 4 expendable clones that inherit your augments"
                       },
                       {
                             "type": "aug",
                             "key": "DiveBomber",
-                            "note": "Triggers explosion damage on death"
+                            "note": "Triggers massive max-HP true-damage explosion on each clone death"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ClownCollege",
+                            "note": "Deceive stealth + backstab + death explosion that chains with clone deaths"
                       }
                 ],
                 "optimal": [
                       {
                             "type": "aug",
-                            "key": "ClownCollege"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "NowYouSeeMe"
+                            "key": "NowYouSeeMe",
+                            "note": "Extra stealth/repositioning to drop clones right on enemies"
                       }
                 ],
                 "interaction": "Clone deaths can trigger death-related damage effects, producing multiple explosions across a fight instead of a single detonation. Mirror Image Lv. 2 (upgraded) is the true breakpoint — it spawns up to 4 clones that inherit your augments (Dive Bomber + Clown College) for overlapping 100% max-HP true-damage chain detonations.",
@@ -4583,83 +4981,6 @@
                       {
                             "label": "ArenaSweats Wiki",
                             "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 87
-          },
-          {
-                "id": "hybrid-duality-marksmage",
-                "isNewAddition": true,
-                "difficulty": "High",
-                "category": "onhit",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Infinite Hybrid AD/AP Feedback Loop",
-                "champs": [
-                      "Kayle",
-                      "Kaisa",
-                      "Varus",
-                      "Gwen",
-                      "Sylas"
-                ],
-                "champDisplay": "Kayle, Kai'Sa, Varus, Gwen, Sylas",
-                "summary": "Ethereal Weapon lets spells stack Master of Duality's AD & AP infinitely while Marksmage + Nashor's convert spiraling AP into massive 50/50 physical and magic autos.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "MasterOfDuality",
-                            "note": "Basic attacks grant infinitely stacking AP; ability casts grant infinitely stacking AD"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "Marksmage",
-                            "note": "Basic attacks deal bonus physical damage equal to 100% AP (historically tuned 75–100%)"
-                      },
-                      {
-                            "type": "item",
-                            "key": "NashorsTooth",
-                            "note": "Converts spiraling AP into magic on-hit damage + attack speed"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "GuinsoosRageblade",
-                            "note": "Multiplies on-hit triggers"
-                      },
-                      {
-                            "type": "item",
-                            "key": "RunaansHurricane",
-                            "note": "Spreads mixed on-hit damage across multiple enemies"
-                      },
-                      {
-                            "type": "item",
-                            "key": "LichBane",
-                            "note": "Spellblade burst triggered by Ethereal Weapon"
-                      }
-                ],
-                "interaction": "Master of Duality grants stacking AP on basic attacks and stacking AD on ability casts. On high-AS hybrid carries (Kayle, Kai'Sa, Varus, Gwen), basic attacks infinitely inflate AP while Marksmage converts 100% of that AP into physical auto-attack damage and Nashor's Tooth converts it into magic on-hit damage simultaneously (with Ethereal Weapon as an optional spell-stacking accelerator).",
-                "result": "Infinitely climbing 50/50 physical and magic DPS that makes armor or magic resistance itemization completely useless.",
-                "sources": [
-                      {
-                            "label": "r/LeagueArena",
-                            "url": "https://www.reddit.com/r/LeagueArena/new/"
-                      },
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "enablers": [
-                      {
-                            "type": "aug",
-                            "key": "EtherealWeapon",
-                            "note": "Optional accelerator — lets spells trigger on-hits to stack Duality even faster"
-                      },
-                      {
-                            "type": "item",
-                            "key": "GuinsoosRageblade",
-                            "note": "Multiplies on-hit triggers"
                       }
                 ],
                 "powerScore": 87
@@ -4741,128 +5062,6 @@
                 "powerScore": 86
           },
           {
-                "id": "yuumi-death-aura",
-                "difficulty": "Medium",
-                "category": "healing",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Yuumi — Warmog's Death Aura",
-                "champs": [
-                      "Yuumi"
-                ],
-                "champDisplay": "Yuumi",
-                "summary": "Warmog's passive regeneration converts directly into offensive damage through Circle of Death while untargetable.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "CircleOfDeath",
-                            "note": "Converts healing/regeneration into damage"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Warmogs",
-                            "note": "Continuous passive regen while attached"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "AugmentedPower",
-                            "note": "Amplifies scaling"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Heartsteel",
-                            "note": "Stack maximum HP"
-                      },
-                      {
-                            "type": "item",
-                            "key": "MoonstoneRenewer"
-                      }
-                ],
-                "interaction": "Circle of Death normally ignores overhealing at full HP, but Warmog's Armor's health regeneration bypasses that restriction and converts directly into continuous AoE magic damage while Yuumi stays untargetable on her ally. Yuumi MUST reach Warmog's bonus HP activation threshold (via Heartsteel, HP items, or stat anvils) to turn on Warmog's Heart.",
-                "result": "Passive untargetable damage aura scaled by maximum HP, heal/shield power, and Augmented Power.",
-                "sources": [
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 86
-          },
-          {
-                "id": "sett-haymaker-mathbreaker",
-                "isNewAddition": true,
-                "difficulty": "Medium",
-                "category": "scaling",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Sett — 10,000+ True-Damage Haymaker One-Shot",
-                "champs": [
-                      "Sett"
-                ],
-                "champDisplay": "Sett",
-                "summary": "Heartsteel + Goliath multiplies Max HP, and Overlord's Bloodmail converts that bonus HP into massive AD — double-dipping into Sett's W for a 10,000+ pure true-damage one-shot.",
-                "core": [
-                      {
-                            "type": "item",
-                            "key": "Heartsteel",
-                            "note": "Stacks thousands of permanent bonus HP across rounds"
-                      },
-                      {
-                            "type": "item",
-                            "key": "OverlordsBloodmail",
-                            "note": "Converts bonus HP into huge raw AD + extra AD at low health"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "Goliath",
-                            "note": "+35% Health, +15% Adaptive Force, and +50% Champion Size"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "TankEngine",
-                            "note": "Multiplies maximum health further per stack"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "CelestialBody",
-                            "note": "Massive flat HP injection"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "SteelYourHeart",
-                            "note": "Multiplies Heartsteel stacking"
-                      },
-                      {
-                            "type": "item",
-                            "key": "TitanicHydra",
-                            "note": "HP-scaling on-hit burst"
-                      }
-                ],
-                "chain": [
-                      "Stack Heartsteel + Tank Engine / Celestial Body",
-                      "Goliath multiplies total HP & Adaptive Force",
-                      "Overlord's Bloodmail converts bonus HP → massive Bonus AD",
-                      "Full-Grit Sett W one-shots full-HP enemies with 10,000+ pure true damage"
-                ],
-                "interaction": "Sett's W (Haymaker) shield and center-line true damage scale off both Maximum Health (Grit capacity) and Bonus AD. Goliath (+35% Health, +15% Adaptive Force) multiplies Heartsteel's stacked HP, and Overlord's Bloodmail converts that bonus HP into hundreds of Bonus AD (plus extra AD at low HP — exactly when Grit is full).",
-                "result": "A single charged Haymaker literally one-shots full-HP tanks and carries alike with 5,000–10,000+ unmitigable true damage.",
-                "sources": [
-                      {
-                            "label": "r/LeagueArena",
-                            "url": "https://www.reddit.com/r/LeagueArena/new/"
-                      },
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 86
-          },
-          {
                 "id": "lulu-perma-polymorph",
                 "isNewAddition": true,
                 "difficulty": "Medium",
@@ -4889,7 +5088,7 @@
                       {
                             "type": "item",
                             "key": "MoonflairSpellblade",
-                            "note": "Relentless refunds 0.5s off non-dash abilities (W) on every attack + 90% AS"
+                            "note": "Relentless refunds 0.3s off non-dash abilities (W) on attacks + 90% AS for 3 hits"
                       }
                 ],
                 "optimal": [
@@ -4916,13 +5115,13 @@
                 ],
                 "chain": [
                       "Cast W (Polymorph) — silences, disarms & slows target for up to 2.0s",
-                      "Bread and Jam + Eureka + Moonflair (0.5s/hit) drop W CD below 2.0s",
+                      "Bread and Jam + Eureka + Moonflair (0.3s/hit) drop W CD below 2.0s",
                       "Recast W before Polymorph expires → 100% permanent critter uptime",
                       "Patch 26.23 buffed Q second-hit (−25% → +25%) melts locked targets"
                 ],
-                "interaction": "Polymorph silences and disarms an enemy for up to 2.0s at max rank. Stacking W-specific haste (Bread and Jam), Eureka, and Moonflair Spellblade's 0.5s on-attack cooldown refund (works on W since it's not a dash/blink) pushes Whimsy's cooldown below 2.0s.",
+                "interaction": "Polymorph silences, disarms, and slows an enemy for up to 2.0s at max rank. Stacking W-specific haste (Bread and Jam), Eureka, and Moonflair Spellblade's 0.3s on-attack cooldown refund across 3 empowered attacks (works on W since it's not a dash/blink) pushes Whimsy's cooldown below 2.0s.",
                 "result": "The enemy carry is literally kept polymorphed for the entire combat round—unable to auto-attack or cast a single spell—while Lulu's Patch 26.23 buffed Q melts them.",
-                "caution": "Watch for Arena's Combo Breaker window and Quicksilver/Tenacity items.",
+                "caution": "Watch for Arena's Combo Breaker window, Quicksilver, and Tenacity (Polymorph IS reduced by Tenacity down to the 0.3s floor, and Patch 26.23 reduced ranged global AH 20 → 10).",
                 "sources": [
                       {
                             "label": "Patch 26.23 Notes (Lulu Q buff)",
@@ -4934,59 +5133,6 @@
                       }
                 ],
                 "powerScore": 86
-          },
-          {
-                "id": "gangplank-mana-q",
-                "difficulty": "Very high",
-                "category": "cooldown",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Gangplank — Mana-Powered Machine Gun",
-                "champs": [
-                      "Gangplank"
-                ],
-                "champDisplay": "Gangplank",
-                "summary": "Ethereal Weapon Lv. 3 adds extra on-hit procs to Parrrley, triggering Mystic Punch for full Q resets and Juiced for ~900 bonus magic damage.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "MysticPunch",
-                            "note": "Refunds Gangplank Q cooldown via repeated on-hits"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "EtherealWeapon",
-                            "tag": "Lv. 3",
-                            "note": "Adds extra on-hit applications on Q"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "Juiced",
-                            "note": "Adds heavy mana-scaling magic damage per proc"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "Muramana",
-                            "note": "Mana pool + on-hit scaling"
-                      },
-                      {
-                            "type": "item",
-                            "key": "EssenceReaver",
-                            "note": "Helps offset extreme mana drain"
-                      }
-                ],
-                "interaction": "Gangplank's Q naturally applies on-hit effects; Ethereal Weapon Lv. 3 adds additional procs that repeatedly trigger Mystic Punch and Juiced. Patch 26.02 reverted Mystic Punch to a flat 1.25s refund per on-hit, letting Ethereal Weapon Lv. 3 refund Parrrley's full cooldown in one cast. Juiced consumes a % of max mana per on-hit for crit-capable magic damage, which is why Essence Reaver / Muramana are mandatory to avoid going OOM instantly.",
-                "result": "One player reported ~900 additional magic damage per Q with the entire Q cooldown refunded.",
-                "caution": "Burns through your entire mana pool extremely quickly (build Essence Reaver / Muramana). All three augments remain live on 26.23, though a December reproduction is not confirmed.",
-                "sources": [
-                      {
-                            "label": "r/LeagueArena",
-                            "url": "https://www.reddit.com/r/LeagueArena/new/"
-                      }
-                ],
-                "powerScore": 83
           }
     ];
 
@@ -5018,8 +5164,10 @@
       { champ: "Volibear",    aug: "MysticPunch",        direction: "Reverberation or Dusk and Dawn",                               buildId: "mystic-reverberation-cc" },
       { champ: "Brand",       aug: "InfernalConduit",    direction: "Pyromancer's Cloak + stack up to 10 unique Burn sources",      buildId: "infernal-pyromancer-lava" },
       { champ: "Ornn",        aug: "GambaAnvil",         direction: "Buy 0 shop items (no starters/boots) → 10+ Anvils → Shardholder", buildId: "shardholder-gamblers-economy" },
-      { champ: "Yuumi",       aug: "CircleOfDeath",      direction: "Warmog's Armor + bonus HP items/anvils to activate Warmog's",  buildId: "yuumi-death-aura" },
-      { champ: "Lulu",        aug: "BreadAndJam",        direction: "Eureka + Moonflair Spellblade (0.5s/hit) for Perma-Polymorph", buildId: "lulu-perma-polymorph" },
+      { champ: "TahmKench",   aug: "ApexInventor",       direction: "Unending Despair (1.0s) + Fimbulwinter (1.5s) + Heartsteel (7.5s)", buildId: "apex-inventor-immortal" },
+      { champ: "Vayne",       aug: "FanTheHammer",       direction: "2× Silver Bolts per click + Mystic Punch / Kraken Slayer",     buildId: "fan-the-hammer-shredder" },
+      { champ: "Ryze",        aug: "MindToMatter",       direction: "Overflow + Back to Basics + Seraph's + Riftmaker (no ADAPt)",  buildId: "ryze-mana-singularity" },
+            { champ: "Lulu",        aug: "BreadAndJam",        direction: "Eureka + Moonflair Spellblade (0.3s/hit) for Perma-Polymorph", buildId: "lulu-perma-polymorph" },
     ];
 
     const UNVERIFIED_DISCOVERIES = [
@@ -5040,8 +5188,9 @@
       { interaction: "Jeweled Gauntlet double-crit",                situation: "Abilities that already natively crit no longer double-crit multiplicatively with Jeweled Gauntlet or Vulnerability." },
       { interaction: "Talisman mana regeneration + Dawncore",       situation: "Previously disabled; patch history documents removal of that restriction, but sources conflict on present behavior — not classified as fully verified yet." },
       { interaction: "Sword of Blossoming Dawn + Echoes of Helia", situation: "Reported to no longer trigger together." },
-      { interaction: "Apex Inventor + Unending Despair",           situation: "Still works mechanically (~1–1.6s pulses), but classified as a strong tank synergy rather than a game-breaking Exodia." },
-      { interaction: "Moonflair Spellblade + infinite dashes",     situation: "Moonflair no longer reduces certain dash and blink cooldowns. Mystic Punch remains the better enabler." },
+      { interaction: "Puppeteer perma-Berserk (Patched / Throttled)", situation: "Live Patch 26.23 enforces a 3.0s per-SpellID ICD on Puppeteer's 5s CDR (active abilities only) and Apex Inventor does NOT reduce its 25s CD — no longer perma-CC." },
+      { interaction: "Hellfire Hatchet 100% Lethality burn (Nerfed 26.4)", situation: "Patch 26.4 gutted base Current-HP burn from 15–37% down to 7–21% (+0.05–0.15% per Lethality); realistic builds deal only ~26–32% current HP post-mitigation over 4s." },
+            { interaction: "Moonflair Spellblade + infinite dashes",     situation: "Moonflair no longer reduces certain dash and blink cooldowns. Mystic Punch remains the better enabler." },
       { interaction: "Vladimir ADAPt recursion",                   situation: "Patch 26.23 nerfed Crimson Pact (AP→HP 160→130, HP→AP 3.33%→2%), making it a convergent stat-stick rather than an infinite Exodia loop (cut from Exodia index)." },
       { interaction: "Runecarver autocast loop",                   situation: "AP scaling nerfed in Patch 26.23; the loop itself remains supported." },
       { interaction: "Master of Duality + ADAPt",                  situation: "Some champions have reported stat-conversion bugs, including negative offensive stats." },
