@@ -1756,6 +1756,9 @@
       Tristana:    { name: "Tristana",      img: champUrl("Tristana") },
       Cassiopeia:  { name: "Cassiopeia",    img: champUrl("Cassiopeia") },
       Ekko:        { name: "Ekko",          img: champUrl("Ekko") },
+      Smolder:     { name: "Smolder",       img: champUrl("Smolder") },
+      Jax:         { name: "Jax",           img: champUrl("Jax") },
+      Fiora:       { name: "Fiora",         img: champUrl("Fiora") },
     };
 
     const ITEMS = {
@@ -1920,6 +1923,7 @@
       DarkBlessing:       { name: "Dark Blessing",            tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/darkblessing_large.png") },
       Deathtouch:         { name: "Deathtouch",               tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/deathtouch_large.png") },
       Despoil:            { name: "Despoil",                  tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/desecrator_large.png") },
+      escAPADe:           { name: "escAPADe",                 tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/escapade_large.png") },
     };
 
     const CATEGORY_LABELS = {
@@ -1930,7 +1934,7 @@
       healing: "Healing & Sustain",
     };
 
-            // Verified & Audited True Exodia Roster — Ranked #1 to #38 by Strength (Patch 26.23)
+                    // Verified & Audited True Exodia Roster — Ranked #1 to #41 by Strength (Patch 26.23)
     const BUILDS = [
           {
                 "id": "recursive-braum",
@@ -2989,6 +2993,84 @@
                 "topRank": 10
           },
           {
+                "id": "fizz-perma-e",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Fizz — Perma-E Untargetable Pole Loop",
+                "champs": [
+                      "Fizz"
+                ],
+                "champDisplay": "Fizz",
+                "summary": "Dashing + Bread and Cheese drops Playful / Trickster (E) cooldown to ~0.7–1.0s — letting Fizz hop back-to-back in near-100% untargetability all round.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Dashing",
+                            "note": "Massive Ability Haste exclusively for dash/mobility spells (Playful / Trickster E)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndCheese",
+                            "note": "Huge E-specific Ability Haste pushing E CD down near its untargetable duration"
+                      },
+                      {
+                            "type": "item",
+                            "key": "CosmicDrive",
+                            "note": "High Ability Haste + combat MS to chase between hops"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "Earthwake",
+                            "note": "Every E hop leaves an exploding trail behind Fizz"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "InfernalConduit",
+                            "note": "Burn ticks shave the last fraction of a second off E"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Eureka",
+                            "note": "Converts AP into extra global Ability Haste"
+                      },
+                      {
+                            "type": "item",
+                            "key": "LichBane",
+                            "note": "Instant Spellblade burst on landing"
+                      },
+                      {
+                            "type": "item",
+                            "key": "LiandrysTorment",
+                            "note": "Continuous burn while untargetable on pole"
+                      }
+                ],
+                "chain": [
+                      "Stack Dashing + Bread and Cheese + Ability Haste items",
+                      "Playful / Trickster (E) cooldown drops to ~0.7–1.0s",
+                      "Land E splash (and optional Earthwake trail) → immediately recast E",
+                      "Near-100% untargetability for the entire combat round"
+                ],
+                "interaction": "Because Fizz's Playful / Trickster (E) is tagged as a dash, Dashing and Bread and Cheese stack enormous E-specific Ability Haste together, dropping E's cooldown down near the duration Fizz spends untargetable on his trident. Pairing it with Earthwake or Infernal Conduit + Liandry's melts enemies who can almost never click on him.",
+                "result": "Fizz spends virtually the entire round untargetable in mid-air, dodging every skillshot, auto-attack, and targeted spell while repeatedly slamming AoE E damage onto enemies.",
+                "caution": "Point-and-click instant CC or DoTs already ticking on Fizz can still catch the brief landing frame if haste isn't maxed — Cosmic Drive / Ionian Boots / Eureka close that gap.",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 93
+          },
+          {
                 "id": "titans-stat-engine",
                 "difficulty": "Medium",
                 "category": "universal",
@@ -3315,6 +3397,75 @@
                             "label": "Patch 26.23 Notes",
                             "url": "https://www.leagueoflegends.com/en-sg/news/game-updates/league-of-legends-patch-26-23-notes/"
                       },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 92
+          },
+          {
+                "id": "jax-perma-e",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Jax — Perma-Counter Strike (100% Auto Immunity)",
+                "champs": [
+                      "Jax"
+                ],
+                "champDisplay": "Jax",
+                "summary": "Mystic Punch (flat 1.25s/hit) + Moonflair Spellblade (0.5s/hit on non-dash E) refunds Counter Strike before its 2s dodge even expires — permanent auto-attack immunity and AoE stunlock.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Flat 1.25s CD refund on-hit (26.02 revert) while autoing during Counter Strike"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MoonflairSpellblade",
+                            "note": "Relentless refunds 0.5s off non-dash abilities (Counter Strike E) on every attack + 90% AS"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndCheese",
+                            "note": "Massive E-specific Ability Haste to guarantee 100% uptime"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Maximizes attack speed during E spin"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Phantom Hit accelerates Mystic Punch refunds"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BladeOfRuinedKing",
+                            "note": "Sustain + % HP shred while untouchable"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Deletes tanks during permanent E stunlock"
+                      }
+                ],
+                "chain": [
+                      "Activate Counter Strike (E) — 2s of 100% basic-attack dodge + AoE damage reduction",
+                      "Auto-attack during E spin → Mystic Punch (1.25s) + Moonflair (0.5s) = 1.75s refunded per hit",
+                      "E cooldown finishes BEFORE the 2s dodge ends",
+                      "Recast E immediately → permanent basic-attack immunity + nonstop AoE stuns"
+                ],
+                "interaction": "Jax can auto-attack continuously while spinning Counter Strike (E), and because E is not a dash or blink, BOTH Mystic Punch (1.25s/hit) and Moonflair Spellblade (0.5s/hit) refund its cooldown on every attack. With high attack speed or Bread and Cheese, E's cooldown drops below its own 2-second dodge duration.",
+                "result": "Every auto-attack-reliant carry and bruiser in the lobby literally cannot deal a single point of basic-attack damage to Jax while getting repeatedly AoE stunned.",
+                "caution": "Arena's Combo Breaker still grants brief stun immunity after 5s of hard CC, though Jax retains his 100% basic-attack dodge uptime regardless.",
+                "sources": [
                       {
                             "label": "ArenaSweats Wiki",
                             "url": "https://arenasweats.lol/wiki/"
@@ -3861,6 +4012,78 @@
                 "interaction": "Stackosaurus Rex increases Veigar's innate Phenomenal Evil Power stack gain by 75%, while the Phenomenal Evil augment layers a second permanent AP stacking engine on every spell hit. Pairing that ballooning AP pool with Rabadon's Deathcap, Eureka (AP → Ability Haste), and Big Brain (AP → Shield) turns Veigar into an unkillable nuclear turret.",
                 "result": "2,500–4,000+ permanent AP by late rounds with sub-second W cooldowns, permanent Event Horizon cages, and single-button one-shots.",
                 "caution": "Needs Stackosaurus Rex or Phenomenal Evil in early rounds (Augment 1–2) to reach truly game-breaking AP numbers before elimination.",
+                "sources": [
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      },
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 90
+          },
+          {
+                "id": "fiora-vital-oneshot",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Fiora — 100% Max-HP True-Damage Single-Vital One-Shot",
+                "champs": [
+                      "Fiora"
+                ],
+                "champDisplay": "Fiora",
+                "summary": "Pushing Bonus AD past ~2,000+ via escAPADe + % stat multipliers scales Fiora's Passive (Duelist's Dance) past 100% max-HP true damage — deleting 20k HP tanks in one single Vital hit.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "escAPADe",
+                            "note": "Converts AP (e.g., Rabadon's / Wooglet's) into massive Bonus AD + % AD amplification"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Dragonheart",
+                            "note": "% stat multiplier that pushes Bonus AD past the 100% Vital threshold"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DemonKingsCrown",
+                            "note": "Further % offensive stat amplification"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "With escAPADe, Deathcap's massive AP + % AP converts straight into huge Bonus AD"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Converts bonus HP into extra raw AD"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Goliath",
+                            "note": "+35% Health & +15% Adaptive Force"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "SlowAndSteady",
+                            "note": "Converts Attack Speed into massive flat AD"
+                      }
+                ],
+                "chain": [
+                      "Stack massive Bonus AD via escAPADe + Rabadon's / Overlord's + Dragonheart / Crown",
+                      "Fiora's Passive scales % Max-HP True Damage linearly off Bonus AD",
+                      "At ~2,000+ Bonus AD, ONE Vital reaches 100%+ Max-HP True Damage",
+                      "Single Q onto any Vital = instant 0.01s deletion regardless of armor or HP"
+                ],
+                "interaction": "Fiora's Duelist's Dance passive deals % maximum health true damage scaling directly off her Bonus AD. By abusing escAPADe (converting massive AP items like Rabadon's Deathcap into Bonus AD) alongside percentage stat amplifiers (Dragonheart, Demon King's Crown, Goliath), a single Vital proc scales past 100% of any champion's maximum health.",
+                "result": "Armor, MR, and 20,000+ HP Heartsteel stacks become completely meaningless — a single Q poke onto a Vital deletes any target from 100% to 0% HP instantaneously.",
                 "sources": [
                       {
                             "label": "r/LeagueArena",
@@ -5066,7 +5289,6 @@
       { discovery: "Trundle — AP pillar kills",             result: "Killing opponents with AP pillar damage", recency: "Dec 5–6" },
       { discovery: "Annie summon scaling",                  result: "3,500 AP and 15,000 HP Tibbers",          recency: "Dec 2" },
       { discovery: "Nasus recursive HP/AD stacking",        result: "5,000 AD",                                recency: "Nov 30" },
-      { discovery: "Nunu flying ultimate tech",             result: "12,000+ damage flying ultimates",         recency: "Nov 29" },
       { discovery: "AP Thresh + ADAPt + Jeweled Gauntlet",  result: "1,400 AP burst build",                    recency: "November" },
       { discovery: "Iceborn Gauntlet conversion",           result: "800 true damage attacks",                 recency: "November" },
     ];
