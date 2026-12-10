@@ -1834,6 +1834,7 @@
       RealityFracture:    { name: "Reality Fracture",         tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447102") },
       WitsEnd:            { name: "Wit's End",                tier: "item",      kind: "Legendary Item", img: itemUrl("223091") },
       Terminus:           { name: "Terminus",                 tier: "item",      kind: "Legendary Item", img: itemUrl("223302") },
+      Decapitator:        { name: "Decapitator",              tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447107") },
     };
 
     const AUGS = {
@@ -1934,7 +1935,7 @@
       healing: "Healing & Sustain",
     };
 
-                    // Verified & Audited True Exodia Roster — Ranked #1 to #41 by Strength (Patch 26.23)
+                        // Verified & Audited True Exodia Roster — Ranked #1 to #36 by Strength (Patch 26.23)
     const BUILDS = [
           {
                 "id": "recursive-braum",
@@ -4239,6 +4240,86 @@
                 "powerScore": 89
           },
           {
+                "id": "karthus-duality",
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Master of Duality + ADAPt + Decapitator Karthus",
+                "champs": [
+                      "Karthus"
+                ],
+                "champDisplay": "Karthus",
+                "summary": "Q spam stacks Master of Duality (AD→AP via ADAPt) AND hits Decapitator's 40-stack cap (+120% R damage & +80 Ult Haste) in seconds for an undodgeable global Requiem one-shot.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "MasterOfDuality",
+                            "note": "Q casts stack infinite AD (converted into AP by ADAPt) while Ethereal Weapon adds attack-side AP"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ADAPt",
+                            "note": "Converts all Master of Duality AD directly into AP + % AP boost"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Decapitator",
+                            "note": "Every Q cast grants +2 Anticipation stacks → caps at +120% Ultimate Damage & +80 Ult Haste"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Multiplies stacked Master of Duality + ADAPt AP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Shadowflame",
+                            "note": "Magic pen + low-HP crit amplification on Requiem"
+                      },
+                      {
+                            "type": "item",
+                            "key": "VoidStaff",
+                            "note": "Ensures Requiem punches through MR"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Executes anyone who barely survives Requiem"
+                      }
+                ],
+                "interaction": "Every Karthus Q simultaneously feeds two compounding engines: Master of Duality + ADAPt converts Q casts into massive stacking AP (accelerated further by Ethereal Weapon triggering attack-side AP stacks), while Decapitator grants +2 Anticipation stacks per Q cast up to 40 stacks (+120% Ultimate Damage and +80 Ultimate Haste). Pressing R unleashes an undodgeable global nuke scaling off thousands of AP multiplied by 2.2×.",
+                "result": "An undodgeable global Requiem that deletes enemies from anywhere on the map, even from Karthus's post-death passive.",
+                "caution": "The 2,200+ AP figure is a single player's result, and some champions have reported stat-conversion bugs when combining Master of Duality + ADAPt.",
+                "sources": [
+                      {
+                            "label": "Master of Duality demo (YouTube)",
+                            "url": "https://www.youtube.com/watch?v=xyP29k3trjA"
+                      }
+                ],
+                "powerScore": 89,
+                "enablers": [
+                      {
+                            "type": "aug",
+                            "key": "EtherealWeapon",
+                            "note": "Lets Q trigger attack-side Master of Duality AP stacks as well (1s per-target ICD at Lv. 1)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Allows the +120% Decapitator Requiem to critically strike globally"
+                      }
+                ],
+                "chain": [
+                      "Spam Q (Lay Waste) — stacks Master of Duality AD → ADAPt converts to huge AP",
+                      "Simultaneously stacks Decapitator (+2 stacks/Q → 40 stacks = +120% R damage & +80 Ult Haste)",
+                      "Channel Requiem (R) — undodgeable global nuke × 2.2× Decapitator (+ optional Jeweled Gauntlet crit)",
+                      "Instant cross-map team wipe (even during Passive after death)"
+                ]
+          },
+          {
                 "id": "hecarim-machinegun-q",
                 "difficulty": "Medium",
                 "category": "cooldown",
@@ -4584,53 +4665,6 @@
                 "powerScore": 87
           },
           {
-                "id": "karthus-duality",
-                "difficulty": "High",
-                "category": "scaling",
-                "verification": "recent",
-                "verificationLabel": "Recent evidence",
-                "title": "Master of Duality Karthus",
-                "champs": [
-                      "Karthus"
-                ],
-                "champDisplay": "Karthus",
-                "summary": "Karthus Q triggers both sides of Master of Duality through Ethereal Weapon, while ADAPt folds all gains into AP.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "MasterOfDuality",
-                            "note": "Grants AP on attacks and AD on spell casts"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "ADAPt",
-                            "note": "Converts AD stacks directly into AP"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "EtherealWeapon",
-                            "note": "Lets Q trigger on-hit/attack side of Duality"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "BlossomingDawn",
-                            "note": "Optional payoff scaling off massive AP"
-                      }
-                ],
-                "interaction": "Master of Duality rewards attacks with AP and spell casts with AD. Ethereal Weapon lets Karthus Q apply on-hits so each cast exploits both sides simultaneously, and ADAPt funnels the AD stacks into AP. Note that Lv. 1 Ethereal Weapon has a 1-second per-target internal cooldown, so upgrading Ethereal Weapon or hitting multiple enemies accelerates the attack-side AP stacking alongside every Q cast.",
-                "result": "A December 5–6 player report reached 2,200+ AP within ~10 seconds of combat (~80 AP per Q at peak). Sword of Blossoming Dawn is an optional payoff because its healing scales with the huge AP pool.",
-                "caution": "The 2,200+ AP figure is a single player's result, and some champions have reported stat-conversion bugs when combining Master of Duality + ADAPt.",
-                "sources": [
-                      {
-                            "label": "Master of Duality demo (YouTube)",
-                            "url": "https://www.youtube.com/watch?v=xyP29k3trjA"
-                      }
-                ],
-                "powerScore": 86
-          },
-          {
                 "id": "earthwake-assassination",
                 "difficulty": "High",
                 "category": "universal",
@@ -4902,173 +4936,6 @@
                 "powerScore": 86
           },
           {
-                "id": "nami-quadratic-ap",
-                "difficulty": "Medium",
-                "category": "scaling",
-                "verification": "recent",
-                "verificationLabel": "Recent evidence",
-                "title": "Nami — Quadratic AP Damage Scaling",
-                "champs": [
-                      "Nami"
-                ],
-                "champDisplay": "Nami",
-                "summary": "Nami W has both an AP ratio and an AP-scaling bounce multiplier — self-casting W with Jeweled Gauntlet scales damage quadratically.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "JeweledGauntlet",
-                            "note": "Crits the quadratically amplified W bounce"
-                      },
-                      {
-                            "type": "item",
-                            "key": "RabadonsDeathcap",
-                            "note": "Maximize raw AP to compound both ratios"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "Doomsayer"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "PhenomenalEvil"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Dragonheart"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "Archmage"
-                      }
-                ],
-                "interaction": "Nami's W scales with AP on both its base damage and its bounce multiplier. Self-cast W so the bounce onto an enemy benefits from the AP-amplified multiplier, compounding damage disproportionately as AP climbs.",
-                "result": "One-shot W bounces in late rounds. Riot nerfed her W damage ratio from 65% to 50% on November 17 without touching the bounce multiplier, and players continued reporting one-shots on November 30.",
-                "priority": "Always self-cast W first in combat so the outgoing enemy bounce gets the quadratic multiplier.",
-                "sources": [
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "caution": "After the Patch 26.23 W AP-ratio nerf (65% → 50%), reaching true one-shot quadratic thresholds typically requires an AP-stacking augment (Phenomenal Evil, Doomsayer, Wooglet's) or Dragonheart alongside Jeweled Gauntlet + Rabadon's.",
-                "powerScore": 84
-          },
-          {
-                "id": "senna-cross-arena",
-                "difficulty": "Medium",
-                "category": "scaling",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Senna — Cross-Arena Range",
-                "champs": [
-                      "Senna"
-                ],
-                "champDisplay": "Senna",
-                "summary": "Early Stackosaurus Rex accelerates permanent soul range scaling, pushed to cross-arena distances by Scopiest Weapons.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "StackosaurusRex",
-                            "note": "Obtain early to multiply permanent soul & range stacking"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "ScopiestWeapons",
-                            "note": "Pushes attack range to cross-arena distances"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "RunaansHurricane"
-                      },
-                      {
-                            "type": "item",
-                            "key": "ReapersToll"
-                      }
-                ],
-                "interaction": "Stackosaurus Rex accelerates Senna's permanent Mist soul accumulation (which permanently increases her attack range), and Scopiest Weapons extends that range even further.",
-                "result": "Instead of dueling melee champions directly, Senna attacks from distances where opponents cannot retaliate. King Nidhogg demonstrated a 530+ soul, 1,400-range build in May 2026; both augments remain live on Patch 26.23.",
-                "sources": [
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "caution": "Stackosaurus Rex must be rolled early (ideally Augment 1) to reach true 1,200–1,400+ cross-arena range. Patch 26.23 also slightly trimmed global ranged bonus Ability Haste (20 → 10).",
-                "powerScore": 84
-          },
-          {
-                "id": "yorick-minionmancer-swarm",
-                "isNewAddition": true,
-                "difficulty": "High",
-                "category": "onhit",
-                "verification": "recent",
-                "verificationLabel": "Recent evidence",
-                "title": "Yorick — On-Hit Voidgrub & Buffed Mistwalker Swarm",
-                "champs": [
-                      "Yorick",
-                      "Zyra"
-                ],
-                "champDisplay": "Yorick (26.23 buffed), Zyra",
-                "summary": "Minionmancer + Reality Fracture + Ethereal Weapon turns Yorick's Patch 26.23-buffed Mistwalkers, Maiden, Voidgrubs (and Zyra plants) into a boss-sized army that all apply on-hit effects.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "Minionmancer",
-                            "note": "Massively increases size, HP, and damage of Mistwalkers, Maiden, AND Voidgrubs"
-                      },
-                      {
-                            "type": "item",
-                            "key": "RealityFracture",
-                            "note": "Spawns Voidgrubs on damage — all scaled up by Minionmancer"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "EtherealWeapon",
-                            "note": "Allows Mistwalkers/summon damage to apply on-hit effects (Reaper's Toll / BotRK)"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "HiveMind",
-                            "note": "Adds a swarm of Minionmancer-scaled bees"
-                      },
-                      {
-                            "type": "item",
-                            "key": "ReapersToll",
-                            "note": "Summon army stacks Reap max-HP deletion rapidly"
-                      },
-                      {
-                            "type": "item",
-                            "key": "BladeOfRuinedKing",
-                            "note": "On-hit % HP shred across every ghoul"
-                      },
-                      {
-                            "type": "item",
-                            "key": "LiandrysTorment",
-                            "note": "Continuous burn from Maiden + ghouls"
-                      }
-                ],
-                "interaction": "Patch 26.23 directly buffed Yorick's Mistwalkers (AD ratio 15% → 20%, Arena HP penalty reduced 30% → 20%). Minionmancer multiplies the size, HP, and damage of not only Yorick's Maiden and ghouls but also Reality Fracture's Voidgrubs and Hive Mind's bees. Ethereal Weapon lets this entire army proc on-hit items like Reaper's Toll and BotRK.",
-                "result": "A screen-filling, unkillable boss-sized minion army that blocks skillshots, zones enemies off plants, and melts tanks with stacked on-hit procs.",
-                "sources": [
-                      {
-                            "label": "Patch 26.23 Notes (Yorick Mistwalker buffs)",
-                            "url": "https://www.leagueoflegends.com/en-sg/news/game-updates/league-of-legends-patch-26-23-notes/"
-                      },
-                      {
-                            "label": "r/LeagueArena",
-                            "url": "https://www.reddit.com/r/LeagueArena/new/"
-                      }
-                ],
-                "caution": "High difficulty to assemble since hitting Minionmancer + Ethereal Weapon + Reality Fracture requires two specific augments plus a specific Prismatic item.",
-                "powerScore": 84
-          },
-          {
                 "id": "gangplank-mana-q",
                 "difficulty": "Very high",
                 "category": "cooldown",
@@ -5120,133 +4987,6 @@
                       }
                 ],
                 "powerScore": 83
-          },
-          {
-                "id": "sion-infinite-hp",
-                "difficulty": "Medium",
-                "category": "scaling",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Sion — Infinite HP Engine",
-                "champs": [
-                      "Sion"
-                ],
-                "champDisplay": "Sion",
-                "summary": "Heartsteel, Steel Your Heart, and Tank Engine compound permanent HP gains round after round.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "SteelYourHeart",
-                            "note": "Amplifies Heartsteel stacking"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "TankEngine",
-                            "note": "Percentage HP growth on takedowns"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Heartsteel",
-                            "note": "Permanent HP stacking core"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "StackosaurusRex"
-                      },
-                      {
-                            "type": "item",
-                            "key": "OverlordsBloodmail"
-                      },
-                      {
-                            "type": "item",
-                            "key": "SunfireAegis"
-                      }
-                ],
-                "interaction": "Stackosaurus Rex multiplies Sion's innate W (Soul Furnace) HP stacking (not Heartsteel item stacks), while Quest: Steel Your Heart multiplies Heartsteel procs and Tank Engine scales total HP on takedowns.",
-                "result": "Runaway health totals that fuel Heartsteel procs, Sunfire burn, and Overlord's Bloodmail AD.",
-                "sources": [
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "caution": "Tank Engine loses stacks on death, and Reaper's Toll hard-counters pure HP-stacking raid bosses.",
-                "powerScore": 83
-          },
-          {
-                "id": "karma-milio-shield-oneshot",
-                "difficulty": "High",
-                "category": "healing",
-                "verification": "checked",
-                "verificationLabel": "Mechanics checked",
-                "title": "Karma / Milio — Double-Crit Shield Explosions",
-                "champs": [
-                      "Karma",
-                      "Milio"
-                ],
-                "champDisplay": "Karma, Milio",
-                "summary": "Critical Healing crits your shield, Crack Open That Egg Lv. 2 converts it into magic damage, and Jeweled Gauntlet crits the explosion a second time.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "CrackOpenThatEgg",
-                            "tag": "Lv. 2",
-                            "note": "Converts expired shields into magic damage (150% ratio)"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "JeweledGauntlet",
-                            "note": "Allows the shield explosion to critically strike again"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "CriticalHealing",
-                            "note": "Allows the initial shield itself to critically strike"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "ProteinShake"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "BigBrain"
-                      },
-                      {
-                            "type": "item",
-                            "key": "SwordOfTheDivine"
-                      },
-                      {
-                            "type": "item",
-                            "key": "RiteOfRuin"
-                      },
-                      {
-                            "type": "item",
-                            "key": "SpiritVisage"
-                      },
-                      {
-                            "type": "item",
-                            "key": "JakSho"
-                      }
-                ],
-                "chain": [
-                      "Shield crits via Critical Healing",
-                      "Shield expires → Crack Open That Egg (150% magic dmg)",
-                      "Explosion crits again via Jeweled Gauntlet"
-                ],
-                "interaction": "Your shields can critically strike through Critical Healing. When they expire, Crack Open That Egg (Lv. 2) converts them into magic damage at a 150% ratio, and Jeweled Gauntlet lets that explosion critically strike a second time.",
-                "result": "Karma is especially strong in 3v3 because Mantra E shields multiple teammates at once, creating overlapping multi-thousand-damage explosions.",
-                "caution": "Critical catch: Crack Open That Egg ONLY detonates when shields expire naturally — NOT if enemies break the shield early. Crit-chance items (Sword of the Divine, Rite of Ruin) are effectively mandatory so Critical Healing and Jeweled Gauntlet reliably double-crit.",
-                "sources": [
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 82
           }
     ];
 
@@ -5280,9 +5020,6 @@
       { champ: "Ornn",        aug: "GambaAnvil",         direction: "Buy 0 shop items (no starters/boots) → 10+ Anvils → Shardholder", buildId: "shardholder-gamblers-economy" },
       { champ: "Yuumi",       aug: "CircleOfDeath",      direction: "Warmog's Armor + bonus HP items/anvils to activate Warmog's",  buildId: "yuumi-death-aura" },
       { champ: "Lulu",        aug: "BreadAndJam",        direction: "Eureka + Moonflair Spellblade (0.5s/hit) for Perma-Polymorph", buildId: "lulu-perma-polymorph" },
-      { champ: "Senna",       aug: "StackosaurusRex",    direction: "Roll Augment 1 for 1,200–1,400+ cross-arena range",            buildId: "senna-cross-arena" },
-      { champ: "Sion",        aug: "SteelYourHeart",     direction: "Heartsteel + Stackosaurus (W HP) + Tank Engine",               buildId: "sion-infinite-hp" },
-      { champ: "Yorick",      aug: "Minionmancer",       direction: "Reality Fracture + Ethereal Weapon (26.23 buffed Mistwalkers)",buildId: "yorick-minionmancer-swarm" },
     ];
 
     const UNVERIFIED_DISCOVERIES = [
