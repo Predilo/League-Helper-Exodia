@@ -409,8 +409,8 @@ export const App: React.FC = () => {
                   onChange={(openExodiaOnPick) =>
                     patchConfig({ openExodiaOnPick })
                   }
-                  disabled={!config.autoPickEnabled || !config.randomizePick}
-                  nestLevel={2}
+                  disabled={!config.autoPickEnabled}
+                  nestLevel={1}
                   label="Open Exodia Build"
                   description="Opens a new browser window with main Exodia builds and MetaSrc Arena tabs once your champion locks in."
                   accent="gold"

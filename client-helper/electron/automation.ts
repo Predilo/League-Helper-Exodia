@@ -1348,11 +1348,10 @@ export class ArenaAutomationEngine {
       }
     }
 
-    // Auto-open Exodia build(s) ONLY when Auto-Pick + Randomize + Open Exodia are all ON
+    // Auto-open Exodia build(s) when Auto-Pick + Open Exodia are ON
     // and our champion is actually locked in (completed)
     if (
       this.config.autoPickEnabled &&
-      this.config.randomizePick &&
       this.config.openExodiaOnPick &&
       !this.exodiaOpenedForMatch
     ) {
@@ -1409,7 +1408,6 @@ export class ArenaAutomationEngine {
       !this.pendingBraveryExodia ||
       this.exodiaOpenedForMatch ||
       !this.config.autoPickEnabled ||
-      !this.config.randomizePick ||
       !this.config.openExodiaOnPick
     ) {
       return;
