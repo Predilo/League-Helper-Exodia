@@ -1760,6 +1760,8 @@
       Jax:         { name: "Jax",           img: champUrl("Jax") },
       Fiora:       { name: "Fiora",         img: champUrl("Fiora") },
       Vayne:       { name: "Vayne",         img: champUrl("Vayne") },
+      Yunara:      { name: "Yunara",        img: champUrl("Yunara") },
+      Rammus:      { name: "Rammus",        img: champUrl("Rammus") },
     };
 
     const ITEMS = {
@@ -1842,6 +1844,11 @@
       KrakenSlayer:       { name: "Kraken Slayer",            tier: "item",      kind: "Legendary Item", img: itemUrl("226672") },
       InfinityEdge:       { name: "Infinity Edge",            tier: "item",      kind: "Legendary Item", img: itemUrl("223031") },
       SteraksGage:        { name: "Sterak's Gage",            tier: "item",      kind: "Legendary Item", img: itemUrl("223053") },
+      CappaJuice:         { name: "Cappa Juice",              tier: "item",      kind: "Consumable",     img: itemUrl("222141") },
+      Perplexity:         { name: "Perplexity",               tier: "item",      kind: "Arena Item",     img: itemUrl("4015") },
+      HextechGunblade:    { name: "Hextech Gunblade",         tier: "item",      kind: "Legendary Item", img: itemUrl("223146") },
+      Malignance:         { name: "Malignance",               tier: "item",      kind: "Legendary Item", img: itemUrl("223118") },
+      NightHarvester:     { name: "Night Harvester",          tier: "prismatic", kind: "Prismatic Item", img: itemUrl("444636") },
     };
 
     const AUGS = {
@@ -1934,6 +1941,11 @@
       escAPADe:           { name: "escAPADe",                 tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/escapade_large.png") },
       Flashy:             { name: "Flashy",                   tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/flashy_large.png") },
       AcceleratingSorcery:{ name: "Accelerating Sorcery",     tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/acceleratingsorcery_large.png") },
+      QuestMadHatter:     { name: "Quest: Mad Hatter",        tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/mad_hatter_large.png") },
+      HatTrick:           { name: "Hat Trick",                tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/hattrick_large.png") },
+      QuestThreeSacredTreasures: { name: "Quest: Three Sacred Treasures", tier: "gold", kind: "Gold Augment", img: augUrl("cherry/augments/icons/threesacredtreasures_large.png") },
+      DontBlink:          { name: "Don't Blink",              tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/dontblink_large.png") },
+      SpinToWin:          { name: "Spin To Win",              tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/spintowin_large.png") },
     };
 
     const CATEGORY_LABELS = {
@@ -1944,7 +1956,7 @@
       healing: "Healing & Sustain",
     };
 
-                        // Verified & Audited True Exodia Roster — Ranked #1 to #36 by Strength (Patch 26.23)
+                        // Verified & Audited True Exodia Roster — Ranked #1 to #40 by Strength (Patch 26.23)
     const BUILDS = [
           {
                 "id": "recursive-braum",
@@ -2547,7 +2559,6 @@
           },
           {
                 "id": "shardholder-gamblers-economy",
-                "isNewAddition": true,
                 "difficulty": "Very high",
                 "category": "scaling",
                 "verification": "recent",
@@ -2671,7 +2682,6 @@
           },
           {
                 "id": "master-yi-perma-q",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "cooldown",
                 "verification": "recent",
@@ -2757,7 +2767,6 @@
           },
           {
                 "id": "curse-exodia",
-                "isNewAddition": true,
                 "difficulty": "Very high",
                 "category": "scaling",
                 "verification": "recent",
@@ -2914,7 +2923,6 @@
           },
           {
                 "id": "vulnerability-double-tap",
-                "isNewAddition": true,
                 "difficulty": "High",
                 "category": "onhit",
                 "verification": "recent",
@@ -3004,7 +3012,6 @@
           },
           {
                 "id": "fizz-perma-e",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "cooldown",
                 "verification": "recent",
@@ -3261,7 +3268,6 @@
           },
           {
                 "id": "kayle-ethereal-waves",
-                "isNewAddition": true,
                 "difficulty": "High",
                 "category": "onhit",
                 "verification": "recent",
@@ -3340,7 +3346,6 @@
           },
           {
                 "id": "reapers-toll-shredder",
-                "isNewAddition": true,
                 "difficulty": "High",
                 "category": "onhit",
                 "verification": "recent",
@@ -3416,7 +3421,6 @@
           },
           {
                 "id": "jax-perma-e",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "cooldown",
                 "verification": "recent",
@@ -3550,17 +3554,16 @@
           },
           {
                 "id": "zilean-infinite-rewind",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "cooldown",
                 "verification": "recent",
                 "verificationLabel": "Recent evidence",
-                "title": "Zilean — Infinite Rewind Permastun & Double-Revive",
+                "title": "Zilean — Infinite Rewind 99% Slow, Stun & Double-Revive",
                 "champs": [
                       "Zilean"
                 ],
                 "champDisplay": "Zilean",
-                "summary": "Bread and Jam + Eureka collapses W (Rewind) below ~1s CD, enabling infinite overlapping Q double-bomb permastuns, permanent 99% E slows, and back-to-back R revives.",
+                "summary": "Bread and Jam + Eureka collapses W (Rewind) below ~1s CD, chaining Q double-bomb stuns, permanent 99% E slows (ignores Combo Breaker), 700+ MS kiting, and back-to-back R revives.",
                 "core": [
                       {
                             "type": "aug",
@@ -3608,7 +3611,7 @@
                 ],
                 "interaction": "Zilean's W (Rewind) flat-refunds 10 seconds off both Time Bomb (Q) and Time Warp (E). Once Bread and Jam + Eureka push W's cooldown below ~1 second, Q and E effectively have zero cooldown—letting Zilean blanket enemies in nonstop AoE stuns and permanent 99% slows while cycling Chronoshift revives.",
                 "result": "Enemies touch the ground only to be immediately restunned until death, while Zilean's team is effectively unkillable via chained revives.",
-                "caution": "Arena's Combo Breaker grants brief CC immunity after 5s of hard CC, so weave 99% E slows and speed boosts during the brief Combo Breaker window.",
+                "caution": "Arena's Combo Breaker DOES trigger on repeated Q double-bomb stuns (5s of immobilizing CC in 7s → 3s CC immunity). Zilean beats Combo Breaker by maintaining permanent 99% E slows (slows do not trigger Combo Breaker), self-speeding at 700+ MS during the 3s immunity window, and chaining double Chronoshift (R) revives.",
                 "sources": [
                       {
                             "label": "ArenaSweats Wiki",
@@ -3619,7 +3622,6 @@
           },
           {
                 "id": "apex-inventor-immortal",
-                "isNewAddition": true,
                 "difficulty": "Low–medium",
                 "category": "scaling",
                 "verification": "recent",
@@ -3705,6 +3707,159 @@
                       {
                             "label": "ArenaSweats Wiki",
                             "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 91
+          },
+          {
+                "id": "hat-exodia-mad-hatter",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "universal",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Hat Exodia — Mad Hatter + Hat Trick Stat Printer",
+                "champs": [
+                      "TwistedFate",
+                      "Pyke",
+                      "Ornn"
+                ],
+                "champDisplay": "Any champion — fastest: Twisted Fate, Pyke, Ornn",
+                "summary": "Hat Trick cuts Cappa Juice from 500g to 150g (+3 free hats), letting Quest: Mad Hatter stack 40 hats in 0 item slots (~5,550g) for +480 Adaptive Force, +320 Armor, +320 MR, 100% Tenacity, and +160 MS.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "QuestMadHatter",
+                            "note": "Completes at 10 hats → grants +12 Adaptive Force, +8 Armor, +8 MR, +3% Tenacity & +4 MS per hat (0 item slots)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "HatTrick",
+                            "note": "Mandatory pair: grants +3 hats, cuts Cappa Juice 500g → 150g, and adds <30% HP MS + shield"
+                      },
+                      {
+                            "type": "item",
+                            "key": "CappaJuice",
+                            "note": "Caps at 40 stacks (~5,550g with Hat Trick) → 20,000+ gold of omni-stats in 0 inventory slots"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "GamblersBlade",
+                            "note": "Prints extra gold to hit the 40-hat cap several rounds earlier"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Dragonheart",
+                            "note": "Multiplies your massive zero-slot hat omni-stats"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DemonKingsCrown",
+                            "note": "Further % stat amplification on top of hat stats"
+                      }
+                ],
+                "chain": [
+                      "Play normal tempo & save gold — do NOT bleed 500g/hat early while weak (losing rounds strips hats)",
+                      "Hit Quest: Mad Hatter + Hat Trick (+3 free hats, cuts Cappa Juice 500g → 150g)",
+                      "Buy 10–12 hats ALL AT ONCE in one buy phase on a winnable round (buffer against Hat Trick's <30% HP 1-hat loss)",
+                      "End combat wearing ≥10 hats to permanently unlock Quest → buy up to 40-hat cap (~5,550g) for +480 AF, +320 Armor/MR, 100% Tenacity & +160 MS"
+                ],
+                "interaction": "Quest: Mad Hatter requires wearing 10 hats at the end of combat to permanently unlock +12 AF, +8 Armor, +8 MR, +3% Tenacity, and +4 MS per hat (0 item slots). Safe cash-in tech: do NOT buy hats slowly early on — losing rounds strips hats and Hat Trick consumes 1 hat each time you drop below 30% HP (3s CD). Instead, save gold on normal tempo until you pair Mad Hatter with Hat Trick (150g/hat), then buy 10–12 hats all at once on a round you can win so you finish combat with ≥10 hats. Once unlocked, dump spare gold up to Cappa Juice's 40-hat cap (~5,550g total) for 20,000+ gold of zero-slot omni-stats.",
+                "result": "Any champion becomes an unkillable 320+ Armor/MR, 100%-Tenacity, +160-MS raid boss with +480 extra Adaptive Force on top of a full 6-item build.",
+                "caution": "Strictly requires BOTH Quest: Mad Hatter and Hat Trick; standalone Mad Hatter at 500g/hat is too slow. Some community reports cite lower per-hat tuning (10 AF / 2 MS), though 40 hats with Hat Trick remains an Extreme stat-god either way.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Patch 26.23 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 91
+          },
+          {
+                "id": "kassadin-nuclear-riftwalk",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Kassadin — 0.4s Nuclear Riftwalk (Dashing + Overflow)",
+                "champs": [
+                      "Kassadin"
+                ],
+                "champDisplay": "Kassadin",
+                "summary": "All 4 Kassadin abilities are Arena-buffed. Dashing drops Lv 16 Riftwalk to 0.38s–0.50s, Mind to Matter turns 7k+ Mana into 8k–10k HP, and Overflow turns every 4-stack blink into a ~2,200 AoE nuke (~5,400 DPS).",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Dashing",
+                            "note": "200–325 AH on blinks — drops Lv 16 Riftwalk (2.0s base) to 0.38s–0.50s CD!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "MindToMatter",
+                            "note": "Converts 6,500–8,000 Max Mana into +3,500–7,000+ Bonus HP (7k–10k HP raid-boss body)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Overflow",
+                            "note": "Amplifies 4-stack Riftwalk damage & Seraph's shield by +45–75%+ off Max Mana"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SeraphsEmbrace",
+                            "note": "+1,200 Mana, 4% Bonus Mana → AP, and Overflow-amplified Lifeline shield"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "RodOfAges",
+                            "note": "HP + Mana + AP core scaling engine"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Malignance",
+                            "note": "+600 Mana + Ultimate Haste + MR shred zones on every 0.4s Riftwalk"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Fimbulwinter",
+                            "note": "+1,000 Mana + huge Mind to Matter HP injection"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Lets 0.4s 4-stack Riftwalk nukes critically strike for instant wipes"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Earthwake",
+                            "note": "Every 0.4s Riftwalk blink leaves overlapping AoE explosions"
+                      }
+                ],
+                "chain": [
+                      "Stack 6,500–8,000 Mana (Seraph's + RoA + Malignance / Fimbulwinter + Anvils)",
+                      "Mind to Matter turns Mana into 7,000–10,000 HP; Dashing drops Lv 16 R to 0.38s–0.50s",
+                      "Overflow boosts 4-stack R (Arena-buffed 140 base + 78% AP + 6% Max Mana) to ~2,200 AoE every 0.4s",
+                      "Single Nether Blade (W) restores 30% missing mana (+1,500–1,800) to sustain nonstop nuclear blinks"
+                ],
+                "interaction": "Live Patch 26.23 Arena data buffs all four of Kassadin's abilities (higher R base damage, 30% missing-mana restore on Rank 5 W, 1.5s E refund per cast) with zero nerfs. Dashing applies directly to Riftwalk, collapsing Lv 16 R to 0.38s–0.50s, while Mind to Matter converts his huge Mana pool into 7,000–10,000 HP and Overflow multiplies every 4-stack Riftwalk into ~2,100–2,300 AoE magic damage (~5,400 AoE DPS) — immune to Combo Breaker and Arena's 80% Grievous Wounds.",
+                "result": "An 8,000+ HP untrackable 500-range blink-nuke that deletes both enemies in <1.2 seconds while staying functionally uncatchable.",
+                "caution": "Needs Level 16 and stacked Mana items to reach peak 0.4s R spam; play safe in early rounds before Seraph's/RoA come online.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Kassadin Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/kassadin/kassadin.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
                       }
                 ],
                 "powerScore": 91
@@ -3994,7 +4149,6 @@
           },
           {
                 "id": "infernal-pyromancer-lava",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "cooldown",
                 "verification": "recent",
@@ -4003,12 +4157,11 @@
                 "champs": [
                       "Brand",
                       "Lillia",
+                      "Morgana",
                       "Teemo",
-                      "AurelionSol",
-                      "Maokai",
-                      "Morgana"
+                      "Singed"
                 ],
-                "champDisplay": "Brand, Lillia, Morgana, Teemo, Aurelion Sol, Maokai",
+                "champDisplay": "Brand, Lillia, Morgana, Teemo, Singed",
                 "summary": "Stacking 5–8+ burn sources turns Pyromancer's Cloak into map-covering lava zones while every burn tick refunds basic ability CDs to ~0s via Infernal Conduit.",
                 "core": [
                       {
@@ -4072,11 +4225,11 @@
                             "url": "https://arenasweats.lol/wiki/"
                       }
                 ],
-                "powerScore": 90
+                "powerScore": 90,
+                "caution": "Requires Infernal Conduit to be a true Exodia (Pyromancer's Cloak + Liandry's alone is just strong). Unlike Vladimir Pool, these carries can still be burst-deleted before burns ramp if caught by instant CC."
           },
           {
                 "id": "veigar-stackosaurus-ap",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "scaling",
                 "verification": "recent",
@@ -4153,80 +4306,7 @@
                 "powerScore": 90
           },
           {
-                "id": "fiora-vital-oneshot",
-                "isNewAddition": true,
-                "difficulty": "High",
-                "category": "scaling",
-                "verification": "recent",
-                "verificationLabel": "Recent evidence",
-                "title": "Fiora — 100% Max-HP True-Damage Single-Vital One-Shot",
-                "champs": [
-                      "Fiora"
-                ],
-                "champDisplay": "Fiora",
-                "summary": "Pushing Bonus AD past ~2,000+ via escAPADe + % stat multipliers scales Fiora's Passive (Duelist's Dance) past 100% max-HP true damage — deleting 20k HP tanks in one single Vital hit.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "escAPADe",
-                            "note": "Converts AP (e.g., Rabadon's / Wooglet's) into massive Bonus AD + % AD amplification"
-                      },
-                      {
-                            "type": "item",
-                            "key": "Dragonheart",
-                            "note": "% stat multiplier that pushes Bonus AD past the 100% Vital threshold"
-                      },
-                      {
-                            "type": "item",
-                            "key": "DemonKingsCrown",
-                            "note": "Further % offensive stat amplification"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "item",
-                            "key": "RabadonsDeathcap",
-                            "note": "With escAPADe, Deathcap's massive AP + % AP converts straight into huge Bonus AD"
-                      },
-                      {
-                            "type": "item",
-                            "key": "OverlordsBloodmail",
-                            "note": "Converts bonus HP into extra raw AD"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "Goliath",
-                            "note": "+35% Health & +15% Adaptive Force"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "SlowAndSteady",
-                            "note": "Converts Attack Speed into massive flat AD"
-                      }
-                ],
-                "chain": [
-                      "Stack massive Bonus AD via escAPADe + Rabadon's / Overlord's + Dragonheart / Crown",
-                      "Fiora's Passive scales % Max-HP True Damage linearly off Bonus AD",
-                      "At ~2,000+ Bonus AD, ONE Vital reaches 100%+ Max-HP True Damage",
-                      "Single Q onto any Vital = instant 0.01s deletion regardless of armor or HP"
-                ],
-                "interaction": "Fiora's Duelist's Dance passive deals % maximum health true damage scaling directly off her Bonus AD. By abusing escAPADe (converting massive AP items like Rabadon's Deathcap into Bonus AD) alongside percentage stat amplifiers (Dragonheart, Demon King's Crown, Goliath), a single Vital proc scales past 100% of any champion's maximum health.",
-                "result": "Armor, MR, and 20,000+ HP Heartsteel stacks become completely meaningless — a single Q poke onto a Vital deletes any target from 100% to 0% HP instantaneously.",
-                "sources": [
-                      {
-                            "label": "r/LeagueArena",
-                            "url": "https://www.reddit.com/r/LeagueArena/new/"
-                      },
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 90
-          },
-          {
                 "id": "dusk-dawn-double-onhit",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "onhit",
                 "verification": "recent",
@@ -4306,7 +4386,6 @@
           },
           {
                 "id": "sett-haymaker-mathbreaker",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "scaling",
                 "verification": "checked",
@@ -4393,7 +4472,6 @@
           },
           {
                 "id": "katarina-chauffeur-lotus",
-                "isNewAddition": true,
                 "difficulty": "High",
                 "category": "onhit",
                 "verification": "recent",
@@ -4706,7 +4784,6 @@
           },
           {
                 "id": "fan-the-hammer-shredder",
-                "isNewAddition": true,
                 "difficulty": "Medium",
                 "category": "onhit",
                 "verification": "recent",
@@ -4785,7 +4862,6 @@
           },
           {
                 "id": "gangplank-barrel-oneshot",
-                "isNewAddition": true,
                 "difficulty": "High",
                 "category": "scaling",
                 "verification": "recent",
@@ -4858,7 +4934,6 @@
           },
           {
                 "id": "ryze-mana-singularity",
-                "isNewAddition": true,
                 "difficulty": "High",
                 "category": "scaling",
                 "verification": "recent",
@@ -4935,6 +5010,250 @@
                 "powerScore": 88
           },
           {
+                "id": "yunara-sacred-treasures",
+                "isNewAddition": true,
+                "difficulty": "Low–medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Yunara — Three Sacred Treasures Double-On-Hit Lasers",
+                "champs": [
+                      "Yunara"
+                ],
+                "champDisplay": "Yunara",
+                "summary": "Quest: Three Sacred Treasures (IE + Perplexity + Gunblade) replaces Yunara's basic attacks with 90-width piercing mixed-damage lasers that apply on-hit effects TWICE per attack.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "QuestThreeSacredTreasures",
+                            "note": "Yunara-exclusive Gold Quest: replaces attacks with piercing mixed-damage lasers applying on-hits TWICE"
+                      },
+                      {
+                            "type": "item",
+                            "key": "InfinityEdge",
+                            "note": "Quest requirement #1 — Crit + Crit Damage core"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Perplexity",
+                            "note": "Quest requirement #2 — 22% Armor Pen + 30% Magic Pen + 15% Giant Slayer"
+                      },
+                      {
+                            "type": "item",
+                            "key": "HextechGunblade",
+                            "note": "Quest requirement #3 — Hybrid AD/AP + 15% Omnivamp sustain"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Multiplies laser attack rate and on-hit volume"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "FanTheHammer",
+                            "note": "Layers 5 extra bolts on top of double-on-hit piercing lasers"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Double on-hit per piercing laser shreds entire teams' max HP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Stacks Phantom Hit with double-on-hit lasers"
+                      }
+                ],
+                "chain": [
+                      "Roll Quest: Three Sacred Treasures (single Gold augment on Yunara)",
+                      "Complete Infinity Edge + Perplexity + Hextech Gunblade",
+                      "Basic attacks transform into 90-width piercing mixed-damage line lasers",
+                      "Each laser applies on-hit effects TWICE through dual pen — melting duos in <1.5s"
+                ],
+                "interaction": "Verified in Yunara's live Patch 26.23 game data (Yunara_ThreeSacredTreasuresAttack), completing Quest: Three Sacred Treasures replaces her basic attacks with uninterruptible 90-width piercing mixed-damage line lasers. Even after ratio nerfs (60% AD / 50% AP), each laser still applies on-hit effects twice per attack while benefiting from Perplexity's dual penetration + Giant Slayer and Gunblade's Omnivamp.",
+                "result": "One of the most consistent single-Gold-augment Exodias in Arena — turns Yunara into an AoE double-on-hit laser cannon that melts both carries and tanks in <1.5 seconds.",
+                "caution": "Yunara remains a squishy ADC vulnerable to instant point-and-click hard CC or assassins before she can fire.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Yunara Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/yunara/yunara.bin.json"
+                      },
+                      {
+                            "label": "Live CDragon Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      }
+                ],
+                "powerScore": 88
+          },
+          {
+                "id": "lucian-lightslinger-loop",
+                "isNewAddition": true,
+                "difficulty": "High",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Lucian — 0.0s Lightslinger Dash-Cancel Loop",
+                "champs": [
+                      "Lucian"
+                ],
+                "champDisplay": "Lucian",
+                "summary": "Zero Arena nerfs on Lucian's native -4.0s Lightslinger E refund. Combined with Dashing + Mystic Punch (-2.5s on double-shot) + Mirage Blade, every short-E → auto instantly resets E to 0.0s every ~0.35s.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Dashing",
+                            "note": "200–325 AH on Relentless Pursuit (E) — drops 14s CD to 3.08s–4.24s"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Lightslinger double-shot procs 2 × 1.25s = -2.50s off Q, W, E, and R every dash"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MirageBlade",
+                            "note": "Double-shot shaves ~28% of remaining E CD on-hit for guaranteed 0.0s instant resets"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "KrakenSlayer",
+                            "note": "Rapid 3-hit procs across 4–6 on-hits/sec"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BladeOfRuinedKing",
+                            "note": "% current-HP shred + sustain while kiting infinitely"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NavoriFlickerblade",
+                            "note": "Extra crit-scaled basic ability CDR backup"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Runecarver",
+                            "note": "Nonstop 0.35s dashes charge Energized missiles instantaneously"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Earthwake",
+                            "note": "Leaves overlapping explosion minefields on every 0.35s E dash"
+                      }
+                ],
+                "chain": [
+                      "Dashing drops E (Relentless Pursuit) from 14s down to ~3.08s–4.24s",
+                      "Short-dash E → Lightslinger passive fires 2 instant shots",
+                      "Double-shot refunds -4.0s (native) + -2.5s (Mystic Punch) + ~28% (Mirage Blade) = 0.0s E CD",
+                      "Chain short-E → auto → E every ~0.35s while simultaneously resetting Q, W, and R"
+                ],
+                "interaction": "Lucian has zero Arena nerfs in live Patch 26.23 data, keeping his native -2.0s E cooldown refund per Lightslinger shot (-4.0s total per passive auto, with no 0.5s floor). Pairing Dashing (3.08s–4.24s E CD) with Mystic Punch (-2.5s across Q/W/E/R per double-shot) and Mirage Blade creates a literal 0.0s dash-cancel loop every ~0.35s.",
+                "result": "Lucian becomes nearly unhittable by skillshots and uncatchable by melees while pumping 4–6 on-hits per second and infinitely resetting Q/W/R.",
+                "caution": "Still a glass-cannon ADC if caught by point-and-click hard CC (Vi R, Nautilus R, Leona Q) between dashes.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Lucian Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/lucian/lucian.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 88
+          },
+          {
+                "id": "rammus-nuclear-missile",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "AP Nuclear Missile Rammus (Don't Blink + Spin To Win)",
+                "champs": [
+                      "Rammus"
+                ],
+                "champDisplay": "Rammus",
+                "summary": "Arena buffs Rammus Q to 150% AP (+200% MS) and R to 100% AP (40s CD). Unstoppable Q → R lands 250% AP AoE multiplied by uncapped Don't Blink (+1–2%/10 MS diff) × Spin To Win × Jeweled Gauntlet for 10,500+ 1-frame AoE wipes.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "DontBlink",
+                            "note": "Silver — +1% ALL damage per 10 MS above target (UNCAPPED; +2%/10 MS at Lv 2) → ×2.1–3.2 multiplier!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "SpinToWin",
+                            "note": "Silver — PowerBall (Q) is flagged as a Spin ability (+25–45% Q dmg & Spin AH)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Lets the 250% AP Q+R impact critically strike (×1.4–1.6) for 10,500+ AoE damage"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Stores 20–25% of the nuclear Q+R impact and auto-executes anyone who barely lives"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "NightHarvester",
+                            "note": "Prismatic burst + 60% Move Speed amp for Don't Blink"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Pushes AP toward 1,000+ for 250% AP Q+R scaling"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Shadowflame",
+                            "note": "Flat Magic Pen + low-HP crit amplification"
+                      },
+                      {
+                            "type": "item",
+                            "key": "VoidStaff",
+                            "note": "40% Magic Pen to delete MR stackers"
+                      },
+                      {
+                            "type": "item",
+                            "key": "CosmicDrive",
+                            "note": "AP + Ability Haste + Move Speed for Don't Blink"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Decapitator",
+                            "note": "Massive Ultimate Damage amp on Soaring Slam (R)"
+                      }
+                ],
+                "chain": [
+                      "Charge PowerBall (Q) — Arena-buffed +200% MS & 150% AP (flagged for Spin To Win)",
+                      "Cast Soaring Slam (R) mid-Q — Unstoppable 2,000+ range leap (Arena-buffed 100% AP, 40s CD)",
+                      "Impact detonates 100% of Q + R (250% AP AoE) while Q's 1,500+ MS is still active",
+                      "Uncapped Don't Blink (×2.1–3.2) × Spin To Win × Jeweled Gauntlet = 10,500+ 1-frame AoE double-kill"
+                ],
+                "interaction": "Live Patch 26.23 Arena data gives Rammus massive AP buffs (Q: +200% MS & 150% AP; R: 100% AP & 40s CD). Casting R during Q creates an Unstoppable 2,000+ range leap that detonates both Q and R (250% AP AoE) while PowerBall's massive Move Speed is still active — multiplying the entire blast by uncapped Don't Blink (+1–2% per 10 MS difference), Spin To Win (Q is a Spin ability), and Jeweled Gauntlet.",
+                "result": "An unstoppable off-screen AoE missile that deletes both enemies in a single frame with 10,500+ pre-mitigation magic damage.",
+                "caution": "Timed Zhonya's Hourglass, Banshee's Veil, Crown of the Shattered Queen, or untargetability (Vlad W / Fizz E / Yi Q) on impact leaves AP Rammus squishy for ~3–4s until Q returns.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Rammus Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/rammus/rammus.bin.json"
+                      },
+                      {
+                            "label": "Live CDragon Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      }
+                ],
+                "powerScore": 88
+          },
+          {
                 "id": "suicide-bomber-clones",
                 "difficulty": "Medium",
                 "category": "universal",
@@ -4978,6 +5297,84 @@
                 "result": "Enemies take enormous burst damage even after killing your champion or its clones.",
                 "caution": "Some variations involve potentially unintended interactions. Still reported in November/December, but do not rely on every clone consistently triggering every effect.",
                 "sources": [
+                      {
+                            "label": "ArenaSweats Wiki",
+                            "url": "https://arenasweats.lol/wiki/"
+                      }
+                ],
+                "powerScore": 87
+          },
+          {
+                "id": "ap-varus-blight-oneshot",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "AP Varus — Single-Arrow 100%+ Max-HP Blight One-Shot",
+                "champs": [
+                      "Varus"
+                ],
+                "champDisplay": "Varus",
+                "summary": "Unnerfed Arena Blight scaling (22.95% + 7.14%/100 AP Max HP on full Q + 17% missing HP) paired with Jeweled Gauntlet + Detonation Orb (25% execute vs R root) one-shots 200 MR tanks in one R → WQ.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Lets Blight detonation and WQ critically strike (1.4×–1.6×) — cuts 100%+ Max-HP threshold to ~680–900 AP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Stores 25% of ability damage vs Immobilized targets (Varus R) and auto-executes when lethal"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Pushes AP into the 900–1,200+ range where Blight alone exceeds 100% Max HP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "VoidStaff",
+                            "note": "40% Magic Pen ensures R → WQ one-shots 200+ MR tanks"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Perplexity",
+                            "note": "Alternative Magic Pen + +15% Giant Slayer amp vs high-HP tanks"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Shadowflame",
+                            "note": "Flat Magic Pen + +15% crit/damage amp below 40% HP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "WoogletsWitchcap",
+                            "note": "Requires Quest: Wooglet's Witchcap — huge AP spike + Stasis"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "PhenomenalEvil",
+                            "note": "Infinitely scales AP across rounds"
+                      }
+                ],
+                "chain": [
+                      "Land R (Chain of Corruption) — 2s root auto-applies 3 Blight stacks + activates Detonation Orb (25%)",
+                      "Activate W + charge Q (1.70× Blight multiplier = 22.95% + 7.14%/100 AP Max HP + 17% missing HP)",
+                      "Jeweled Gauntlet crits the Blight pop through Void Staff / Shadowflame penetration",
+                      "Detonation Orb auto-executes → 110%+ Max HP one-shot even on 200 MR tanks"
+                ],
+                "interaction": "Varus's W (Blighted Quiver) and Q (1.70× max-charge Blight multiplier) have zero Arena nerfs in live Patch 26.23 data: 3 stacks popped by full Q deal 22.95% + 7.14% per 100 AP Max HP magic damage plus 17% missing HP. R roots for 2s, automatically applies all 3 Blight stacks, and upgrades Detonation Orb's stored lethal execute from 20% to 25% — deleting 15k HP, 200 MR tanks from 1,595 range.",
+                "result": "A single R → WQ combo deletes full-MR tanks and squishies alike from 100% to 0% HP in one arrow.",
+                "caution": "Do NOT take Back to Basics — sealing R removes your safe 3-stack root setup. Hard-countered by Spellshields (Edge of Night / Banshee's), QSS, Zhonya's, huge shields, or Windwall-type blocks.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Varus Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/varus/varus.bin.json"
+                      },
                       {
                             "label": "ArenaSweats Wiki",
                             "url": "https://arenasweats.lol/wiki/"
@@ -5060,79 +5457,6 @@
                       }
                 ],
                 "powerScore": 86
-          },
-          {
-                "id": "lulu-perma-polymorph",
-                "isNewAddition": true,
-                "difficulty": "Medium",
-                "category": "cooldown",
-                "verification": "recent",
-                "verificationLabel": "Recent evidence",
-                "title": "Lulu — Perma-Polymorph 100% Critter Lockdown",
-                "champs": [
-                      "Lulu"
-                ],
-                "champDisplay": "Lulu",
-                "summary": "Bread and Jam + Eureka + Moonflair Spellblade drops W (Whimsy) CD below Polymorph's duration — locking enemy carries as a helpless critter for the entire round.",
-                "core": [
-                      {
-                            "type": "aug",
-                            "key": "BreadAndJam",
-                            "note": "Huge W (Whimsy) Ability Haste — pushes W CD below Polymorph's 2.0s max-rank duration"
-                      },
-                      {
-                            "type": "aug",
-                            "key": "Eureka",
-                            "note": "Converts AP into massive global Ability Haste"
-                      },
-                      {
-                            "type": "item",
-                            "key": "MoonflairSpellblade",
-                            "note": "Relentless refunds 0.3s off non-dash abilities (W) on attacks + 90% AS for 3 hits"
-                      }
-                ],
-                "optimal": [
-                      {
-                            "type": "aug",
-                            "key": "PuristCaster",
-                            "note": "Extra Ability Haste stacking"
-                      },
-                      {
-                            "type": "item",
-                            "key": "CosmicDrive",
-                            "note": "Haste + kiting MS"
-                      },
-                      {
-                            "type": "item",
-                            "key": "NashorsTooth",
-                            "note": "26.23 buffed 150% HSP on-hit damage + AS for Moonflair procs"
-                      },
-                      {
-                            "type": "item",
-                            "key": "BlossomingDawn",
-                            "note": "HSP → AS conversion to rapidly tick Moonflair"
-                      }
-                ],
-                "chain": [
-                      "Cast W (Polymorph) — silences, disarms & slows target for up to 2.0s",
-                      "Bread and Jam + Eureka + Moonflair (0.3s/hit) drop W CD below 2.0s",
-                      "Recast W before Polymorph expires → 100% permanent critter uptime",
-                      "Patch 26.23 buffed Q second-hit (−25% → +25%) melts locked targets"
-                ],
-                "interaction": "Polymorph silences, disarms, and slows an enemy for up to 2.0s at max rank. Stacking W-specific haste (Bread and Jam), Eureka, and Moonflair Spellblade's 0.3s on-attack cooldown refund across 3 empowered attacks (works on W since it's not a dash/blink) pushes Whimsy's cooldown below 2.0s.",
-                "result": "The enemy carry is literally kept polymorphed for the entire combat round—unable to auto-attack or cast a single spell—while Lulu's Patch 26.23 buffed Q melts them.",
-                "caution": "Watch for Arena's Combo Breaker window, Quicksilver, and Tenacity (Polymorph IS reduced by Tenacity down to the 0.3s floor, and Patch 26.23 reduced ranged global AH 20 → 10).",
-                "sources": [
-                      {
-                            "label": "Patch 26.23 Notes (Lulu Q buff)",
-                            "url": "https://www.leagueoflegends.com/en-sg/news/game-updates/league-of-legends-patch-26-23-notes/"
-                      },
-                      {
-                            "label": "ArenaSweats Wiki",
-                            "url": "https://arenasweats.lol/wiki/"
-                      }
-                ],
-                "powerScore": 86
           }
     ];
 
@@ -5167,7 +5491,9 @@
       { champ: "TahmKench",   aug: "ApexInventor",       direction: "Unending Despair (1.0s) + Fimbulwinter (1.5s) + Heartsteel (7.5s)", buildId: "apex-inventor-immortal" },
       { champ: "Vayne",       aug: "FanTheHammer",       direction: "2× Silver Bolts per click + Mystic Punch / Kraken Slayer",     buildId: "fan-the-hammer-shredder" },
       { champ: "Ryze",        aug: "MindToMatter",       direction: "Overflow + Back to Basics + Seraph's + Riftmaker (no ADAPt)",  buildId: "ryze-mana-singularity" },
-            { champ: "Lulu",        aug: "BreadAndJam",        direction: "Eureka + Moonflair Spellblade (0.3s/hit) for Perma-Polymorph", buildId: "lulu-perma-polymorph" },
+      { champ: "Yunara",      aug: "QuestThreeSacredTreasures", direction: "IE + Perplexity + Gunblade for double-on-hit piercing lasers", buildId: "yunara-sacred-treasures" },
+      { champ: "Kassadin",    aug: "Dashing",            direction: "Mind to Matter + Overflow + Seraph's for 0.4s Nuclear Riftwalk", buildId: "kassadin-nuclear-riftwalk" },
+      { champ: "Rammus",      aug: "DontBlink",          direction: "Spin To Win + Jeweled Gauntlet + AP for unstoppable Q→R one-shot", buildId: "rammus-nuclear-missile" },
     ];
 
     const UNVERIFIED_DISCOVERIES = [
@@ -5189,6 +5515,8 @@
       { interaction: "Talisman mana regeneration + Dawncore",       situation: "Previously disabled; patch history documents removal of that restriction, but sources conflict on present behavior — not classified as fully verified yet." },
       { interaction: "Sword of Blossoming Dawn + Echoes of Helia", situation: "Reported to no longer trigger together." },
       { interaction: "Puppeteer perma-Berserk (Patched / Throttled)", situation: "Live Patch 26.23 enforces a 3.0s per-SpellID ICD on Puppeteer's 5s CDR (active abilities only) and Apex Inventor does NOT reduce its 25s CD — no longer perma-CC." },
+      { interaction: "Mordekaiser R + Chauffeur (2v1 Death Realm gimmick)", situation: "Mordekaiser R still drags a Chauffeur-tethered ally into the Death Realm, but it is notoriously bug-prone (desync/movement soft-locks) and easily countered by QSS/Mikael's or stat-checking Mordekaiser — excluded from Exodia roster." },
+      { interaction: "Fiora 100% single-Vital one-shot (Arena passive halved)", situation: "Live Arena binary data (fiora.bin.json cherry override) halves Fiora's passive from 3% + 4%/100 bAD down to 2% + 2%/100 bAD — requiring an unrealistic 4,900 Bonus AD to hit 100% Max HP on a single Vital (cut from Exodia roster)." },
       { interaction: "Hellfire Hatchet 100% Lethality burn (Nerfed 26.4)", situation: "Patch 26.4 gutted base Current-HP burn from 15–37% down to 7–21% (+0.05–0.15% per Lethality); realistic builds deal only ~26–32% current HP post-mitigation over 4s." },
             { interaction: "Moonflair Spellblade + infinite dashes",     situation: "Moonflair no longer reduces certain dash and blink cooldowns. Mystic Punch remains the better enabler." },
       { interaction: "Vladimir ADAPt recursion",                   situation: "Patch 26.23 nerfed Crimson Pact (AP→HP 160→130, HP→AP 3.33%→2%), making it a convergent stat-stick rather than an infinite Exodia loop (cut from Exodia index)." },
