@@ -335,18 +335,14 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
           )}
         </div>
 
-        {specialEntry && !hasSpecial && (
+        {specialEntry && specialEntry.special !== 'no-ban' && !hasSpecial && (
           <button
             type="button"
             onClick={() => addEntry(specialEntry.id)}
             className="w-full px-3 py-1.5 rounded-lg border border-dashed border-[#373a42] hover:border-[#c89b3c] bg-transparent hover:bg-[#1c1d21] text-xs text-[#c4c7cf] hover:text-[#f0e6d2] flex items-center justify-between gap-2 transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2 truncate">
-              {specialEntry.special === 'no-ban' ? (
-                <Ban className="w-3.5 h-3.5 text-[#e04f5f] shrink-0" />
-              ) : (
-                <Dice5 className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
-              )}
+              <Dice5 className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
               <span className="font-medium text-[#f0e6d2]">
                 Add {specialEntry.name}
               </span>

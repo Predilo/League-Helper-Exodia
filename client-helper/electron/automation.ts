@@ -106,6 +106,7 @@ interface GameQueueInfo {
   mapId?: number;
   queueAvailability?: string;
   type?: string;
+  category?: string;
 }
 
 interface LootRecipe {
@@ -506,7 +507,7 @@ export class ArenaAutomationEngine {
     }
 
     if (mode === 'arena') {
-      // Dynamically find the currently active Arena queue (e.g., 1700 Arena or 1750 Arena 3x6)
+      // Dynamically find the currently active PvP Arena queue (e.g., 1700 Arena or 1750 Arena 3x6)
       let arenaQueueId = 1700;
       let arenaLabel = 'Arena';
       const queuesRes = await this.lcu.request<GameQueueInfo[]>(
@@ -517,6 +518,7 @@ export class ArenaAutomationEngine {
         const activeArena = queuesRes.data.find(
           (q) =>
             q.queueAvailability === 'Available' &&
+            q.category !== 'Custom' &&
             ((q.gameMode || '').toUpperCase() === 'CHERRY' ||
               (q.name || '').toLowerCase().includes('arena'))
         );
@@ -542,37 +544,56 @@ export class ArenaAutomationEngine {
     }
 
     if (mode === 'aram-mayhem') {
-      let mayhemQueueId = 2400;
-      let mayhemLabel = 'ARAM Mayhem';
+      const candidates: Array<{ id: number; label: string }> = [];
       const queuesRes = await this.lcu.request<GameQueueInfo[]>(
         'GET',
         '/lol-game-queues/v1/queues'
       );
       if (queuesRes.ok && Array.isArray(queuesRes.data)) {
-        const activeMayhem = queuesRes.data.find(
-          (q) =>
-            q.queueAvailability === 'Available' &&
-            ((q.gameMode || '').toUpperCase() === 'KIWI' ||
-              (q.name || '').toLowerCase().includes('mayhem'))
-        );
-        if (activeMayhem) {
-          mayhemQueueId = activeMayhem.id;
-          mayhemLabel = activeMayhem.name || 'ARAM Mayhem';
+        const pvpMayhem = queuesRes.data
+          .filter(
+            (q) =>
+              q.queueAvailability === 'Available' &&
+              q.category !== 'Custom' &&
+              q.id !== 3270 &&
+              ((q.gameMode || '').toUpperCase() === 'KIWI' ||
+                (q.name || '').toLowerCase().includes('mayhem'))
+          )
+          .sort((a, b) => {
+            // Prefer queueId 2400 and named PvP queues first
+            if (a.id === 2400) return -1;
+            if (b.id === 2400) return 1;
+            const aNamed = a.name ? 0 : 1;
+            const bNamed = b.name ? 0 : 1;
+            return aNamed - bNamed;
+          });
+
+        for (const q of pvpMayhem) {
+          candidates.push({ id: q.id, label: q.name || 'ARAM Mayhem' });
         }
       }
 
-      const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
-        queueId: mayhemQueueId,
-      });
-      if (res.ok) {
-        const msg = `Created ${mayhemLabel} lobby`;
-        this.emitStatus({ lastAction: msg });
-        this.addLog('success', msg);
-        return { ok: true };
+      if (!candidates.some((c) => c.id === 2400)) {
+        candidates.push({ id: 2400, label: 'ARAM Mayhem' });
       }
+
+      let lastStatus = 0;
+      for (const candidate of candidates) {
+        const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
+          queueId: candidate.id,
+        });
+        if (res.ok) {
+          const msg = `Created ${candidate.label} lobby`;
+          this.emitStatus({ lastAction: msg });
+          this.addLog('success', msg);
+          return { ok: true };
+        }
+        lastStatus = res.status;
+      }
+
       return {
         ok: false,
-        error: `Could not create ${mayhemLabel} lobby (HTTP ${res.status}). Queue may not be active.`,
+        error: `Could not create ARAM Mayhem lobby (HTTP ${lastStatus}). Queue may not be active.`,
       };
     }
 

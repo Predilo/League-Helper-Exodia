@@ -11,11 +11,13 @@ import {
 import { FriendEntry, FriendStatusTier, HelperConfig } from '../types';
 import { ToggleSwitch } from './ToggleSwitch';
 
-type FriendsSubTab = 'list' | 'automation';
+export type FriendsSubTab = 'list' | 'automation';
 
 interface FriendsTabProps {
   connected: boolean;
   config: HelperConfig;
+  subTab: FriendsSubTab;
+  onChangeSubTab: (tab: FriendsSubTab) => void;
   onPatchConfig: (patch: Partial<HelperConfig>) => void;
 }
 
@@ -67,9 +69,10 @@ function formatSyncedTime(iso: string | null): string {
 export const FriendsTab: React.FC<FriendsTabProps> = ({
   connected,
   config,
+  subTab,
+  onChangeSubTab,
   onPatchConfig,
 }) => {
-  const [subTab, setSubTab] = useState<FriendsSubTab>('list');
   const [friends, setFriends] = useState<FriendEntry[]>([]);
   const [isCached, setIsCached] = useState(false);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
@@ -252,39 +255,12 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col max-w-[760px] w-full mx-auto px-2 overflow-hidden">
-      {/* Subtab Bar + Refresh */}
-      <div className="flex items-center justify-between gap-3 pb-3.5 shrink-0">
-        <div
-          role="tablist"
-          aria-label="Friends sections"
-          className="inline-flex items-center gap-1 bg-[#1c1d21] p-1 rounded-lg border border-[#2a2c33]"
-        >
-          <button
-            role="tab"
-            type="button"
-            aria-selected={subTab === 'list'}
-            onClick={() => setSubTab('list')}
-            className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-              subTab === 'list'
-                ? 'bg-[#c89b3c] text-[#121315]'
-                : 'text-[#8f949e] hover:text-[#f0e6d2]'
-            }`}
-          >
-            List
-          </button>
-          <button
-            role="tab"
-            type="button"
-            aria-selected={subTab === 'automation'}
-            onClick={() => setSubTab('automation')}
-            className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-              subTab === 'automation'
-                ? 'bg-[#c89b3c] text-[#121315]'
-                : 'text-[#8f949e] hover:text-[#f0e6d2]'
-            }`}
-          >
-            Automation
-          </button>
+      {/* Refresh Action */}
+      <div className="flex items-center justify-between gap-3 pb-3 shrink-0">
+        <div className="text-xs text-[#8f949e]">
+          {subTab === 'list'
+            ? `${friends.length} friend${friends.length === 1 ? '' : 's'}${isCached ? ' (cached)' : ''}`
+            : 'Configure invite automations for your starred friends'}
         </div>
 
         <button
@@ -469,7 +445,7 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
               onToggle={(key) =>
                 toggleListMembership('autoAcceptInviteFriends', key)
               }
-              onGoToList={() => setSubTab('list')}
+              onGoToList={() => onChangeSubTab('list')}
             />
           </div>
 
@@ -491,7 +467,7 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
               disabled={!config.autoInviteEnabled}
               offline={isCached}
               onToggle={(key) => toggleListMembership('autoInviteFriends', key)}
-              onGoToList={() => setSubTab('list')}
+              onGoToList={() => onChangeSubTab('list')}
             />
           </div>
         </div>

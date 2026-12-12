@@ -1,5 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { ChevronUp, Download, Minus, Trash2, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Minus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { fetchChampions } from './ddragon';
 import {
   ActivityLogEntry,
@@ -19,7 +27,7 @@ import {
 import { ToggleSwitch } from './components/ToggleSwitch';
 import { PriorityColumn } from './components/PriorityColumn';
 import { UtilitiesTab } from './components/UtilitiesTab';
-import { FriendsTab } from './components/FriendsTab';
+import { FriendsSubTab, FriendsTab } from './components/FriendsTab';
 
 type ActiveTab = 'toggles' | 'priority' | 'friends' | 'utilities';
 
@@ -96,9 +104,98 @@ const DELAY_OPTIONS = [
   { label: '1.2s', value: 1200 },
 ];
 
+const RoleDropdown: React.FC<{
+  label: string;
+  value: RankedPositionPreference;
+  options: RankedPositionPreference[];
+  disabled?: boolean;
+  onChange: (next: RankedPositionPreference) => void;
+}> = ({ label, value, options, disabled = false, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative flex items-center gap-2">
+      <span className="text-xs font-semibold text-[#9ea3ae]">{label}</span>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`min-w-[104px] px-2.5 py-1.5 rounded-lg bg-[#1c1d21] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:opacity-45 disabled:pointer-events-none ${
+          open
+            ? 'border-[#c89b3c] text-[#f0e6d2]'
+            : 'border-[#32353d] hover:border-[#4b4f5c] text-[#f0e6d2]'
+        }`}
+      >
+        <span>{ROLE_LABELS[value]}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-[#8f949e] transition-transform duration-150 ${
+            open ? 'rotate-180 text-[#c89b3c]' : ''
+          }`}
+        />
+      </button>
+
+      {open && !disabled && (
+        <div
+          role="listbox"
+          className="absolute left-0 top-[calc(100%+6px)] z-40 min-w-[136px] rounded-lg border border-[#373a42] bg-[#1a1b20] shadow-[0_12px_28px_rgba(0,0,0,0.55)] py-1 overflow-hidden"
+        >
+          {options.map((role) => {
+            const active = role === value;
+            return (
+              <button
+                key={role}
+                role="option"
+                type="button"
+                aria-selected={active}
+                onClick={() => {
+                  onChange(role);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-1.5 text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#2a2417] text-[#e5be67]'
+                    : 'text-[#d4d7de] hover:bg-[#25272f] hover:text-[#f0e6d2]'
+                }`}
+              >
+                <span>{ROLE_LABELS[role]}</span>
+                {active && <Check className="w-3.5 h-3.5 text-[#c89b3c]" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('toggles');
   const [priorityMode, setPriorityMode] = useState<PriorityMode>('arena');
+  const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>('list');
   const [selectedRankedRole, setSelectedRankedRole] =
     useState<RankedRole>('MIDDLE');
   const [logExpanded, setLogExpanded] = useState(false);
@@ -387,6 +484,82 @@ export const App: React.FC = () => {
         </button>
       </nav>
 
+      {/* Secondary Navigation Bar (Subtabs attached directly below main nav) */}
+      {activeTab === 'priority' && (
+        <div
+          role="tablist"
+          aria-label="Game mode priority lists"
+          className="px-5 border-b border-[#24262b] bg-[#141518] flex items-center justify-between gap-4 shrink-0"
+        >
+          <div className="flex items-center gap-5">
+            {PRIORITY_MODE_TABS.map((tab) => {
+              const active = priorityMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setPriorityMode(tab.id)}
+                  className={`py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[#c89b3c] text-[#e5be67]'
+                      : 'border-transparent text-[#8f949e] hover:text-[#f0e6d2]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {config.arenaOnly && priorityMode !== 'arena' && (
+            <button
+              type="button"
+              onClick={() => patchConfig({ arenaOnly: false })}
+              className="text-xs text-[#e5be67] hover:underline underline-offset-4 cursor-pointer shrink-0"
+            >
+              Arena Only is on — click to enable
+            </button>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'friends' && (
+        <div
+          role="tablist"
+          aria-label="Friends sections"
+          className="px-5 border-b border-[#24262b] bg-[#141518] flex items-center gap-5 shrink-0"
+        >
+          <button
+            role="tab"
+            type="button"
+            aria-selected={friendsSubTab === 'list'}
+            onClick={() => setFriendsSubTab('list')}
+            className={`py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+              friendsSubTab === 'list'
+                ? 'border-[#c89b3c] text-[#e5be67]'
+                : 'border-transparent text-[#8f949e] hover:text-[#f0e6d2]'
+            }`}
+          >
+            List
+          </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={friendsSubTab === 'automation'}
+            onClick={() => setFriendsSubTab('automation')}
+            className={`py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+              friendsSubTab === 'automation'
+                ? 'border-[#c89b3c] text-[#e5be67]'
+                : 'border-transparent text-[#8f949e] hover:text-[#f0e6d2]'
+            }`}
+          >
+            Automation
+          </button>
+        </div>
+      )}
+
       {/* One-Click GitHub Releases Update Banner */}
       {updateInfo?.updateAvailable && !updateDismissed && (
         <div className="px-5 py-2 border-b border-[#3a311d] bg-[#211d13] flex items-center justify-between gap-3 shrink-0">
@@ -571,45 +744,6 @@ export const App: React.FC = () => {
           </div>
         ) : activeTab === 'priority' ? (
           <div className="flex-1 min-h-0 flex flex-col gap-3">
-            {/* Mode Subtab Bar */}
-            <div className="flex items-center justify-between gap-3 shrink-0 flex-wrap">
-              <div
-                role="tablist"
-                aria-label="Game mode priority lists"
-                className="inline-flex items-center gap-1 bg-[#1c1d21] p-1 rounded-lg border border-[#2a2c33]"
-              >
-                {PRIORITY_MODE_TABS.map((tab) => {
-                  const active = priorityMode === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      onClick={() => setPriorityMode(tab.id)}
-                      className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#c89b3c] text-[#121315]'
-                          : 'text-[#8f949e] hover:text-[#f0e6d2]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {config.arenaOnly && priorityMode !== 'arena' && (
-                <button
-                  type="button"
-                  onClick={() => patchConfig({ arenaOnly: false })}
-                  className="text-xs text-[#e5be67] hover:underline underline-offset-4 cursor-pointer"
-                >
-                  Arena Only is on — click to enable for this mode
-                </button>
-              )}
-            </div>
-
             {catalogError && (
               <div className="px-3 py-2 rounded-lg bg-[#2a1720] border border-[#e04f5f]/40 text-xs text-[#f5b4bc] shrink-0">
                 {catalogError}
@@ -676,56 +810,28 @@ export const App: React.FC = () => {
               /* Ranked Solo/Duo: Primary/Secondary Role Prefs + Role-Specific Ban & Pick */
               <div className="flex-1 min-h-0 flex flex-col gap-3">
                 <div className="px-3.5 py-2.5 rounded-lg border border-[#2a2c33] bg-[#17181c] flex items-center justify-between gap-4 flex-wrap shrink-0">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <label className="flex items-center gap-2 text-xs text-[#9ea3ae]">
-                      <span className="font-semibold text-[#f0e6d2]">
-                        Primary
-                      </span>
-                      <select
-                        value={config.rankedPrimaryRole}
-                        onChange={(e) =>
-                          handlePrimaryRoleChange(
-                            e.target.value as RankedPositionPreference
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-md bg-[#1c1d21] border border-[#32353d] text-xs font-medium text-[#f0e6d2] focus:outline-none focus:border-[#c89b3c] cursor-pointer"
-                      >
-                        {POSITION_PREF_OPTIONS.map((role) => (
-                          <option key={role} value={role}>
-                            {ROLE_LABELS[role]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <RoleDropdown
+                      label="Primary"
+                      value={config.rankedPrimaryRole}
+                      options={POSITION_PREF_OPTIONS}
+                      onChange={handlePrimaryRoleChange}
+                    />
 
-                    <label className="flex items-center gap-2 text-xs text-[#9ea3ae]">
-                      <span className="font-semibold text-[#f0e6d2]">
-                        Secondary
-                      </span>
-                      <select
-                        value={
-                          config.rankedPrimaryRole === 'FILL'
-                            ? 'FILL'
-                            : config.rankedSecondaryRole
-                        }
-                        disabled={config.rankedPrimaryRole === 'FILL'}
-                        onChange={(e) =>
-                          handleSecondaryRoleChange(
-                            e.target.value as RankedPositionPreference
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-md bg-[#1c1d21] border border-[#32353d] text-xs font-medium text-[#f0e6d2] focus:outline-none focus:border-[#c89b3c] disabled:opacity-45 cursor-pointer"
-                      >
-                        {POSITION_PREF_OPTIONS.filter(
-                          (role) =>
-                            role === 'FILL' || role !== config.rankedPrimaryRole
-                        ).map((role) => (
-                          <option key={role} value={role}>
-                            {ROLE_LABELS[role]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <RoleDropdown
+                      label="Secondary"
+                      value={
+                        config.rankedPrimaryRole === 'FILL'
+                          ? 'FILL'
+                          : config.rankedSecondaryRole
+                      }
+                      disabled={config.rankedPrimaryRole === 'FILL'}
+                      options={POSITION_PREF_OPTIONS.filter(
+                        (role) =>
+                          role === 'FILL' || role !== config.rankedPrimaryRole
+                      )}
+                      onChange={handleSecondaryRoleChange}
+                    />
                   </div>
 
                   {/* Role sub-selector for editing Ban/Pick lists */}
@@ -818,6 +924,8 @@ export const App: React.FC = () => {
           <FriendsTab
             connected={status.connected}
             config={config}
+            subTab={friendsSubTab}
+            onChangeSubTab={setFriendsSubTab}
             onPatchConfig={patchConfig}
           />
         ) : (
