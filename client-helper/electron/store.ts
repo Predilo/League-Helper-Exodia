@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_CONFIG, HelperConfig } from './types';
+import {
+  DEFAULT_CONFIG,
+  FriendEntry,
+  FriendsListSnapshot,
+  HelperConfig,
+} from './types';
 
 export class ConfigStore {
   private filePath: string;
@@ -66,6 +71,105 @@ export class ConfigStore {
     try {
       fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
       fs.writeFileSync(this.filePath, JSON.stringify(this.config, null, 2), 'utf8');
+    } catch {
+      // Ignore write failures
+    }
+  }
+}
+
+interface PersistedFriendsCache {
+  friends: FriendEntry[];
+  syncedAt: string | null;
+  accountName: string | null;
+}
+
+export class FriendsCacheStore {
+  private filePath: string;
+  private cache: PersistedFriendsCache;
+
+  constructor(userDataDir: string) {
+    this.filePath = path.join(userDataDir, 'friends-cache.json');
+    this.cache = this.load();
+  }
+
+  private load(): PersistedFriendsCache {
+    try {
+      if (fs.existsSync(this.filePath)) {
+        const raw = fs.readFileSync(this.filePath, 'utf8');
+        const parsed = JSON.parse(raw) as Partial<PersistedFriendsCache>;
+        const friends = Array.isArray(parsed.friends)
+          ? parsed.friends
+              .filter(
+                (f): f is FriendEntry =>
+                  Boolean(f) &&
+                  typeof f.key === 'string' &&
+                  typeof f.displayName === 'string' &&
+                  typeof f.riotId === 'string'
+              )
+              .map((f) => ({
+                key: f.key,
+                chatId: typeof f.chatId === 'string' ? f.chatId : '',
+                summonerId: typeof f.summonerId === 'number' ? f.summonerId : 0,
+                displayName: f.displayName,
+                riotId: f.riotId,
+                groupName:
+                  typeof f.groupName === 'string' && f.groupName
+                    ? f.groupName
+                    : 'General',
+                availability: 'offline',
+                statusTier: 'offline' as const,
+              }))
+          : [];
+        return {
+          friends,
+          syncedAt: typeof parsed.syncedAt === 'string' ? parsed.syncedAt : null,
+          accountName:
+            typeof parsed.accountName === 'string' ? parsed.accountName : null,
+        };
+      }
+    } catch {
+      // Fallback to empty cache
+    }
+    return { friends: [], syncedAt: null, accountName: null };
+  }
+
+  getSnapshot(): FriendsListSnapshot {
+    return {
+      friends: this.cache.friends.map((f) => ({ ...f })),
+      cached: true,
+      syncedAt: this.cache.syncedAt,
+      accountName: this.cache.accountName,
+    };
+  }
+
+  saveFriends(friends: FriendEntry[], accountName: string | null): string {
+    const syncedAt = new Date().toISOString();
+    this.cache = {
+      friends: friends.map((f) => ({
+        ...f,
+        availability: 'offline',
+        statusTier: 'offline',
+      })),
+      syncedAt,
+      accountName,
+    };
+    this.persist();
+    return syncedAt;
+  }
+
+  removeByChatId(chatId: string) {
+    if (!chatId) return;
+    const next = this.cache.friends.filter((f) => f.chatId !== chatId);
+    if (next.length !== this.cache.friends.length) {
+      this.cache = { ...this.cache, friends: next };
+      this.persist();
+    }
+  }
+
+  private persist() {
+    try {
+      fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+      fs.writeFileSync(this.filePath, JSON.stringify(this.cache, null, 2), 'utf8');
     } catch {
       // Ignore write failures
     }

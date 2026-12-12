@@ -87,6 +87,13 @@ export interface FriendEntry {
   statusTier: FriendStatusTier;
 }
 
+export interface FriendsListSnapshot {
+  friends: FriendEntry[];
+  cached: boolean;
+  syncedAt: string | null;
+  accountName: string | null;
+}
+
 export interface UpdateInfo {
   currentVersion: string;
   latestVersion: string;
@@ -141,7 +148,7 @@ export interface ArenaHelperApi {
     error?: string;
   }>;
   leaveLobby: () => Promise<{ ok: boolean; error?: string }>;
-  getFriends: () => Promise<FriendEntry[]>;
+  getFriends: () => Promise<FriendsListSnapshot>;
   removeFriend: (
     chatId: string,
     label?: string

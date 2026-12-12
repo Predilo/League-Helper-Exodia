@@ -5,7 +5,7 @@ import type {
   ChampionShardSummary,
   ClientStatus,
   DisenchantResult,
-  FriendEntry,
+  FriendsListSnapshot,
   HelperConfig,
   OpenCapsulesResult,
 } from './types';
@@ -36,7 +36,7 @@ export interface ArenaHelperApi {
     error?: string;
   }>;
   leaveLobby: () => Promise<{ ok: boolean; error?: string }>;
-  getFriends: () => Promise<FriendEntry[]>;
+  getFriends: () => Promise<FriendsListSnapshot>;
   removeFriend: (
     chatId: string,
     label?: string

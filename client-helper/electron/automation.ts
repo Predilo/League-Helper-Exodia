@@ -1,5 +1,6 @@
 import https from 'node:https';
 import { LcuClient, discoverLcuCredentials } from './lcu';
+import type { FriendsCacheStore } from './store';
 import {
   buildMetaSrcArenaUrl,
   findMainExodiaBuilds,
@@ -12,6 +13,7 @@ import {
   ClientStatus,
   DisenchantResult,
   FriendEntry,
+  FriendsListSnapshot,
   FriendStatusTier,
   GameflowPhase,
   HelperConfig,
@@ -198,17 +200,20 @@ export class ArenaAutomationEngine {
 
   private onStatusChange: (status: ClientStatus) => void;
   private onLog: (entry: ActivityLogEntry) => void;
+  private friendsCache: FriendsCacheStore | null;
 
   constructor(
     initialConfig: HelperConfig,
     callbacks: {
       onStatusChange: (status: ClientStatus) => void;
       onLog: (entry: ActivityLogEntry) => void;
-    }
+    },
+    friendsCache?: FriendsCacheStore
   ) {
     this.config = initialConfig;
     this.onStatusChange = callbacks.onStatusChange;
     this.onLog = callbacks.onLog;
+    this.friendsCache = friendsCache ?? null;
   }
 
   setChampionNames(entries: Array<{ id: number; name: string; key?: string }>) {
@@ -645,15 +650,27 @@ export class ArenaAutomationEngine {
     return 'offline';
   }
 
-  async getFriends(): Promise<FriendEntry[]> {
-    if (!this.status.connected) return [];
+  async getFriends(): Promise<FriendsListSnapshot> {
+    const cachedFallback = (): FriendsListSnapshot =>
+      this.friendsCache?.getSnapshot() ?? {
+        friends: [],
+        cached: true,
+        syncedAt: null,
+        accountName: null,
+      };
+
+    if (!this.status.connected) {
+      return cachedFallback();
+    }
 
     const [friendsRes, groupsRes] = await Promise.all([
       this.lcu.request<ChatFriend[]>('GET', '/lol-chat/v1/friends'),
       this.lcu.request<ChatFriendGroup[]>('GET', '/lol-chat/v1/friend-groups'),
     ]);
 
-    if (!friendsRes.ok || !Array.isArray(friendsRes.data)) return [];
+    if (!friendsRes.ok || !Array.isArray(friendsRes.data)) {
+      return cachedFallback();
+    }
 
     const groupMap = new Map<number, string>();
     if (groupsRes.ok && Array.isArray(groupsRes.data)) {
@@ -690,7 +707,24 @@ export class ArenaAutomationEngine {
       });
     }
 
-    return entries;
+    // Avoid overwriting a populated cache if LCU chat service is still warming up
+    const existingCache = this.friendsCache?.getSnapshot();
+    let syncedAt = existingCache?.syncedAt ?? null;
+    if (
+      this.friendsCache &&
+      (entries.length > 0 || !existingCache || existingCache.friends.length === 0)
+    ) {
+      syncedAt = this.friendsCache.saveFriends(entries, this.status.summonerName);
+    } else if (entries.length === 0 && existingCache && existingCache.friends.length > 0) {
+      return existingCache;
+    }
+
+    return {
+      friends: entries,
+      cached: false,
+      syncedAt,
+      accountName: this.status.summonerName,
+    };
   }
 
   async removeFriend(
@@ -709,6 +743,7 @@ export class ArenaAutomationEngine {
       `/lol-chat/v1/friends/${encodeURIComponent(chatId)}`
     );
     if (res.ok) {
+      this.friendsCache?.removeByChatId(chatId);
       const msg = `Removed ${label || 'friend'} from friend list`;
       this.emitStatus({ lastAction: msg });
       this.addLog('warn', msg);
@@ -987,6 +1022,13 @@ export class ArenaAutomationEngine {
       phase: 'None',
     });
     this.addLog('success', `Connected as ${summonerName}`);
+
+    // Warm the offline friends cache shortly after client connection
+    setTimeout(() => {
+      if (this.status.connected) {
+        void this.getFriends();
+      }
+    }, 2000);
   }
 
   private handleDisconnect() {
@@ -1114,7 +1156,8 @@ export class ArenaAutomationEngine {
 
     if (!wantAccept && !wantInvite) return;
 
-    const friends = await this.getFriends();
+    const snapshot = await this.getFriends();
+    const friends = snapshot.friends;
     if (friends.length === 0) return;
 
     if (wantAccept) {
@@ -1162,7 +1205,7 @@ export class ArenaAutomationEngine {
       }
     }
 
-    if (wantInvite) {
+    if (wantInvite && !snapshot.cached) {
       const lobbyRes = await this.lcu.request<LobbySnapshot>(
         'GET',
         '/lol-lobby/v2/lobby'

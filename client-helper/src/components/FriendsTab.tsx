@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  Clock,
   RefreshCw,
   Search,
   Star,
@@ -49,6 +50,20 @@ function statusLabel(tier: FriendStatusTier, availability: string): string {
   return 'Offline';
 }
 
+function formatSyncedTime(iso: string | null): string {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  return `${diffDays}d ago`;
+}
+
 export const FriendsTab: React.FC<FriendsTabProps> = ({
   connected,
   config,
@@ -56,6 +71,9 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
 }) => {
   const [subTab, setSubTab] = useState<FriendsSubTab>('list');
   const [friends, setFriends] = useState<FriendEntry[]>([]);
+  const [isCached, setIsCached] = useState(false);
+  const [syncedAt, setSyncedAt] = useState<string | null>(null);
+  const [cachedAccount, setCachedAccount] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState('');
   const [removingTarget, setRemovingTarget] = useState<FriendEntry | null>(
@@ -70,14 +88,20 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
 
   const refreshFriends = useCallback(async () => {
     const api = window.arenaHelper;
-    if (!api || !connected) {
+    if (!api) {
       setFriends([]);
+      setIsCached(false);
+      setSyncedAt(null);
+      setCachedAccount(null);
       return;
     }
     setLoading(true);
     try {
-      const list = await api.getFriends();
-      setFriends(list);
+      const snapshot = await api.getFriends();
+      setFriends(snapshot.friends);
+      setIsCached(snapshot.cached);
+      setSyncedAt(snapshot.syncedAt);
+      setCachedAccount(snapshot.accountName);
     } finally {
       setLoading(false);
     }
@@ -86,6 +110,13 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
   useEffect(() => {
     void refreshFriends();
   }, [refreshFriends]);
+
+  // Cancel any pending friend removal if League disconnects
+  useEffect(() => {
+    if (!connected) {
+      setRemovingTarget(null);
+    }
+  }, [connected]);
 
   // Auto-dismiss feedback toast after 3.5s
   useEffect(() => {
@@ -319,17 +350,36 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
         </div>
       )}
 
-      {!connected ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-6 rounded-xl border border-dashed border-[#282a30]">
-          <p className="text-sm font-medium text-[#c4c7cf]">
-            League Client not connected
-          </p>
-          <p className="text-xs text-[#8f949e] mt-1 max-w-[280px]">
-            Open League of Legends to view your friends, star favorites, and
-            configure invite automations.
-          </p>
+      {/* Offline Cache Notice */}
+      {isCached && friends.length > 0 && (
+        <div className="mb-3 px-3.5 py-2 rounded-lg text-xs border border-[#2e3037] bg-[#191a1f] text-[#a7acb7] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
+            <span className="truncate">
+              Offline cache
+              {cachedAccount ? ` (${cachedAccount})` : ''}
+              {syncedAt ? ` · synced ${formatSyncedTime(syncedAt)}` : ''}
+            </span>
+          </div>
+          <span className="text-[#7d828d] shrink-0">
+            Stars &amp; automations work offline
+          </span>
         </div>
-      ) : subTab === 'list' ? (
+      )}
+
+      {subTab === 'list' ? (
+        !connected && friends.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-6 rounded-xl border border-dashed border-[#282a30]">
+            <p className="text-sm font-medium text-[#c4c7cf]">
+              No cached friends yet
+            </p>
+            <p className="text-xs text-[#8f949e] mt-1 max-w-[300px]">
+              Open League of Legends once to sync your friend list. After that,
+              you can star friends and configure automations even when League is
+              closed.
+            </p>
+          </div>
+        ) : (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {/* Search Input */}
           <div className="relative mb-3 shrink-0">
@@ -357,6 +407,8 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
                       key={f.key}
                       friend={f}
                       starred
+                      offline={isCached}
+                      canRemove={connected}
                       onToggleStar={() => toggleStar(f.key)}
                       onRequestRemove={() => setRemovingTarget(f)}
                     />
@@ -376,6 +428,8 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
                       key={f.key}
                       friend={f}
                       starred={false}
+                      offline={isCached}
+                      canRemove={connected}
                       onToggleStar={() => toggleStar(f.key)}
                       onRequestRemove={() => setRemovingTarget(f)}
                     />
@@ -391,6 +445,7 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
             )}
           </div>
         </div>
+        )
       ) : (
         /* Subtab 2: Automation */
         <div className="flex-1 min-h-0 overflow-y-auto arena-scroll pr-1 divide-y divide-[#24262b]">
@@ -410,6 +465,7 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
               friends={allStarredFriends}
               selectedKeys={config.autoAcceptInviteFriends}
               disabled={!config.autoAcceptInvitesEnabled}
+              offline={isCached}
               onToggle={(key) =>
                 toggleListMembership('autoAcceptInviteFriends', key)
               }
@@ -433,6 +489,7 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
               friends={allStarredFriends}
               selectedKeys={config.autoInviteFriends}
               disabled={!config.autoInviteEnabled}
+              offline={isCached}
               onToggle={(key) => toggleListMembership('autoInviteFriends', key)}
               onGoToList={() => setSubTab('list')}
             />
@@ -446,27 +503,30 @@ export const FriendsTab: React.FC<FriendsTabProps> = ({
 const FriendRow: React.FC<{
   friend: FriendEntry;
   starred: boolean;
+  offline: boolean;
+  canRemove: boolean;
   onToggleStar: () => void;
   onRequestRemove: () => void;
-}> = ({ friend, starred, onToggleStar, onRequestRemove }) => {
+}> = ({ friend, starred, offline, canRemove, onToggleStar, onRequestRemove }) => {
   return (
     <div className="group flex items-center justify-between gap-3 px-3 py-2 hover:bg-[#1e2026] transition-colors">
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <span
           className="w-2 h-2 rounded-full shrink-0"
           style={{
-            backgroundColor: statusDotColor(
-              friend.statusTier,
-              friend.availability
-            ),
+            backgroundColor: offline
+              ? '#555861'
+              : statusDotColor(friend.statusTier, friend.availability),
           }}
         />
         <span className="text-sm font-medium text-[#f0e6d2] truncate">
           {friend.riotId}
         </span>
-        <span className="text-xs text-[#7d828d] shrink-0">
-          {statusLabel(friend.statusTier, friend.availability)}
-        </span>
+        {!offline && (
+          <span className="text-xs text-[#7d828d] shrink-0">
+            {statusLabel(friend.statusTier, friend.availability)}
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
@@ -484,15 +544,17 @@ const FriendRow: React.FC<{
           <Star className={`w-3.5 h-3.5 ${starred ? 'fill-[#c89b3c]' : ''}`} />
         </button>
 
-        <button
-          type="button"
-          onClick={onRequestRemove}
-          aria-label={`Remove ${friend.riotId}`}
-          title="Remove friend"
-          className="p-1.5 rounded-md text-[#636770] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#e04f5f] hover:bg-[#361d25] transition-all cursor-pointer"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
+        {canRemove && (
+          <button
+            type="button"
+            onClick={onRequestRemove}
+            aria-label={`Remove ${friend.riotId}`}
+            title="Remove friend"
+            className="p-1.5 rounded-md text-[#636770] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#e04f5f] hover:bg-[#361d25] transition-all cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -502,9 +564,10 @@ const StarredFriendPicker: React.FC<{
   friends: FriendEntry[];
   selectedKeys: string[];
   disabled: boolean;
+  offline: boolean;
   onToggle: (key: string) => void;
   onGoToList: () => void;
-}> = ({ friends, selectedKeys, disabled, onToggle, onGoToList }) => {
+}> = ({ friends, selectedKeys, disabled, offline, onToggle, onGoToList }) => {
   const selectedSet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
 
   if (friends.length === 0) {
@@ -546,7 +609,9 @@ const StarredFriendPicker: React.FC<{
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
               style={{
-                backgroundColor: statusDotColor(f.statusTier, f.availability),
+                backgroundColor: offline
+                  ? '#555861'
+                  : statusDotColor(f.statusTier, f.availability),
               }}
             />
             <span>{f.displayName}</span>

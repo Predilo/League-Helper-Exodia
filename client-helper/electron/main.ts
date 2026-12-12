@@ -8,7 +8,7 @@ import {
   shell,
   Tray,
 } from 'electron';
-import { ConfigStore } from './store';
+import { ConfigStore, FriendsCacheStore } from './store';
 import { ArenaAutomationEngine } from './automation';
 import { syncExodiaHandbook } from './exodia';
 import {
@@ -22,6 +22,7 @@ let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
 let store: ConfigStore;
+let friendsCache: FriendsCacheStore;
 let engine: ArenaAutomationEngine;
 let latestUpdateInfo: UpdateInfo | null = null;
 
@@ -137,15 +138,21 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
-    store = new ConfigStore(app.getPath('userData'));
-    engine = new ArenaAutomationEngine(store.get(), {
-      onStatusChange: (status) => {
-        mainWindow?.webContents.send('status:changed', status);
+    const userDataDir = app.getPath('userData');
+    store = new ConfigStore(userDataDir);
+    friendsCache = new FriendsCacheStore(userDataDir);
+    engine = new ArenaAutomationEngine(
+      store.get(),
+      {
+        onStatusChange: (status) => {
+          mainWindow?.webContents.send('status:changed', status);
+        },
+        onLog: (entry) => {
+          mainWindow?.webContents.send('logs:entry', entry);
+        },
       },
-      onLog: (entry) => {
-        mainWindow?.webContents.send('logs:entry', entry);
-      },
-    });
+      friendsCache
+    );
 
     ipcMain.handle('config:get', () => store.get());
     ipcMain.handle('config:update', (_event, patch: Partial<HelperConfig>) => {

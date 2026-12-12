@@ -112,6 +112,13 @@ export interface FriendEntry {
   statusTier: FriendStatusTier;
 }
 
+export interface FriendsListSnapshot {
+  friends: FriendEntry[];
+  cached: boolean;
+  syncedAt: string | null;
+  accountName: string | null;
+}
+
 export const SPECIAL_CHAMPIONS = {
   NO_BAN: -1,
   BRAVERY: -3,
