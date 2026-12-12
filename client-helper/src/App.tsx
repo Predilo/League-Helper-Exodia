@@ -6,8 +6,13 @@ import {
   BRAVERY_ENTRY,
   ChampionEntry,
   ClientStatus,
+  createEmptyRankedRolePriorities,
   HelperConfig,
   NO_BAN_ENTRY,
+  PriorityMode,
+  RANKED_ROLES,
+  RankedPositionPreference,
+  RankedRole,
   SPECIAL_CHAMPIONS,
   UpdateInfo,
 } from './types';
@@ -29,6 +34,11 @@ const FALLBACK_CONFIG: HelperConfig = {
   actionDelayMs: 600,
   banPriority: [SPECIAL_CHAMPIONS.NO_BAN],
   pickPriority: [SPECIAL_CHAMPIONS.BRAVERY],
+  aramMayhemPickPriority: [],
+  aramPickPriority: [],
+  rankedPrimaryRole: 'MIDDLE',
+  rankedSecondaryRole: 'TOP',
+  rankedRolePriorities: createEmptyRankedRolePriorities(),
   squadMembers: [],
   starredFriends: [],
   autoAcceptInvitesEnabled: false,
@@ -42,9 +52,42 @@ const FALLBACK_STATUS: ClientStatus = {
   summonerName: null,
   phase: 'Disconnected',
   isArena: false,
+  activeMode: null,
   queueId: null,
   mapId: null,
   lastAction: null,
+};
+
+const PRIORITY_MODE_TABS: Array<{ id: PriorityMode; label: string }> = [
+  { id: 'arena', label: 'Arena' },
+  { id: 'aram-mayhem', label: 'ARAM Mayhem' },
+  { id: 'aram', label: 'ARAM' },
+  { id: 'ranked', label: 'Ranked Solo/Duo' },
+];
+
+const ROLE_LABELS: Record<RankedPositionPreference, string> = {
+  TOP: 'Top',
+  JUNGLE: 'Jungle',
+  MIDDLE: 'Mid',
+  BOTTOM: 'Bot',
+  UTILITY: 'Support',
+  FILL: 'Fill',
+};
+
+const POSITION_PREF_OPTIONS: RankedPositionPreference[] = [
+  'TOP',
+  'JUNGLE',
+  'MIDDLE',
+  'BOTTOM',
+  'UTILITY',
+  'FILL',
+];
+
+const MODE_BADGE_LABELS: Record<PriorityMode, string> = {
+  arena: 'Arena',
+  'aram-mayhem': 'ARAM Mayhem',
+  aram: 'ARAM',
+  ranked: 'Ranked Solo/Duo',
 };
 
 const DELAY_OPTIONS = [
@@ -55,6 +98,9 @@ const DELAY_OPTIONS = [
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('toggles');
+  const [priorityMode, setPriorityMode] = useState<PriorityMode>('arena');
+  const [selectedRankedRole, setSelectedRankedRole] =
+    useState<RankedRole>('MIDDLE');
   const [logExpanded, setLogExpanded] = useState(false);
   const [config, setConfig] = useState<HelperConfig>(FALLBACK_CONFIG);
   const [status, setStatus] = useState<ClientStatus>(FALLBACK_STATUS);
@@ -118,6 +164,59 @@ export const App: React.FC = () => {
   const patchConfig = (patch: Partial<HelperConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
     void window.arenaHelper?.updateConfig(patch).then(setConfig);
+  };
+
+  const updateRankedRolePriority = (
+    role: RankedRole,
+    field: 'banPriority' | 'pickPriority',
+    next: number[]
+  ) => {
+    const current =
+      config.rankedRolePriorities ?? createEmptyRankedRolePriorities();
+    patchConfig({
+      rankedRolePriorities: {
+        ...current,
+        [role]: {
+          ...current[role],
+          [field]: next,
+        },
+      },
+    });
+  };
+
+  const handlePrimaryRoleChange = (nextPrimary: RankedPositionPreference) => {
+    if (nextPrimary === 'FILL') {
+      patchConfig({
+        rankedPrimaryRole: 'FILL',
+        rankedSecondaryRole: 'FILL',
+      });
+      return;
+    }
+    // If new primary matches current secondary, swap secondary to previous primary (or fallback)
+    const nextSecondary =
+      config.rankedSecondaryRole === nextPrimary
+        ? config.rankedPrimaryRole !== 'FILL' &&
+          config.rankedPrimaryRole !== nextPrimary
+          ? config.rankedPrimaryRole
+          : 'FILL'
+        : config.rankedSecondaryRole;
+    patchConfig({
+      rankedPrimaryRole: nextPrimary,
+      rankedSecondaryRole: nextSecondary,
+    });
+  };
+
+  const handleSecondaryRoleChange = (
+    nextSecondary: RankedPositionPreference
+  ) => {
+    if (nextSecondary === config.rankedPrimaryRole && nextSecondary !== 'FILL') {
+      patchConfig({
+        rankedPrimaryRole: config.rankedSecondaryRole,
+        rankedSecondaryRole: nextSecondary,
+      });
+      return;
+    }
+    patchConfig({ rankedSecondaryRole: nextSecondary });
   };
 
   const handleClearLogs = () => {
@@ -187,11 +286,13 @@ export const App: React.FC = () => {
                   </span>
                 </>
               )}
-              {status.isArena && (
+              {(status.activeMode || status.isArena) && (
                 <>
                   <span className="h-3 w-px bg-[#32353d] shrink-0" />
                   <span className="font-medium text-[#e5be67] shrink-0">
-                    Arena
+                    {status.activeMode
+                      ? MODE_BADGE_LABELS[status.activeMode]
+                      : 'Arena'}
                   </span>
                 </>
               )}
@@ -432,7 +533,7 @@ export const App: React.FC = () => {
                 checked={config.arenaOnly}
                 onChange={(arenaOnly) => patchConfig({ arenaOnly })}
                 label="Arena Only"
-                description="Only run Auto-Ban and Auto-Pick in Arena and Multi-Team Arena queues."
+                description="When on, Auto-Ban and Auto-Pick only run in Arena. Turn off to also use your ARAM Mayhem, ARAM, and Ranked Solo/Duo lists."
                 accent="gold"
               />
 
@@ -470,37 +571,248 @@ export const App: React.FC = () => {
           </div>
         ) : activeTab === 'priority' ? (
           <div className="flex-1 min-h-0 flex flex-col gap-3">
+            {/* Mode Subtab Bar */}
+            <div className="flex items-center justify-between gap-3 shrink-0 flex-wrap">
+              <div
+                role="tablist"
+                aria-label="Game mode priority lists"
+                className="inline-flex items-center gap-1 bg-[#1c1d21] p-1 rounded-lg border border-[#2a2c33]"
+              >
+                {PRIORITY_MODE_TABS.map((tab) => {
+                  const active = priorityMode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => setPriorityMode(tab.id)}
+                      className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#c89b3c] text-[#121315]'
+                          : 'text-[#8f949e] hover:text-[#f0e6d2]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {config.arenaOnly && priorityMode !== 'arena' && (
+                <button
+                  type="button"
+                  onClick={() => patchConfig({ arenaOnly: false })}
+                  className="text-xs text-[#e5be67] hover:underline underline-offset-4 cursor-pointer"
+                >
+                  Arena Only is on — click to enable for this mode
+                </button>
+              )}
+            </div>
+
             {catalogError && (
               <div className="px-3 py-2 rounded-lg bg-[#2a1720] border border-[#e04f5f]/40 text-xs text-[#f5b4bc] shrink-0">
                 {catalogError}
               </div>
             )}
 
-            <div className="flex-1 min-h-0 grid grid-cols-2 gap-6">
-              <PriorityColumn
-                mode="ban"
-                title="Ban Priority"
-                enabled={config.autoBanEnabled}
-                priorityIds={config.banPriority}
-                onChangePriority={(banPriority) => patchConfig({ banPriority })}
-                champions={champions}
-                specialEntry={NO_BAN_ENTRY}
-                specialDescription="skip banning"
-              />
+            {priorityMode === 'arena' ? (
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-6">
+                <PriorityColumn
+                  mode="ban"
+                  title="Arena Ban Priority"
+                  enabled={config.autoBanEnabled}
+                  priorityIds={config.banPriority}
+                  onChangePriority={(banPriority) =>
+                    patchConfig({ banPriority })
+                  }
+                  champions={champions}
+                  specialEntry={NO_BAN_ENTRY}
+                  specialDescription="skip banning"
+                />
 
-              <PriorityColumn
-                mode="pick"
-                title="Pick Priority"
-                enabled={config.autoPickEnabled}
-                priorityIds={config.pickPriority}
-                onChangePriority={(pickPriority) =>
-                  patchConfig({ pickPriority })
-                }
-                champions={champions}
-                specialEntry={BRAVERY_ENTRY}
-                specialDescription="random Arena pick"
-              />
-            </div>
+                <PriorityColumn
+                  mode="pick"
+                  title="Arena Pick Priority"
+                  enabled={config.autoPickEnabled}
+                  priorityIds={config.pickPriority}
+                  onChangePriority={(pickPriority) =>
+                    patchConfig({ pickPriority })
+                  }
+                  champions={champions}
+                  specialEntry={BRAVERY_ENTRY}
+                  specialDescription="random Arena pick"
+                />
+              </div>
+            ) : priorityMode === 'aram-mayhem' ? (
+              <div className="flex-1 min-h-0 max-w-[520px] w-full mx-auto flex flex-col">
+                <PriorityColumn
+                  mode="pick"
+                  title="ARAM Mayhem Pick (Take) Priority"
+                  enabled={config.autoPickEnabled && !config.arenaOnly}
+                  priorityIds={config.aramMayhemPickPriority}
+                  onChangePriority={(aramMayhemPickPriority) =>
+                    patchConfig({ aramMayhemPickPriority })
+                  }
+                  champions={champions}
+                  emptyDescription="Add champions in priority order. Automatically grabs higher-priority champions off the bench."
+                />
+              </div>
+            ) : priorityMode === 'aram' ? (
+              <div className="flex-1 min-h-0 max-w-[520px] w-full mx-auto flex flex-col">
+                <PriorityColumn
+                  mode="pick"
+                  title="ARAM Pick (Take) Priority"
+                  enabled={config.autoPickEnabled && !config.arenaOnly}
+                  priorityIds={config.aramPickPriority}
+                  onChangePriority={(aramPickPriority) =>
+                    patchConfig({ aramPickPriority })
+                  }
+                  champions={champions}
+                  emptyDescription="Add champions in priority order. Automatically grabs higher-priority champions off the bench."
+                />
+              </div>
+            ) : (
+              /* Ranked Solo/Duo: Primary/Secondary Role Prefs + Role-Specific Ban & Pick */
+              <div className="flex-1 min-h-0 flex flex-col gap-3">
+                <div className="px-3.5 py-2.5 rounded-lg border border-[#2a2c33] bg-[#17181c] flex items-center justify-between gap-4 flex-wrap shrink-0">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <label className="flex items-center gap-2 text-xs text-[#9ea3ae]">
+                      <span className="font-semibold text-[#f0e6d2]">
+                        Primary
+                      </span>
+                      <select
+                        value={config.rankedPrimaryRole}
+                        onChange={(e) =>
+                          handlePrimaryRoleChange(
+                            e.target.value as RankedPositionPreference
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-md bg-[#1c1d21] border border-[#32353d] text-xs font-medium text-[#f0e6d2] focus:outline-none focus:border-[#c89b3c] cursor-pointer"
+                      >
+                        {POSITION_PREF_OPTIONS.map((role) => (
+                          <option key={role} value={role}>
+                            {ROLE_LABELS[role]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="flex items-center gap-2 text-xs text-[#9ea3ae]">
+                      <span className="font-semibold text-[#f0e6d2]">
+                        Secondary
+                      </span>
+                      <select
+                        value={
+                          config.rankedPrimaryRole === 'FILL'
+                            ? 'FILL'
+                            : config.rankedSecondaryRole
+                        }
+                        disabled={config.rankedPrimaryRole === 'FILL'}
+                        onChange={(e) =>
+                          handleSecondaryRoleChange(
+                            e.target.value as RankedPositionPreference
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-md bg-[#1c1d21] border border-[#32353d] text-xs font-medium text-[#f0e6d2] focus:outline-none focus:border-[#c89b3c] disabled:opacity-45 cursor-pointer"
+                      >
+                        {POSITION_PREF_OPTIONS.filter(
+                          (role) =>
+                            role === 'FILL' || role !== config.rankedPrimaryRole
+                        ).map((role) => (
+                          <option key={role} value={role}>
+                            {ROLE_LABELS[role]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  {/* Role sub-selector for editing Ban/Pick lists */}
+                  <div
+                    role="tablist"
+                    aria-label="Ranked role priority lists"
+                    className="inline-flex items-center gap-1 bg-[#1c1d21] p-1 rounded-lg border border-[#2a2c33]"
+                  >
+                    {RANKED_ROLES.map((role) => {
+                      const active = selectedRankedRole === role;
+                      const lists = config.rankedRolePriorities?.[role];
+                      const count =
+                        (lists?.banPriority?.length ?? 0) +
+                        (lists?.pickPriority?.length ?? 0);
+                      return (
+                        <button
+                          key={role}
+                          role="tab"
+                          type="button"
+                          aria-selected={active}
+                          onClick={() => setSelectedRankedRole(role)}
+                          className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-[#c89b3c] text-[#121315]'
+                              : 'text-[#8f949e] hover:text-[#f0e6d2]'
+                          }`}
+                        >
+                          <span>{ROLE_LABELS[role]}</span>
+                          {count > 0 && (
+                            <span
+                              className={`text-[10px] px-1 rounded tabular-nums ${
+                                active
+                                  ? 'bg-[#121315]/20 text-[#121315]'
+                                  : 'bg-[#282b33] text-[#c4c7cf]'
+                              }`}
+                            >
+                              {count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex-1 min-h-0 grid grid-cols-2 gap-6">
+                  <PriorityColumn
+                    mode="ban"
+                    title={`${ROLE_LABELS[selectedRankedRole]} Ban Priority`}
+                    enabled={config.autoBanEnabled && !config.arenaOnly}
+                    priorityIds={
+                      config.rankedRolePriorities?.[selectedRankedRole]
+                        ?.banPriority ?? []
+                    }
+                    onChangePriority={(next) =>
+                      updateRankedRolePriority(
+                        selectedRankedRole,
+                        'banPriority',
+                        next
+                      )
+                    }
+                    champions={champions}
+                    specialEntry={NO_BAN_ENTRY}
+                    specialDescription="skip banning"
+                  />
+
+                  <PriorityColumn
+                    mode="pick"
+                    title={`${ROLE_LABELS[selectedRankedRole]} Pick Priority`}
+                    enabled={config.autoPickEnabled && !config.arenaOnly}
+                    priorityIds={
+                      config.rankedRolePriorities?.[selectedRankedRole]
+                        ?.pickPriority ?? []
+                    }
+                    onChangePriority={(next) =>
+                      updateRankedRolePriority(
+                        selectedRankedRole,
+                        'pickPriority',
+                        next
+                      )
+                    }
+                    champions={champions}
+                    emptyDescription={`Add ${ROLE_LABELS[selectedRankedRole]} champions in priority order for Ranked Solo/Duo.`}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         ) : activeTab === 'friends' ? (
           <FriendsTab

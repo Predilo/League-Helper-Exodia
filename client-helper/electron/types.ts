@@ -7,6 +7,39 @@ export interface ChampionEntry {
   special?: 'no-ban' | 'bravery';
 }
 
+export type LobbyMode = 'arena' | 'aram-mayhem' | 'aram' | 'ranked';
+
+export type PriorityMode = 'arena' | 'aram-mayhem' | 'aram' | 'ranked';
+
+export type RankedRole = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
+
+export type RankedPositionPreference = RankedRole | 'FILL';
+
+export interface RolePriorityLists {
+  banPriority: number[];
+  pickPriority: number[];
+}
+
+export type RankedRolePriorities = Record<RankedRole, RolePriorityLists>;
+
+export const RANKED_ROLES: RankedRole[] = [
+  'TOP',
+  'JUNGLE',
+  'MIDDLE',
+  'BOTTOM',
+  'UTILITY',
+];
+
+export function createEmptyRankedRolePriorities(): RankedRolePriorities {
+  return {
+    TOP: { banPriority: [], pickPriority: [] },
+    JUNGLE: { banPriority: [], pickPriority: [] },
+    MIDDLE: { banPriority: [], pickPriority: [] },
+    BOTTOM: { banPriority: [], pickPriority: [] },
+    UTILITY: { banPriority: [], pickPriority: [] },
+  };
+}
+
 export interface HelperConfig {
   autoAccept: boolean;
   autoBanEnabled: boolean;
@@ -18,10 +51,19 @@ export interface HelperConfig {
   arenaOnly: boolean;
   /** Delay in ms before locking in ban/pick so you have a split-second to react */
   actionDelayMs: number;
-  /** Ordered priority list of champion IDs (-1 = No Ban) */
+  /** Arena Ban Priority list of champion IDs (-1 = No Ban) */
   banPriority: number[];
-  /** Ordered priority list of champion IDs (-3 = Bravery) */
+  /** Arena Pick Priority list of champion IDs (-3 = Bravery) */
   pickPriority: number[];
+  /** ARAM Mayhem Pick/Bench priority list */
+  aramMayhemPickPriority: number[];
+  /** ARAM Pick/Bench priority list */
+  aramPickPriority: number[];
+  /** Ranked Solo/Duo lobby role preferences */
+  rankedPrimaryRole: RankedPositionPreference;
+  rankedSecondaryRole: RankedPositionPreference;
+  /** Ranked Solo/Duo role-specific Ban & Pick priority lists */
+  rankedRolePriorities: RankedRolePriorities;
   /** Saved friend names / Riot IDs for one-click Invite Squad */
   squadMembers: string[];
   /** Starred friend IDs (puuid or chat id) */
@@ -60,6 +102,7 @@ export interface ClientStatus {
   summonerName: string | null;
   phase: GameflowPhase;
   isArena: boolean;
+  activeMode: PriorityMode | null;
   queueId: number | null;
   mapId: number | null;
   lastAction: string | null;
@@ -135,6 +178,11 @@ export const DEFAULT_CONFIG: HelperConfig = {
   actionDelayMs: 600,
   banPriority: [SPECIAL_CHAMPIONS.NO_BAN],
   pickPriority: [SPECIAL_CHAMPIONS.BRAVERY],
+  aramMayhemPickPriority: [],
+  aramPickPriority: [],
+  rankedPrimaryRole: 'MIDDLE',
+  rankedSecondaryRole: 'TOP',
+  rankedRolePriorities: createEmptyRankedRolePriorities(),
   squadMembers: [],
   starredFriends: [],
   autoAcceptInvitesEnabled: false,

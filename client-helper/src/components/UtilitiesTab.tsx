@@ -10,6 +10,7 @@ import {
   CapsuleSummary,
   ChampionShardSummary,
   DisenchantResult,
+  LobbyMode,
   OpenCapsulesResult,
 } from '../types';
 
@@ -144,7 +145,7 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
     }
   };
 
-  const handleCreateLobby = async (mode: 'arena' | 'aram' | 'practice') => {
+  const handleCreateLobby = async (mode: LobbyMode) => {
     const api = window.arenaHelper;
     if (!api || !connected || lobbyAction) return;
     setFeedback(null);
@@ -155,9 +156,11 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
         const label =
           mode === 'arena'
             ? 'Arena'
-            : mode === 'aram'
-              ? 'ARAM'
-              : 'Practice Tool';
+            : mode === 'aram-mayhem'
+              ? 'ARAM Mayhem'
+              : mode === 'aram'
+                ? 'ARAM'
+                : 'Ranked Solo/Duo';
         setFeedback({ tone: 'success', text: `Created ${label} lobby.` });
       } else {
         setFeedback({
@@ -416,17 +419,17 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
         </div>
 
         {/* Row 3: One-Click Lobby Launcher */}
-        <div className="flex items-center justify-between gap-4 py-3.5">
+        <div className="flex items-center justify-between gap-4 py-3.5 flex-wrap">
           <div className="min-w-0 flex-1">
             <h2 className="text-[15px] font-semibold text-[#f0e6d2] truncate">
-              Lobby Launcher
+              Quick Launch
             </h2>
             <p className="text-[13px] text-[#8f949e] mt-0.5 truncate">
-              Create an Arena, ARAM, or Practice Tool lobby in one click.
+              Create an Arena, ARAM Mayhem, ARAM, or Ranked Solo/Duo lobby in one click.
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 flex-wrap shrink-0">
             <button
               type="button"
               disabled={!connected || lobbyAction !== null}
@@ -434,6 +437,14 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
               className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#c89b3c] hover:bg-[#d8ab4c] text-[#121315] disabled:bg-[#23252a] disabled:text-[#6d717a] disabled:pointer-events-none transition-colors cursor-pointer"
             >
               Arena
+            </button>
+            <button
+              type="button"
+              disabled={!connected || lobbyAction !== null}
+              onClick={() => void handleCreateLobby('aram-mayhem')}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#373a42] bg-[#1c1d21] hover:bg-[#27292f] hover:border-[#c89b3c] text-[#f0e6d2] disabled:border-[#282a30] disabled:bg-[#23252a] disabled:text-[#6d717a] disabled:pointer-events-none transition-colors cursor-pointer"
+            >
+              ARAM Mayhem
             </button>
             <button
               type="button"
@@ -446,10 +457,10 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
             <button
               type="button"
               disabled={!connected || lobbyAction !== null}
-              onClick={() => void handleCreateLobby('practice')}
+              onClick={() => void handleCreateLobby('ranked')}
               className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#373a42] bg-[#1c1d21] hover:bg-[#27292f] hover:border-[#c89b3c] text-[#f0e6d2] disabled:border-[#282a30] disabled:bg-[#23252a] disabled:text-[#6d717a] disabled:pointer-events-none transition-colors cursor-pointer"
             >
-              Practice
+              Ranked Solo/Duo
             </button>
           </div>
         </div>

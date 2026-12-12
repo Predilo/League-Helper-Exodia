@@ -1,11 +1,47 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  createEmptyRankedRolePriorities,
   DEFAULT_CONFIG,
   FriendEntry,
   FriendsListSnapshot,
   HelperConfig,
+  RANKED_ROLES,
+  RankedPositionPreference,
+  RankedRolePriorities,
 } from './types';
+
+const VALID_POSITION_PREFS = new Set<RankedPositionPreference>([
+  'TOP',
+  'JUNGLE',
+  'MIDDLE',
+  'BOTTOM',
+  'UTILITY',
+  'FILL',
+]);
+
+function parseNumberArray(value: unknown, fallback: number[]): number[] {
+  return Array.isArray(value)
+    ? value.filter((n): n is number => typeof n === 'number')
+    : fallback;
+}
+
+function parseRankedRolePriorities(value: unknown): RankedRolePriorities {
+  const base = createEmptyRankedRolePriorities();
+  if (!value || typeof value !== 'object') return base;
+  const record = value as Record<string, unknown>;
+  for (const role of RANKED_ROLES) {
+    const entry = record[role];
+    if (entry && typeof entry === 'object') {
+      const obj = entry as { banPriority?: unknown; pickPriority?: unknown };
+      base[role] = {
+        banPriority: parseNumberArray(obj.banPriority, []),
+        pickPriority: parseNumberArray(obj.pickPriority, []),
+      };
+    }
+  }
+  return base;
+}
 
 export class ConfigStore {
   private filePath: string;
@@ -24,12 +60,39 @@ export class ConfigStore {
         return {
           ...DEFAULT_CONFIG,
           ...parsed,
-          banPriority: Array.isArray(parsed.banPriority)
-            ? parsed.banPriority.filter((n): n is number => typeof n === 'number')
-            : DEFAULT_CONFIG.banPriority,
-          pickPriority: Array.isArray(parsed.pickPriority)
-            ? parsed.pickPriority.filter((n): n is number => typeof n === 'number')
-            : DEFAULT_CONFIG.pickPriority,
+          banPriority: parseNumberArray(
+            parsed.banPriority,
+            DEFAULT_CONFIG.banPriority
+          ),
+          pickPriority: parseNumberArray(
+            parsed.pickPriority,
+            DEFAULT_CONFIG.pickPriority
+          ),
+          aramMayhemPickPriority: parseNumberArray(
+            parsed.aramMayhemPickPriority,
+            DEFAULT_CONFIG.aramMayhemPickPriority
+          ),
+          aramPickPriority: parseNumberArray(
+            parsed.aramPickPriority,
+            DEFAULT_CONFIG.aramPickPriority
+          ),
+          rankedPrimaryRole:
+            typeof parsed.rankedPrimaryRole === 'string' &&
+            VALID_POSITION_PREFS.has(
+              parsed.rankedPrimaryRole as RankedPositionPreference
+            )
+              ? (parsed.rankedPrimaryRole as RankedPositionPreference)
+              : DEFAULT_CONFIG.rankedPrimaryRole,
+          rankedSecondaryRole:
+            typeof parsed.rankedSecondaryRole === 'string' &&
+            VALID_POSITION_PREFS.has(
+              parsed.rankedSecondaryRole as RankedPositionPreference
+            )
+              ? (parsed.rankedSecondaryRole as RankedPositionPreference)
+              : DEFAULT_CONFIG.rankedSecondaryRole,
+          rankedRolePriorities: parseRankedRolePriorities(
+            parsed.rankedRolePriorities
+          ),
           squadMembers: Array.isArray(parsed.squadMembers)
             ? parsed.squadMembers.filter((s): s is string => typeof s === 'string')
             : DEFAULT_CONFIG.squadMembers,

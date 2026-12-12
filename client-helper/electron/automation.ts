@@ -17,7 +17,11 @@ import {
   FriendStatusTier,
   GameflowPhase,
   HelperConfig,
+  LobbyMode,
   OpenCapsulesResult,
+  PriorityMode,
+  RankedPositionPreference,
+  RankedRole,
   SPECIAL_CHAMPIONS,
 } from './types';
 
@@ -57,6 +61,11 @@ interface ChampSelectMember {
   cellId: number;
   championId: number;
   championPickIntent?: number;
+  assignedPosition?: string;
+}
+
+interface BenchChampion {
+  championId: number;
 }
 
 interface ChampSelectSession {
@@ -68,6 +77,8 @@ interface ChampSelectSession {
   };
   myTeam?: ChampSelectMember[];
   theirTeam?: ChampSelectMember[];
+  benchEnabled?: boolean;
+  benchChampions?: BenchChampion[];
 }
 
 interface SummonerInfo {
@@ -160,6 +171,20 @@ interface LiveClientAllGameData {
 }
 
 const ARENA_QUEUE_IDS = new Set([1700, 1710, 1750]);
+const ARAM_MAYHEM_QUEUE_IDS = new Set([2400, 3270]);
+const ARAM_QUEUE_ID = 450;
+const RANKED_SOLO_QUEUE_ID = 420;
+
+const ASSIGNED_POSITION_MAP: Record<string, RankedRole> = {
+  top: 'TOP',
+  jungle: 'JUNGLE',
+  middle: 'MIDDLE',
+  mid: 'MIDDLE',
+  bottom: 'BOTTOM',
+  adc: 'BOTTOM',
+  utility: 'UTILITY',
+  support: 'UTILITY',
+};
 
 export class ArenaAutomationEngine {
   private lcu = new LcuClient();
@@ -169,6 +194,7 @@ export class ArenaAutomationEngine {
     summonerName: null,
     phase: 'Disconnected',
     isArena: false,
+    activeMode: null,
     queueId: null,
     mapId: null,
     lastAction: null,
@@ -181,6 +207,7 @@ export class ArenaAutomationEngine {
   // Per-session guards
   private lastAcceptedAt = 0;
   private lastPlayAgainAt = 0;
+  private lastBenchSwapAt = 0;
   private actionCooldownUntil = new Map<number, number>();
   private inFlightActionIds = new Set<number>();
   private failedActionAttempts = new Map<number, number>();
@@ -193,6 +220,7 @@ export class ArenaAutomationEngine {
   private lastLiveApiCheckAt = 0;
   private lastInviteCheckAt = 0;
   private autoInvitedThisLobby = false;
+  private appliedRolesThisLobby = false;
   private acceptedInvitationIds = new Set<string>();
   private championNameLookup = new Map<number, string>();
   private championKeyLookup = new Map<number, string>();
@@ -230,7 +258,18 @@ export class ArenaAutomationEngine {
   }
 
   updateConfig(config: HelperConfig) {
+    const rolesChanged =
+      config.rankedPrimaryRole !== this.config.rankedPrimaryRole ||
+      config.rankedSecondaryRole !== this.config.rankedSecondaryRole;
     this.config = config;
+    if (
+      rolesChanged &&
+      this.status.connected &&
+      this.status.phase === 'Lobby' &&
+      this.status.activeMode === 'ranked'
+    ) {
+      void this.applyRankedPositionPreferences();
+    }
   }
 
   getStatus(): ClientStatus {
@@ -432,8 +471,35 @@ export class ArenaAutomationEngine {
     };
   }
 
+  private async applyRankedPositionPreferences(): Promise<boolean> {
+    const firstPreference: RankedPositionPreference =
+      this.config.rankedPrimaryRole || 'MIDDLE';
+    const secondPreference: RankedPositionPreference | 'UNASSIGNED' =
+      firstPreference === 'FILL'
+        ? 'UNASSIGNED'
+        : this.config.rankedSecondaryRole &&
+            this.config.rankedSecondaryRole !== firstPreference
+          ? this.config.rankedSecondaryRole
+          : 'FILL';
+
+    const res = await this.lcu.request(
+      'PUT',
+      '/lol-lobby/v2/lobby/members/localMember/position-preferences',
+      { firstPreference, secondPreference }
+    );
+    if (res.ok) {
+      const label =
+        firstPreference === 'FILL'
+          ? 'Fill'
+          : `${firstPreference} / ${secondPreference}`;
+      this.addLog('info', `Applied Ranked roles: ${label}`);
+      return true;
+    }
+    return false;
+  }
+
   async createLobby(
-    mode: 'arena' | 'aram' | 'practice'
+    mode: LobbyMode
   ): Promise<{ ok: boolean; error?: string }> {
     if (!this.status.connected) {
       return { ok: false, error: 'League Client is not connected.' };
@@ -475,9 +541,44 @@ export class ArenaAutomationEngine {
       };
     }
 
+    if (mode === 'aram-mayhem') {
+      let mayhemQueueId = 2400;
+      let mayhemLabel = 'ARAM Mayhem';
+      const queuesRes = await this.lcu.request<GameQueueInfo[]>(
+        'GET',
+        '/lol-game-queues/v1/queues'
+      );
+      if (queuesRes.ok && Array.isArray(queuesRes.data)) {
+        const activeMayhem = queuesRes.data.find(
+          (q) =>
+            q.queueAvailability === 'Available' &&
+            ((q.gameMode || '').toUpperCase() === 'KIWI' ||
+              (q.name || '').toLowerCase().includes('mayhem'))
+        );
+        if (activeMayhem) {
+          mayhemQueueId = activeMayhem.id;
+          mayhemLabel = activeMayhem.name || 'ARAM Mayhem';
+        }
+      }
+
+      const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
+        queueId: mayhemQueueId,
+      });
+      if (res.ok) {
+        const msg = `Created ${mayhemLabel} lobby`;
+        this.emitStatus({ lastAction: msg });
+        this.addLog('success', msg);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: `Could not create ${mayhemLabel} lobby (HTTP ${res.status}). Queue may not be active.`,
+      };
+    }
+
     if (mode === 'aram') {
       const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
-        queueId: 450,
+        queueId: ARAM_QUEUE_ID,
       });
       if (res.ok) {
         const msg = 'Created ARAM lobby';
@@ -491,50 +592,26 @@ export class ArenaAutomationEngine {
       };
     }
 
-    // Practice Tool: try standard solo custom lobby (teamSize: 1), then fallback to queueId 3140
-    const customBody = {
-      customGameLobby: {
-        configuration: {
-          gameMode: 'PRACTICETOOL',
-          gameMutator: '',
-          gameServerRegion: '',
-          mapId: 11,
-          mutators: { id: 1 },
-          spectatorPolicy: 'NotAllowed',
-          teamSize: 1,
-        },
-        lobbyName: 'Practice Tool',
-        lobbyPassword: '',
-      },
-      isCustom: true,
-    };
-
-    const customRes = await this.lcu.request(
-      'POST',
-      '/lol-lobby/v2/lobby',
-      customBody
-    );
-    if (customRes.ok) {
-      const msg = 'Created Practice Tool lobby';
-      this.emitStatus({ lastAction: msg });
-      this.addLog('success', msg);
-      return { ok: true };
+    if (mode === 'ranked') {
+      const res = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
+        queueId: RANKED_SOLO_QUEUE_ID,
+      });
+      if (res.ok) {
+        await new Promise((r) => setTimeout(r, 250));
+        await this.applyRankedPositionPreferences();
+        this.appliedRolesThisLobby = true;
+        const msg = 'Created Ranked Solo/Duo lobby';
+        this.emitStatus({ lastAction: msg });
+        this.addLog('success', msg);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: `Could not create Ranked Solo/Duo lobby (HTTP ${res.status}).`,
+      };
     }
 
-    const queueRes = await this.lcu.request('POST', '/lol-lobby/v2/lobby', {
-      queueId: 3140,
-    });
-    if (queueRes.ok) {
-      const msg = 'Created Practice Tool lobby';
-      this.emitStatus({ lastAction: msg });
-      this.addLog('success', msg);
-      return { ok: true };
-    }
-
-    return {
-      ok: false,
-      error: `Could not create Practice Tool lobby (HTTP ${customRes.status}/${queueRes.status}).`,
-    };
+    return { ok: false, error: 'Unsupported lobby mode.' };
   }
 
   async inviteSquad(): Promise<{
@@ -945,6 +1022,7 @@ export class ArenaAutomationEngine {
         }
         if (prevPhase === 'Lobby' || phase !== 'Lobby') {
           this.autoInvitedThisLobby = false;
+          this.appliedRolesThisLobby = false;
         }
         if (
           phase === 'None' ||
@@ -967,7 +1045,22 @@ export class ArenaAutomationEngine {
       ) {
         await this.refreshGameflowSession(phase);
       } else {
-        this.emitStatus({ phase, isArena: false, queueId: null, mapId: null });
+        this.emitStatus({
+          phase,
+          isArena: false,
+          activeMode: null,
+          queueId: null,
+          mapId: null,
+        });
+      }
+
+      if (
+        phase === 'Lobby' &&
+        this.status.activeMode === 'ranked' &&
+        !this.appliedRolesThisLobby
+      ) {
+        this.appliedRolesThisLobby = true;
+        await this.applyRankedPositionPreferences();
       }
 
       if (phase === 'ReadyCheck' && this.config.autoAccept) {
@@ -1039,6 +1132,7 @@ export class ArenaAutomationEngine {
       summonerName: null,
       phase: 'Disconnected',
       isArena: false,
+      activeMode: null,
       queueId: null,
       mapId: null,
     });
@@ -1089,7 +1183,30 @@ export class ArenaAutomationEngine {
       modeTokens.includes('CHERRY') ||
       modeTokens.includes('ARENA');
 
-    this.emitStatus({ phase, queueId, mapId, isArena });
+    const isAramMayhem =
+      !isArena &&
+      ((queueId !== null && ARAM_MAYHEM_QUEUE_IDS.has(queueId)) ||
+        modeTokens.includes('KIWI') ||
+        modeTokens.includes('MAYHEM'));
+
+    const isAram =
+      !isArena &&
+      !isAramMayhem &&
+      (queueId === ARAM_QUEUE_ID || modeTokens.includes('ARAM'));
+
+    const isRankedSolo = queueId === RANKED_SOLO_QUEUE_ID;
+
+    const activeMode: PriorityMode | null = isArena
+      ? 'arena'
+      : isAramMayhem
+        ? 'aram-mayhem'
+        : isAram
+          ? 'aram'
+          : isRankedSolo
+            ? 'ranked'
+            : null;
+
+    this.emitStatus({ phase, queueId, mapId, isArena, activeMode });
   }
 
   private async handleReadyCheck() {
@@ -1274,8 +1391,68 @@ export class ArenaAutomationEngine {
     }
   }
 
+  private resolveAssignedRankedRole(session: ChampSelectSession): RankedRole | null {
+    const me = (session.myTeam ?? []).find(
+      (m) => m.cellId === session.localPlayerCellId
+    );
+    const raw = (me?.assignedPosition || '').trim().toLowerCase();
+    if (raw && ASSIGNED_POSITION_MAP[raw]) {
+      return ASSIGNED_POSITION_MAP[raw];
+    }
+    if (this.config.rankedPrimaryRole && this.config.rankedPrimaryRole !== 'FILL') {
+      return this.config.rankedPrimaryRole;
+    }
+    return null;
+  }
+
+  private async handleAramBenchTake(
+    session: ChampSelectSession,
+    pickList: number[]
+  ) {
+    if (!this.config.autoPickEnabled || pickList.length === 0) return;
+    if (!session.benchEnabled || !Array.isArray(session.benchChampions)) return;
+
+    const now = Date.now();
+    if (now - this.lastBenchSwapAt < 1000) return;
+
+    const me = (session.myTeam ?? []).find(
+      (m) => m.cellId === session.localPlayerCellId
+    );
+    const currentChampId = me?.championId ?? 0;
+    const currentRank =
+      currentChampId > 0 ? pickList.indexOf(currentChampId) : -1;
+
+    const benchIds = new Set(
+      session.benchChampions
+        .map((b) => b.championId)
+        .filter((id) => typeof id === 'number' && id > 0)
+    );
+    if (benchIds.size === 0) return;
+
+    // Pick the highest-priority champion on the bench that outranks our current champ
+    const limit = currentRank === -1 ? pickList.length : currentRank;
+    for (let i = 0; i < limit; i++) {
+      const targetId = pickList[i];
+      if (targetId <= 0 || !benchIds.has(targetId)) continue;
+
+      this.lastBenchSwapAt = now;
+      const swapRes = await this.lcu.request(
+        'POST',
+        `/lol-champ-select/v1/session/bench/swap/${targetId}`
+      );
+      if (swapRes.ok) {
+        const msg = `Took ${this.champLabel(targetId)} from ARAM bench`;
+        this.emitStatus({ lastAction: msg });
+        this.addLog('success', msg);
+      }
+      return;
+    }
+  }
+
   private async handleChampSelect() {
     if (!this.config.autoBanEnabled && !this.config.autoPickEnabled) return;
+
+    const activeMode = this.status.activeMode;
 
     if (this.config.arenaOnly && !this.status.isArena) {
       if (!this.loggedArenaSkip) {
@@ -1296,6 +1473,35 @@ export class ArenaAutomationEngine {
 
     const session = sessionRes.data;
     const localCellId = session.localPlayerCellId;
+
+    // ARAM & ARAM Mayhem are Pick (Bench Take) only
+    if (activeMode === 'aram-mayhem' || activeMode === 'aram') {
+      const aramList =
+        activeMode === 'aram-mayhem'
+          ? this.config.aramMayhemPickPriority
+          : this.config.aramPickPriority;
+      await this.handleAramBenchTake(session, aramList);
+      return;
+    }
+
+    // Resolve mode-specific Ban & Pick priority lists
+    let activeBanList = this.config.banPriority;
+    let activePickList = this.config.pickPriority;
+    const allowBravery = activeMode === 'arena' || activeMode === null;
+    let roleLabel = '';
+
+    if (activeMode === 'ranked') {
+      const role = this.resolveAssignedRankedRole(session);
+      if (role) {
+        activeBanList = this.config.rankedRolePriorities[role]?.banPriority ?? [];
+        activePickList = this.config.rankedRolePriorities[role]?.pickPriority ?? [];
+        roleLabel = ` · ${role}`;
+      } else {
+        activeBanList = [];
+        activePickList = [];
+      }
+    }
+
     const flatActions = (session.actions ?? []).flat();
 
     const bannedIds = new Set<number>();
@@ -1351,7 +1557,7 @@ export class ArenaAutomationEngine {
         .join(', ');
       this.addLog(
         'info',
-        `ChampSelect ready (cell=${localCellId}, active=[${summary || 'waiting'}])`
+        `ChampSelect ready (${activeMode ?? 'default'}${roleLabel}, cell=${localCellId}, active=[${summary || 'waiting'}])`
       );
     }
 
@@ -1371,6 +1577,7 @@ export class ArenaAutomationEngine {
 
       if (isBanAction && this.config.autoBanEnabled) {
         const candidates = this.getBanCandidates(
+          activeBanList,
           bannedIds,
           teammateProtectedIds
         );
@@ -1379,7 +1586,12 @@ export class ArenaAutomationEngine {
         }
       } else if (isPickAction && this.config.autoPickEnabled) {
         await this.refreshPool('pick');
-        const candidates = this.getPickCandidates(bannedIds, pickedIds);
+        const candidates = this.getPickCandidates(
+          activePickList,
+          bannedIds,
+          pickedIds,
+          allowBravery
+        );
         // If one of our candidates is already hovered, prioritize locking it in first
         if (action.championId !== 0 && candidates.includes(action.championId)) {
           const rest = candidates.filter((id) => id !== action.championId);
@@ -1391,9 +1603,10 @@ export class ArenaAutomationEngine {
       }
     }
 
-    // Auto-open Exodia build(s) when Auto-Pick + Open Exodia are ON
+    // Auto-open Exodia build(s) in Arena when Auto-Pick + Open Exodia are ON
     // and our champion is actually locked in (completed)
     if (
+      this.status.isArena &&
       this.config.autoPickEnabled &&
       this.config.openExodiaOnPick &&
       !this.exodiaOpenedForMatch
@@ -1523,11 +1736,12 @@ export class ArenaAutomationEngine {
   }
 
   private getBanCandidates(
+    banList: number[],
     bannedIds: Set<number>,
     teammateProtectedIds: Set<number>
   ): number[] {
     const out: number[] = [];
-    for (const champId of this.config.banPriority) {
+    for (const champId of banList) {
       if (champId === SPECIAL_CHAMPIONS.NO_BAN) {
         out.push(champId);
         continue;
@@ -1540,13 +1754,15 @@ export class ArenaAutomationEngine {
   }
 
   private getPickCandidates(
+    pickList: number[],
     bannedIds: Set<number>,
-    pickedIds: Set<number>
+    pickedIds: Set<number>,
+    allowBravery: boolean
   ): number[] {
     const out: number[] = [];
-    for (const champId of this.config.pickPriority) {
+    for (const champId of pickList) {
       if (champId === SPECIAL_CHAMPIONS.BRAVERY) {
-        if (this.config.randomizePick) continue;
+        if (!allowBravery || this.config.randomizePick) continue;
         out.push(champId);
         continue;
       }
@@ -1567,8 +1783,8 @@ export class ArenaAutomationEngine {
           const j = Math.floor(Math.random() * (i + 1));
           [out[i], out[j]] = [out[j], out[i]];
         }
-      } else if (out.length === 0) {
-        // Exception fallback: only pick Bravery if none of the real champions in the list are available
+      } else if (out.length === 0 && allowBravery) {
+        // Exception fallback: only pick Bravery in Arena if none of the real champions are available
         out.push(SPECIAL_CHAMPIONS.BRAVERY);
       }
     }

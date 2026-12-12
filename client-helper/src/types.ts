@@ -6,6 +6,39 @@ export interface ChampionEntry {
   special?: 'no-ban' | 'bravery';
 }
 
+export type LobbyMode = 'arena' | 'aram-mayhem' | 'aram' | 'ranked';
+
+export type PriorityMode = 'arena' | 'aram-mayhem' | 'aram' | 'ranked';
+
+export type RankedRole = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
+
+export type RankedPositionPreference = RankedRole | 'FILL';
+
+export interface RolePriorityLists {
+  banPriority: number[];
+  pickPriority: number[];
+}
+
+export type RankedRolePriorities = Record<RankedRole, RolePriorityLists>;
+
+export const RANKED_ROLES: RankedRole[] = [
+  'TOP',
+  'JUNGLE',
+  'MIDDLE',
+  'BOTTOM',
+  'UTILITY',
+];
+
+export function createEmptyRankedRolePriorities(): RankedRolePriorities {
+  return {
+    TOP: { banPriority: [], pickPriority: [] },
+    JUNGLE: { banPriority: [], pickPriority: [] },
+    MIDDLE: { banPriority: [], pickPriority: [] },
+    BOTTOM: { banPriority: [], pickPriority: [] },
+    UTILITY: { banPriority: [], pickPriority: [] },
+  };
+}
+
 export interface HelperConfig {
   autoAccept: boolean;
   autoBanEnabled: boolean;
@@ -17,6 +50,11 @@ export interface HelperConfig {
   actionDelayMs: number;
   banPriority: number[];
   pickPriority: number[];
+  aramMayhemPickPriority: number[];
+  aramPickPriority: number[];
+  rankedPrimaryRole: RankedPositionPreference;
+  rankedSecondaryRole: RankedPositionPreference;
+  rankedRolePriorities: RankedRolePriorities;
   squadMembers: string[];
   starredFriends: string[];
   autoAcceptInvitesEnabled: boolean;
@@ -37,6 +75,7 @@ export interface ClientStatus {
   summonerName: string | null;
   phase: string;
   isArena: boolean;
+  activeMode: PriorityMode | null;
   queueId: number | null;
   mapId: number | null;
   lastAction: string | null;
@@ -139,9 +178,7 @@ export interface ArenaHelperApi {
   getCapsuleSummary: () => Promise<CapsuleSummary | null>;
   openAllCapsules: () => Promise<OpenCapsulesResult>;
   restartUx: () => Promise<{ ok: boolean; error?: string }>;
-  createLobby: (
-    mode: 'arena' | 'aram' | 'practice'
-  ) => Promise<{ ok: boolean; error?: string }>;
+  createLobby: (mode: LobbyMode) => Promise<{ ok: boolean; error?: string }>;
   inviteSquad: () => Promise<{
     ok: boolean;
     invitedCount: number;

@@ -16,7 +16,7 @@ import {
   installGitHubUpdate,
   UpdateInfo,
 } from './updater';
-import type { HelperConfig } from './types';
+import type { HelperConfig, LobbyMode } from './types';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -186,7 +186,7 @@ if (!gotLock) {
     ipcMain.handle('client:restartUx', () => engine.restartClientUx());
     ipcMain.handle(
       'lobby:create',
-      (_event, mode: 'arena' | 'aram' | 'practice') => engine.createLobby(mode)
+      (_event, mode: LobbyMode) => engine.createLobby(mode)
     );
     ipcMain.handle('lobby:inviteSquad', () => engine.inviteSquad());
     ipcMain.handle('lobby:leave', () => engine.leaveLobby());

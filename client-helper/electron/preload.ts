@@ -7,6 +7,7 @@ import type {
   DisenchantResult,
   FriendsListSnapshot,
   HelperConfig,
+  LobbyMode,
   OpenCapsulesResult,
 } from './types';
 import type { UpdateInfo } from './updater';
@@ -27,9 +28,7 @@ export interface ArenaHelperApi {
   getCapsuleSummary: () => Promise<CapsuleSummary | null>;
   openAllCapsules: () => Promise<OpenCapsulesResult>;
   restartUx: () => Promise<{ ok: boolean; error?: string }>;
-  createLobby: (
-    mode: 'arena' | 'aram' | 'practice'
-  ) => Promise<{ ok: boolean; error?: string }>;
+  createLobby: (mode: LobbyMode) => Promise<{ ok: boolean; error?: string }>;
   inviteSquad: () => Promise<{
     ok: boolean;
     invitedCount: number;

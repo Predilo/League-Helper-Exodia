@@ -18,8 +18,9 @@ interface PriorityColumnProps {
   priorityIds: number[];
   onChangePriority: (next: number[]) => void;
   champions: ChampionEntry[];
-  specialEntry: ChampionEntry;
-  specialDescription: string;
+  specialEntry?: ChampionEntry;
+  specialDescription?: string;
+  emptyDescription?: string;
 }
 
 interface DragState {
@@ -44,6 +45,7 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
   champions,
   specialEntry,
   specialDescription,
+  emptyDescription,
 }) => {
   const [query, setQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -63,7 +65,9 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
 
   const championMap = useMemo(() => {
     const map = new Map<number, ChampionEntry>();
-    map.set(specialEntry.id, specialEntry);
+    if (specialEntry) {
+      map.set(specialEntry.id, specialEntry);
+    }
     for (const c of champions) {
       map.set(c.id, c);
     }
@@ -74,9 +78,8 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
 
   const filteredCandidates = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const pool = [specialEntry, ...champions].filter(
-      (c) => !selectedSet.has(c.id)
-    );
+    const basePool = specialEntry ? [specialEntry, ...champions] : champions;
+    const pool = basePool.filter((c) => !selectedSet.has(c.id));
     if (!q) return pool.slice(0, 24);
     return pool
       .filter(
@@ -261,7 +264,7 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
     }
   };
 
-  const hasSpecial = selectedSet.has(specialEntry.id);
+  const hasSpecial = specialEntry ? selectedSet.has(specialEntry.id) : true;
 
   return (
     <section className="flex flex-col min-h-0">
@@ -296,9 +299,9 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
               setDropdownOpen(true);
             }}
             placeholder={
-              isBan
-                ? 'Search champion or No Ban...'
-                : 'Search champion or Bravery...'
+              specialEntry
+                ? `Search champion or ${specialEntry.name}...`
+                : 'Search champion...'
             }
             className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#1c1d21] border border-[#2e3037] text-[#f0e6d2] placeholder:text-[#8f949e] focus:outline-none focus:border-[#c89b3c] transition-colors"
           />
@@ -332,7 +335,7 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
           )}
         </div>
 
-        {!hasSpecial && (
+        {specialEntry && !hasSpecial && (
           <button
             type="button"
             onClick={() => addEntry(specialEntry.id)}
@@ -347,9 +350,11 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
               <span className="font-medium text-[#f0e6d2]">
                 Add {specialEntry.name}
               </span>
-              <span className="text-[#8f949e] truncate">
-                ({specialDescription})
-              </span>
+              {specialDescription && (
+                <span className="text-[#8f949e] truncate">
+                  ({specialDescription})
+                </span>
+              )}
             </span>
             <Plus className="w-3.5 h-3.5 shrink-0 text-[#8f949e]" />
           </button>
@@ -368,9 +373,12 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
               No {isBan ? 'bans' : 'picks'} added
             </p>
             <p className="text-xs text-[#8f949e] mt-1 max-w-[230px] leading-relaxed">
-              {isBan
-                ? 'Add champions in priority order, or add No Ban to skip banning.'
-                : 'Add champions in priority order, or add Bravery as your fallback.'}
+              {emptyDescription ??
+                (isBan
+                  ? 'Add champions in priority order, or add No Ban to skip banning.'
+                  : specialEntry
+                    ? `Add champions in priority order, or add ${specialEntry.name} as your fallback.`
+                    : 'Add champions in priority order.')}
             </p>
           </div>
         ) : (
