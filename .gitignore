@@ -7,3 +7,4 @@ client-helper/dist-electron/
 *.log
 .DS_Store
 Thumbs.db
+.agents/skills/arena-exodia-research/

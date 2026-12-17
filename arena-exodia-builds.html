@@ -1472,11 +1472,12 @@
     <div class="topbar-inner">
       <a href="#builds" class="brand" id="brand-home">
         <h1 class="brand-title">Arena Exodia Handbook</h1>
-        <span class="brand-patch">Patch 26.23 · Updated Dec 9, 2026</span>
+        <span class="brand-patch">Patch 26.24 · Updated Dec 15, 2026</span>
       </a>
       <nav class="primary-nav" aria-label="Handbook sections">
         <button type="button" class="nav-btn" data-view="builds" aria-current="page">All Builds</button>
         <button type="button" class="nav-btn" data-view="pivots">Single-Augment Pivots</button>
+        <button type="button" class="nav-btn" data-view="requests">Requests</button>
         <button type="button" class="nav-btn" data-view="caveats">Unverified &amp; Caveats</button>
       </nav>
     </div>
@@ -1578,6 +1579,37 @@
       </div>
     </section>
 
+
+    <!-- VIEW 3B: HIGH-ROLL REQUESTS TAB -->
+    <section id="view-requests" class="view-section" hidden aria-label="Superlative high-roll requests">
+      <div class="page-intro">
+        <div>
+          <h2>Superlative High-Roll Requests (Patch 26.24)</h2>
+          <p>24 proven, non-Exodia Arena high-rolls — substantially stronger than normal builds and verified on live Patch 26.24 data. Click any row for full core items, mechanics, conditions, and caveats.</p>
+        </div>
+        <div class="rarity-legend" aria-hidden="true">
+          <span class="legend-item"><span class="legend-swatch prismatic"></span>Prismatic</span>
+          <span class="legend-item"><span class="legend-swatch gold"></span>Gold</span>
+          <span class="legend-item"><span class="legend-swatch silver"></span>Silver</span>
+          <span class="legend-item"><span class="legend-swatch item"></span>Item</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-label="Superlative high-roll requests table" class="table-wrapper" style="margin-top: 20px;">
+        <table class="exodia-table" id="requests-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-rank">#</th>
+              <th scope="col" class="col-build">Build &amp; Champions</th>
+              <th scope="col" class="col-icons">Core Augments &amp; Items</th>
+              <th scope="col" class="col-strength">Tier</th>
+              <th scope="col" class="col-diff">Difficulty</th>
+            </tr>
+          </thead>
+          <tbody id="requests-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- VIEW 4: UNVERIFIED & CAVEATS -->
     <section id="view-caveats" class="view-section" hidden aria-label="Unverified discoveries and patched caveats">
       <div class="page-intro">
@@ -1645,7 +1677,7 @@
       }
     }, true);
 
-    const DD = "https://ddragon.leagueoflegends.com/cdn/16.23.1";
+    const DD = "https://ddragon.leagueoflegends.com/cdn/16.24.1";
     const CD = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux";
 
     const champUrl = (id) => `${DD}/img/champion/${id}.png`;
@@ -1761,7 +1793,40 @@
       Fiora:       { name: "Fiora",         img: champUrl("Fiora") },
       Vayne:       { name: "Vayne",         img: champUrl("Vayne") },
       Yunara:      { name: "Yunara",        img: champUrl("Yunara") },
-      Rammus:      { name: "Rammus",        img: champUrl("Rammus") },
+            Rammus:      { name: "Rammus",        img: champUrl("Rammus") },
+      Caitlyn:     { name: "Caitlyn",       img: champUrl("Caitlyn") },
+      MissFortune: { name: "Miss Fortune",  img: champUrl("MissFortune") },
+      Xerath:      { name: "Xerath",        img: champUrl("Xerath") },
+      Nidalee:     { name: "Nidalee",       img: champUrl("Nidalee") },
+      Ziggs:       { name: "Ziggs",         img: champUrl("Ziggs") },
+      Velkoz:      { name: "Vel'Koz",       img: champUrl("Velkoz") },
+      Viktor:      { name: "Viktor",        img: champUrl("Viktor") },
+      Rell:        { name: "Rell",          img: champUrl("Rell") },
+      Soraka:      { name: "Soraka",        img: champUrl("Soraka") },
+      Seraphine:   { name: "Seraphine",     img: champUrl("Seraphine") },
+      Janna:       { name: "Janna",         img: champUrl("Janna") },
+      KSante:      { name: "K'Sante",       img: champUrl("KSante") },
+      Kled:        { name: "Kled",          img: champUrl("Kled") },
+      Jinx:        { name: "Jinx",          img: champUrl("Jinx") },
+      Heimerdinger:{ name: "Heimerdinger",  img: champUrl("Heimerdinger") },
+      Annie:       { name: "Annie",         img: champUrl("Annie") },
+      Ivern:       { name: "Ivern",         img: champUrl("Ivern") },
+      Draven:      { name: "Draven",        img: champUrl("Draven") },
+      Corki:       { name: "Corki",         img: champUrl("Corki") },
+      Hwei:        { name: "Hwei",          img: champUrl("Hwei") },
+      Orianna:     { name: "Orianna",       img: champUrl("Orianna") },
+      Vi:          { name: "Vi",            img: champUrl("Vi") },
+      Nocturne:    { name: "Nocturne",      img: champUrl("Nocturne") },
+      Renata:      { name: "Renata Glasc",  img: champUrl("Renata") },
+      Diana:       { name: "Diana",         img: champUrl("Diana") },
+      Taliyah:     { name: "Taliyah",       img: champUrl("Taliyah") },
+      Jayce:       { name: "Jayce",         img: champUrl("Jayce") },
+      Khazix:      { name: "Kha'Zix",       img: champUrl("Khazix") },
+      Qiyana:      { name: "Qiyana",        img: champUrl("Qiyana") },
+      Renekton:    { name: "Renekton",      img: champUrl("Renekton") },
+      Aatrox:      { name: "Aatrox",        img: champUrl("Aatrox") },
+      Darius:      { name: "Darius",        img: champUrl("Darius") },
+      Illaoi:      { name: "Illaoi",        img: champUrl("Illaoi") },
     };
 
     const ITEMS = {
@@ -1848,7 +1913,16 @@
       Perplexity:         { name: "Perplexity",               tier: "item",      kind: "Arena Item",     img: itemUrl("4015") },
       HextechGunblade:    { name: "Hextech Gunblade",         tier: "item",      kind: "Legendary Item", img: itemUrl("223146") },
       Malignance:         { name: "Malignance",               tier: "item",      kind: "Legendary Item", img: itemUrl("223118") },
-      NightHarvester:     { name: "Night Harvester",          tier: "prismatic", kind: "Prismatic Item", img: itemUrl("444636") },
+            NightHarvester:     { name: "Night Harvester",          tier: "prismatic", kind: "Prismatic Item", img: itemUrl("444636") },
+      Dawncore:           { name: "Dawncore",                 tier: "item",      kind: "Legendary Item", img: itemUrl("226621") },
+      RylaisCrystalScepter:{ name: "Rylai's Crystal Scepter", tier: "item",      kind: "Legendary Item", img: itemUrl("223116") },
+      DiamondTippedSpear: { name: "Diamond-Tipped Spear",     tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447120") },
+      RapidFirecannon:    { name: "Rapid Firecannon",         tier: "item",      kind: "Legendary Item", img: itemUrl("223094") },
+      InnervatingLocket:  { name: "Innervating Locket",       tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447104") },
+      HorizonFocus:       { name: "Horizon Focus",            tier: "item",      kind: "Legendary Item", img: itemUrl("224628") },
+      ProwlersClaw:       { name: "Prowler's Claw",           tier: "prismatic", kind: "Prismatic Item", img: itemUrl("446693") },
+      Duskblade:          { name: "Duskblade of Draktharr",   tier: "prismatic", kind: "Prismatic Item", img: itemUrl("446691") },
+      TwinMask:           { name: "Twin Mask",                tier: "prismatic", kind: "Prismatic Item", img: itemUrl("443080") },
     };
 
     const AUGS = {
@@ -1945,7 +2019,22 @@
       HatTrick:           { name: "Hat Trick",                tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/hattrick_large.png") },
       QuestThreeSacredTreasures: { name: "Quest: Three Sacred Treasures", tier: "gold", kind: "Gold Augment", img: augUrl("cherry/augments/icons/threesacredtreasures_large.png") },
       DontBlink:          { name: "Don't Blink",              tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/dontblink_large.png") },
-      SpinToWin:          { name: "Spin To Win",              tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/spintowin_large.png") },
+            SpinToWin:          { name: "Spin To Win",              tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/spintowin_large.png") },
+      Spellwake:          { name: "Spellwake",                tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/spellwake_large.png") },
+      TrueshotProdigy:    { name: "Trueshot Prodigy",         tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/trueshotprodigy_large.png") },
+      SkilledSniper:      { name: "Skilled Sniper",           tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/skilledsniper_large.png") },
+      SlapAround:         { name: "Slap Around",              tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/slaparound_large.png") },
+      HeavyHitter:        { name: "Heavy Hitter",             tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/heavyhitter_large.png") },
+      OmniSoul:           { name: "Omni Soul",                tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/omnisoul_large.png") },
+      AllForYou:          { name: "All For You",              tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/allforyou_large.png") },
+      FirstAidKit:        { name: "First-Aid Kit",            tier: "silver",    kind: "Silver Augment",    img: augUrl("cherry/augments/icons/firstaidkit_large.png") },
+      Unshackled:         { name: "Unshackled",               tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/unshackled_large.png") },
+      RighteousFury:      { name: "Righteous Fury",           tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/righteous_fury_large.png") },
+      Spellcraft:         { name: "Spellcraft",               tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/spell_craft.png") },
+      ChromaFlux:         { name: "Chroma Flux",              tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/chroma_flux.png") },
+      BloodBrother:       { name: "Blood Brother",            tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/bloodbrother_large.png") },
+      RaidBoss:           { name: "Raid Boss",                tier: "prismatic", kind: "Prismatic Augment", img: augUrl("cherry/augments/icons/raidboss_large.png") },
+      Vanish:             { name: "Vanish",                   tier: "gold",      kind: "Gold Augment",      img: augUrl("cherry/augments/icons/vanish_large.png") },
     };
 
     const CATEGORY_LABELS = {
@@ -1956,7 +2045,7 @@
       healing: "Healing & Sustain",
     };
 
-                        // Verified & Audited True Exodia Roster — Ranked #1 to #40 by Strength (Patch 26.23)
+                        // Verified & Audited True Exodia Roster — Ranked #1 to #41 by Strength (Patch 26.23)
     const BUILDS = [
           {
                 "id": "recursive-braum",
@@ -3873,14 +3962,18 @@
                 "title": "Healing-Powered ADC",
                 "champs": [
                       "Sona",
+                      "Karma",
+                      "Lulu",
+                      "Kayle",
                       "Bard",
                       "Thresh",
-                      "Karma",
-                      "Kayle",
                       "Urgot",
-                      "Lulu"
+                      "Taric",
+                      "Braum",
+                      "Ornn",
+                      "Leona"
                 ],
-                "champDisplay": "Sona, Bard, Thresh, Karma, Kayle, Urgot, Lulu",
+                "champDisplay": "Sona / Karma / Lulu / Kayle / Bard / Thresh / Urgot + Frontline / Resist Anchor (Taric / Braum / Ornn / Leona)",
                 "summary": "Defensive stats become heal/shield power, which converts into 600% combined on-hit magic damage (Angel + Nashor's) and massive attack speed.",
                 "core": [
                       {
@@ -3951,7 +4044,113 @@
                       }
                 ],
                 "caution": "Quest: Angel of Retribution requires healing or shielding allies to complete before its 450% HSP on-hit payoff activates — champions without innate ally heals/shields (like Urgot or Thresh) must build Sword of Blossoming Dawn or Moonstone Renewer first. (Also covers Karma/Thresh resistance-healing and Urgot Blossoming Dawn variants.)",
-                "powerScore": 90
+                "powerScore": 90,
+                "duoRoles": [
+                      {
+                            "role": "HSP On-Hit Carry",
+                            "champs": [
+                                  "Sona",
+                                  "Karma",
+                                  "Lulu",
+                                  "Kayle",
+                                  "Bard",
+                                  "Thresh",
+                                  "Urgot"
+                            ],
+                            "core": [
+                                  {
+                                        "type": "aug",
+                                        "key": "AngelOfRetribution",
+                                        "note": "MUST be on Carry — 450% HSP on-hit magic damage once ally-heal quest completes"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "ProteinShake",
+                                        "note": "Converts Armor & MR into massive Heal & Shield Power"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "NashorsTooth",
+                                        "note": "Added 150% HSP on-hit ratio in Patch 26.23 (600% combined with Angel)"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "BlossomingDawn",
+                                        "note": "Converts HSP into Attack Speed (1.2% AS / 1% HSP) & on-hit ally healing"
+                                  }
+                            ],
+                            "optimal": [
+                                  {
+                                        "type": "aug",
+                                        "key": "TitansResolve",
+                                        "note": "Massive Armor/MR stacking to feed Protein Shake"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "JakSho",
+                                        "note": "% resistance amplifier for Protein Shake"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "ShieldMoltenStone",
+                                        "note": "Huge Armor + % Armor amp for Protein Shake"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "DiademOfSongs",
+                                        "note": "26.23 doubled Consonance healing Mana ratio (0.8% → 1.6%) + Harmony HSP"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "MoonstoneRenewer",
+                                        "note": "Chains heals/shields to finish Quest: Angel of Retribution faster"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "DualWield",
+                                        "note": "Multiplies 600% HSP on-hit damage & ally healing rate"
+                                  }
+                            ]
+                      },
+                      {
+                            "role": "Frontline / Heal Anchor",
+                            "champs": [
+                                  "Taric",
+                                  "Braum",
+                                  "Ornn",
+                                  "Leona"
+                            ],
+                            "core": [
+                                  {
+                                        "type": "item",
+                                        "key": "SpiritVisage",
+                                        "note": "+30% incoming healing in Arena — multiplies Blossoming Dawn on-hit heals"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "LocketSolari",
+                                        "note": "Peel & team shields to keep the Carry alive while ramping"
+                                  }
+                            ],
+                            "optimal": [
+                                  {
+                                        "type": "item",
+                                        "key": "Heartsteel",
+                                        "note": "Huge HP pool to absorb damage and keep ally-healing Quest/Blossoming Dawn active"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "JakSho",
+                                        "note": "Frontline durability + bonus Armor transfer on Taric W / Braum W"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "ApexInventor",
+                                        "note": "75% Item CDR on Locket, Heartsteel, and Unending Despair"
+                                  }
+                            ]
+                      }
+                ]
           },
           {
                 "id": "mystic-reverberation-cc",
@@ -5456,6 +5655,2143 @@
                       }
                 ],
                 "powerScore": 86
+          },
+          {
+                "id": "tahm-kench-ethereal-q",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Tahm Kench — Ethereal Weapon Instant 3-Stack Q Sniper",
+                "champs": [
+                      "TahmKench"
+                ],
+                "champDisplay": "Tahm Kench",
+                "summary": "Ethereal Weapon Lv. 2+ (HitCount 2–3) makes a single size-scaled Tongue Lash (Q) apply all 3 passive stacks instantly, trigger 2–3× bonus-HP passive procs, refund 2.5s–3.75s Q CD via Mystic Punch, and unlock instant cross-screen Q → R Devour.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "EtherealWeapon",
+                            "tag": "Lv. 2+",
+                            "note": "Lv. 1 only gives 2 stacks (1 native + 1 Ethereal). Lv. 2+ (HitCount 2–3) applies all 3 Acquired Taste stacks in ONE Q + 2–3× passive bonus-HP on-hit damage!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Each Q triggers 2–3 on-hits = 2.5s–3.75s flat CD refund off Q (5s base CD) for rapid stun-Q chains"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Heartsteel",
+                            "note": "Scales Tahm's bonus-HP passive damage AND Champion Size — which directly extends Q (Tongue Lash) range cross-screen!"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "Goliath",
+                            "note": "+35% HP & +50% Champion Size — stretches Q sniper range across half the Arena + boosts passive damage"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "Converts huge Bonus HP into AP (scales Q, passive, and R % max-HP damage) + Omnivamp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DuskAndDawn",
+                            "note": "Doubles on-hit passive stacks on weave attacks (and 0.375s ICD if paired with Apex Inventor)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "300 Item Haste drops Heartsteel to 7.5s/target for rapid size & passive HP scaling"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Runecarver",
+                            "note": "Rapidly charges Energized missiles on every Q sniper hit"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TwiceThrice",
+                            "note": "Extra on-hit trigger helps guarantee instant 3-stack procs even before Lv. 2+ Ethereal"
+                      }
+                ],
+                "chain": [
+                      "Upgrade Ethereal Weapon to Lv. 2+ (HitCount 2–3) + stack Size/HP (Heartsteel + Goliath) to extend Q range",
+                      "Land ONE max-range Q (Tongue Lash) → 1 native + 2–3 Ethereal hits = instant 3 stacks + 3× bonus-HP passive burst",
+                      "Mystic Punch refunds 2.5s–3.75s off Q's cooldown on the same cast",
+                      "Immediately trigger cross-screen Q → R Devour (or chain 1.5s stun Qs back-to-back)"
+                ],
+                "interaction": "Tahm Kench's Q (Tongue Lash) natively applies 1 stack of An Acquired Taste (3 stacks max) and his bonus-HP on-hit passive, while its range scales with Champion Size. In live Patch 26.23 data, Ethereal Weapon has a 1.5s per-target ICD and scales HitCount from 1 (Lv. 1) to 2 (Lv. 2) and 3 (Lv. 3). At Lv. 1, Q only applies 2 stacks (1 native + 1 Ethereal). Upgrading to Lv. 2+ lets a single cross-screen Q instantly apply all 3 stacks, deal 2–3× bonus-HP passive procs, refund 2.5s–3.75s off Q via Mystic Punch, and immediately unlock long-range Q → R Devour or follow-up 1.5s Q stuns.",
+                "result": "A giant, size-scaled catfish sniping enemies from 1,000+ range with single-Q instant 3-stack chunks, rapid stun-Q chains, and cross-screen Q → R abductions.",
+                "caution": "Requires Ethereal Weapon Lv. 2+ (via augment-upgrade encounter) or Twice Thrice/auto weave to insta-3-stack; base Lv. 1 only gives 2 stacks and is gated by Ethereal Weapon's 1.5s per-target ICD. Q is a dodgeable linear skillshot, repeated Q stuns trigger Combo Breaker, Arena nerfs Tahm's E grey health to 17%–47%, and Reaper's Toll shreds his HP pool.",
+                "sources": [
+                      {
+                            "label": "Live CDragon Arena Data (Ethereal Weapon)",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "Live CDragon Tahm Kench Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/tahmkench/tahmkench.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 86
+          }
+    ];
+
+    const REQUEST_BUILDS = [
+          {
+                "id": "req-ashe-artillery-sniper",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "High",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Ashe — Artillery Volley Sniper (Spellwake + Trueshot Prodigy)",
+                "champs": [
+                      "Ashe"
+                ],
+                "champDisplay": "Ashe",
+                "summary": "1,200-range cone Volley (W) drops to ~1.3–2.0s CD with Bread and Jam and applies a Frost slow that forces enemies to eat Spellwake's 165–185% bAD trail (6s CD) and auto-fired Trueshot Prodigy (12/10/8s per target).",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Spellwake",
+                            "note": "6s CD trail dealing 100–325 + 165% (185% R2) bonus AD + 30–40% AP magic damage"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TrueshotProdigy",
+                            "note": "Damaging from >600 range auto-fires Ezreal R (175–375 + 50% bAD + 70% AP, 12/10/8s per-target CD)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndJam",
+                            "note": "+100 / +200 W Ability Haste drops Volley to ~1.3–2.0s CD"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Muramana",
+                            "note": "Huge Bonus AD + Ability Haste + mana for endless W spam (feeds Spellwake's 165–185% bAD ratio)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "SkilledSniper",
+                            "note": "0.5s W CD when landing Volley from >600 range!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "InfernalConduit",
+                            "note": "Burn ticks refund W CD even faster"
+                      },
+                      {
+                            "type": "item",
+                            "key": "AxiomArc",
+                            "note": "45 AD, 18 Lethality, 20 AH + 20% Ultimate Damage"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SpearOfShojin",
+                            "note": "AD + Haste + stacking ability amp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Stores 20–25% of poke burst and auto-executes on lethal"
+                      }
+                ],
+                "chain": [
+                      "Fire Volley (W) from >600 range — undodgeable 1,200-range cone applies Frost slow",
+                      "Slow forces enemies to eat Spellwake's full 165–185% bonus AD trail",
+                      "Trueshot Prodigy automatically fires a free Ezreal R at the slowed target",
+                      "Bread and Jam / Skilled Sniper resets W every ~0.5–1.5s while kiting via Hexgates"
+                ],
+                "interaction": "Ashe's 1,200-range Volley (W) guarantees both Spellwake (165%–185% bonus AD trail) and Trueshot Prodigy (>600 range snipe) because its built-in Frost slow prevents enemies from sidestepping either blast. Prioritize bonus AD + Ability Haste over pure AP since Spellwake's bonus AD ratio (165%–185%) dwarfs its AP ratio (30%–40%).",
+                "result": "Chunks entire lobbies for thousands of unavoidable magic damage per round from across the map without ever stepping into auto-attack range.",
+                "caution": "Do NOT build Imperial Mandate for W spam — in Patch 26.24 Imperial Mandate only procs on Immobilizing effects (Ashe R), NOT slows (W). Weak against hard gap-closers if Hexgates are down.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-yuumi-warmogs-death-aura",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "healing",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Yuumi — Warmog's Death Aura (Circle of Death)",
+                "champs": [
+                      "Yuumi"
+                ],
+                "champDisplay": "Yuumi (attached to durable melee/bruiser host)",
+                "summary": "Attached Yuumi never takes direct champion damage, keeping Arena Warmog's (1,350 bonus HP threshold, 8% Max HP/sec regen) permanently active at full HP to fuel a nonstop 1,000-range Circle of Death magic turret.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "CircleOfDeath",
+                            "note": "Converts 50% (R1) / 100% (R2) of healing & Warmog's regen into magic damage within 1,000 range"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Warmogs",
+                            "note": "Arena Prismatic (1,100 HP) — activates at 1,350 bonus HP and pulses 4% Max HP every 0.5s (8%/sec) even at full HP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SpiritVisage",
+                            "note": "300 HP (immediately activates Warmog's at 1,400 bonus HP!) + 30% healing amplification"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Dawncore",
+                            "note": "+3% Heal & Shield Power & +15 AP per 100% Base Mana Regen"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Perplexity",
+                            "note": "30% Magic Pen + 500% Base Mana Regen (= +15% HSP & +75 AP via Dawncore alone!)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "FirstAidKit",
+                            "note": "+20% / +35% Heal & Shield Power directly amplifies aura DPS"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MoonstoneRenewer",
+                            "note": "Extra healing procs + Mana Regen for Dawncore"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Heartsteel",
+                            "note": "Higher Max HP directly scales Warmog's 8% Max HP/sec regen"
+                      }
+                ],
+                "chain": [
+                      "Attach (W) to a sticky bruiser/tank host (Mordekaiser, Briar, Volibear, Mundo, Zac)",
+                      "Warmog's (1,100 HP) + Spirit Visage (300 HP) = 1,400 bonus HP → instantly activates Warmog's Heart",
+                      "Because Yuumi is untargetable, Warmog's 4s OOC timer stays active nonstop (8% Max HP/sec regen)",
+                      "Circle of Death + Spirit Visage (+30%) + Dawncore HSP zap the nearest enemy every 0.5s automatically"
+                ],
+                "interaction": "Circle of Death ignores normal overhealing at full HP, but Warmog's Armor's health regeneration bypasses that check and continuously pulses 4% Max HP every 0.5s while Yuumi stays untargetable on her host. In live Patch 26.24 data, Warmog's (1,100 HP) + Spirit Visage (300 HP) immediately clears the 1,350 bonus HP threshold while boosting healing by +30%.",
+                "result": "An AFK untargetable 1,000-range magic turret that deals thousands of passive DPS per round without ever detaching.",
+                "caution": "CRITICAL TRAP: Do NOT buy Knight's Vow or take Spirit Link — redirected host damage puts Yuumi in combat and constantly breaks Warmog's 4s OOC timer! Buy Perplexity/Void Staff vs high MR, and note the build collapses if your host dies.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-purist-1400-haste",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Purist: Caster — 1,400 Haste Machine-Gun (0.08s CD)",
+                "champs": [
+                      "Veigar",
+                      "Kaisa",
+                      "Ezreal",
+                      "Lucian",
+                      "Corki",
+                      "Smolder"
+                ],
+                "champDisplay": "Veigar (0.08s W), Kai'Sa (W/Q), Ezreal, Lucian, Corki, Smolder",
+                "summary": "Silver Purist: Caster converts all Attack Speed into Ability Haste (0.65 AH per 1% AS + 10% additive CDR) — stacking cheap Arena AS items/shards hits 1,400+ Haste for 12 Veigar Ws/sec or machine-gun Kai'Sa W.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "PuristCaster",
+                            "note": "Silver — 10% additive CDR + converts ALL Attack Speed into Ability Haste (~0.65 AH per 1% AS)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "50% AS + 15% total AS amp converts directly into massive Ability Haste"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RunaansHurricane",
+                            "note": "Cheap 45% AS stat stick that Purist converts straight into raw Haste"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NashorsTooth",
+                            "note": "AP + 50% AS → huge Ability Haste + AP scaling"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "BlossomingDawn",
+                            "note": "+1.2% AS per 1% HSP converts into even more Ability Haste"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TapDancer",
+                            "note": "Converts MS into AS → Purist converts into Haste"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Total AS multiplier → absurd 1,400+ Haste ceiling"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "Showcased by King Nidhogg on 1,400-Haste Kai'Sa for item/DoT crits"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "AcceleratingSorcery",
+                            "note": "Stacks even more Haste on every 0.08s cast"
+                      }
+                ],
+                "chain": [
+                      "Roll Silver Purist: Caster on a spell-spammer (Veigar, Kai'Sa, Ezreal, Corki, Smolder)",
+                      "Stack Arena's cheapest/highest stat — Attack Speed (Reaper's Toll, Runaan's, Nashor's, AS anvils)",
+                      "1,000–2,000% effective AS converts into 1,000–1,400+ Ability Haste + 10% additive CDR",
+                      "Basic abilities drop to 0.08s–0.3s CD (King Nidhogg: 12 Veigar Ws per second / infinite Kai'Sa W)"
+                ],
+                "interaction": "Attack Speed is the cheapest and most abundant stat in Arena (AS anvils, Reaper's Toll, Runaan's, Nashor's, champion steroids like Kai'Sa E). Silver Purist: Caster converts all of it into Ability Haste plus 10% additive CDR, pushing total Haste past 1,400 for literal 0.08s cooldowns.",
+                "result": "Demonstrated by King Nidhogg on both 1,400-Haste Kai'Sa (85k views) and 0.08s-W Veigar (301k views — 12 casts per second).",
+                "caution": "Strips all bonus Attack Speed (making auto-weaving clunky) — only take on pure spell-spammers, and manage mana via Tear/Mana shards or Arena flowers so you don't go OOM in 3 seconds.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: 0.08s W Veigar (301k views)",
+                            "url": "https://www.youtube.com/watch?v=HXoZsPA3X5U"
+                      },
+                      {
+                            "label": "King Nidhogg: 1400 Haste Kai'Sa (85k views)",
+                            "url": "https://www.youtube.com/watch?v=U4wpYxUxc54"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-malphite-ult-reset",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "High",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Malphite / Garen — Mystic Punch + Ethereal Infinite Ult Reset",
+                "champs": [
+                      "Malphite",
+                      "Garen",
+                      "Vi",
+                      "Nocturne"
+                ],
+                "champDisplay": "Malphite (6× on-hits per R), Garen (1.5s R), Vi, Nocturne",
+                "summary": "Upgraded Ethereal Weapon + Mystic Punch + Mirage Blade turns a single 2-man Malphite R into 6–8 simultaneous on-hits (7.5s+ flat refund + 30%+ remaining CD refund), chaining Ultimates back-to-back.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Flat 1.25s CD refund on ALL abilities (including Ultimates!) per on-hit"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "EtherealWeapon",
+                            "tag": "Lv. 2+",
+                            "note": "HitCount 2–4 applies multiple on-hits per target on every R / E cast (1.5s per-target ICD)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MirageBlade",
+                            "note": "Mandatory for Malphite/dash ults — shaves 5% remaining Ult CD per on-hit (30%+ on 2-man R!)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "Dashing",
+                            "note": "+200–325 AH on Malphite R (dash/unstoppable leap) — drops base R CD so 1 cast resets itself!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "UltimateRevolution",
+                            "note": "Instant free double-R opener"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MoonflairSpellblade",
+                            "note": "Extra 0.3s/hit CD refund + 90% AS"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NavoriFlickerblade",
+                            "note": "Further basic ability CDR"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Rapid auto follow-ups finish any remaining R cooldown in <1s"
+                      }
+                ],
+                "chain": [
+                      "Stack R haste (Dashing on Malphite / high AH on Garen) + Mystic Punch + Ethereal Weapon Lv. 2+",
+                      "Land 2-man Malphite R → 6–8 simultaneous on-hit procs in 1 frame",
+                      "Mystic Punch refunds 7.5s+ flat CD while Mirage Blade shaves 30%+ remaining R CD",
+                      "Cast R again in ~0–1.5s → unstoppable AoE knockup chain or 1.5s Garen R executes"
+                ],
+                "interaction": "Mystic Punch refunds 1.25s off ALL abilities including Ultimates. When upgraded Ethereal Weapon (HitCount 2–4) hits 2 enemies with Malphite R alongside Mirage Blade (5% remaining Ult CD per on-hit) and Dashing, a single R refunds almost its entire cooldown immediately — and on Garen, E multi-ticks + high haste reset Demacian Justice every ~1.5s.",
+                "result": "Showcased by King Nidhogg on Malphite (132k views — 6× on-hits per R) and Garen (269k views — 1.5s Ult CD).",
+                "caution": "Needs Mystic Punch (Prismatic) + Ethereal Weapon (Gold) plus enough Ult Haste (Dashing / Mirage Blade) to close the gap; Ethereal Weapon has a 1.5s per-target ICD.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Infinite Ult Malphite (132k views)",
+                            "url": "https://www.youtube.com/watch?v=009GX48B7ck"
+                      },
+                      {
+                            "label": "King Nidhogg: 1.5s Ult Garen (269k views)",
+                            "url": "https://www.youtube.com/watch?v=juJXY40iLxg"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-30-burns-healing",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "High",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "30 Burns/Sec + Infinite Healing On-Hit Loop (Firebrand + Blossoming Dawn)",
+                "champs": [
+                      "Kayle",
+                      "Lulu",
+                      "KogMaw",
+                      "Varus",
+                      "Kaisa",
+                      "Senna",
+                      "Bard"
+                ],
+                "champDisplay": "Kayle, Lulu, Kog'Maw, Varus, Kai'Sa, Senna, Bard",
+                "summary": "Firebrand (3–5% Max-HP stacking burn on-hit) + Dual Wield + Ethereal Weapon + Sword of Blossoming Dawn stacks 286+ concurrent burns (~30/sec) while machine-gun healing your partner nonstop.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Firebrand",
+                            "note": "Gold — every on-hit applies an infinitely stacking 3–5% Max HP magic burn over 5s"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Prismatic — raises AS cap (4.0–99) and fires an extra on-hit bolt every auto, DOUBLING Firebrand & Blossoming Dawn procs!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "EtherealWeapon",
+                            "note": "Gold — lets abilities also dump 1–4× Firebrand + Blossoming Dawn procs"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlossomingDawn",
+                            "note": "+1.2% AS per 1% HSP + heals lowest-HP ally on EVERY on-hit proc"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "InfernalConduit",
+                            "note": "30 burns/sec collapse all basic ability CDs to 0s"
+                      },
+                      {
+                            "type": "item",
+                            "key": "PyromancersCloak",
+                            "note": "Spawns healing/burning Blazes nonstop"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RunaansHurricane",
+                            "note": "Applies Firebrand & Blossoming Dawn heals across both enemies simultaneously"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Phantom Hit accelerates burn & heal stacking"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Adds permanent Max-HP shred on top of 30 burns/sec"
+                      }
+                ],
+                "chain": [
+                      "Pair Firebrand + Dual Wield + Ethereal Weapon + Sword of Blossoming Dawn",
+                      "Every auto + Dual Wield bolt + Runaan's bolt stacks Firebrand & triggers Blossoming Dawn ally heals",
+                      "Ramp to ~30 burns/sec (King Nidhogg hit 286+ concurrent Burn stacks)",
+                      "30k HP tanks evaporate in seconds while your duo is machine-gun healed to 100% HP"
+                ],
+                "interaction": "Firebrand applies an infinitely stacking 3%–5% Max HP magic burn on every on-hit. Dual Wield doubles your on-hit volume (extra bolt + 4.0–99 AS cap), Ethereal Weapon adds 1–4× procs per ability, and Sword of Blossoming Dawn converts every single proc into ally healing.",
+                "result": "Showcased by King Nidhogg (160k views) hitting 286+ concurrent burn stacks (~30 burns/sec) while keeping his partner immortal.",
+                "caution": "Requires 3–5 seconds of uninterrupted attacking to ramp; instant 1-second burst assassins or point-and-click hard CC can kill you before stacks climb.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: 30 Burns/Sec Exodia (160k views)",
+                            "url": "https://www.youtube.com/watch?v=H1PJLoDQZtk"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-soraka-righteous-death",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "High",
+                "category": "healing",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Soraka — Circle of Death + Righteous Fury Heal-Nuke",
+                "champs": [
+                      "Soraka",
+                      "Sona",
+                      "Milio",
+                      "Nami",
+                      "Karma"
+                ],
+                "champDisplay": "Soraka (premier), Sona, Milio, Nami, Karma",
+                "summary": "Circle of Death (50–100% of heals dealt as 1,000-range magic damage) + Righteous Fury (infinitely stacking +2–8% Ability Damage per heal/shield; Nidhogg hit 331% Ability Damage!) turns Soraka W/R into team-healing nukes through walls.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "CircleOfDeath",
+                            "note": "Prismatic — 50% (Lv. 1) / 100% (Lv. 2) of all healing dealt as magic damage within 1,000 range"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "RighteousFury",
+                            "note": "Prismatic — every heal/shield (3s CD) stacks +2–8% Ability Damage infinitely for the round (331% reached!)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MoonstoneRenewer",
+                            "note": "Chains 20% of every heal to your ally, double-dipping Circle of Death damage"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Dawncore",
+                            "note": "+3% HSP & +15 AP per 100% Base Mana Regen multiplies both heals and Circle of Death nukes"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Redemption",
+                            "note": "Huge AoE heal → massive AoE Circle of Death burst"
+                      },
+                      {
+                            "type": "item",
+                            "key": "InnervatingLocket",
+                            "note": "Prismatic — rapid cast-triggered healing procs"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "CriticalHealing",
+                            "note": "Lets heals crit for +35–55% → bigger Circle of Death nukes"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "AllForYou",
+                            "note": "+25–40% ally healing directly amps Circle of Death"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "Spams Redemption / Innervating Locket"
+                      }
+                ],
+                "chain": [
+                      "Roll double-Prismatic Circle of Death + Righteous Fury on Soraka (or Sona/Milio/Nami)",
+                      "Spam W/R + Moonstone + Dawncore — every heal simultaneously zaps the nearest enemy within 1,000 range",
+                      "Righteous Fury ramps Ability Damage to 200–330%+ over the round",
+                      "Full-heal your partner while deleting enemies through walls/fog without ever stepping into danger"
+                ],
+                "interaction": "Circle of Death converts raw healing volume into targeted 1,000-range magic nukes while Righteous Fury stacks Ability Damage infinitely whenever you heal/shield. With Moonstone Renewer chaining heals and Dawncore multiplying HSP, Soraka heals her ally to full while passively deleting enemies from behind walls.",
+                "result": "Showcased by King Nidhogg (103k views) hitting 331% Ability Damage on Soraka and healing enemies to death.",
+                "caution": "Double-Prismatic core (`Circle of Death` + `Righteous Fury`); Arena's escalating Grievous Wounds (40–80%) cuts Circle of Death damage unless out-scaled by massive HSP; target must be within 1,000 range.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Circle of Death Soraka (103k views)",
+                            "url": "https://www.youtube.com/watch?v=fu4_ktNl7LE"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-spellcraft-chromaflux",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Spellcraft + Chroma Flux — 1,730% AP Ratio One-Shot",
+                "champs": [
+                      "Lux",
+                      "Syndra",
+                      "Veigar",
+                      "Xerath",
+                      "Hwei",
+                      "Viktor",
+                      "Orianna"
+                ],
+                "champDisplay": "Lux (showcased), Syndra, Veigar, Xerath, Hwei, Viktor, Orianna",
+                "summary": "Stacking Red/Blue/Green Spellcraft-tagged augments retroactively scales BOTH Spellcraft (cone blast) and Chroma Flux (detonating orb) up to a combined 1,000–1,730% effective AP ratio one-shot.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Spellcraft",
+                            "note": "Prismatic — active cone blast that scales permanently with every Red/Blue/Green Spellcraft-tagged augment"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ChromaFlux",
+                            "note": "Gold — autocast sticky orb that detonates on hit and ALSO scales retroactively with every Spellcraft Shard!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Pushes AP past 1,000+ to multiply the absurd 1,000–1,730% combined AP ratio"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Stores 20–25% of the nuclear proc and auto-executes on lethal"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Shadowflame",
+                            "note": "Flat Magic Pen + low-HP crit amp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "VoidStaff",
+                            "note": "40% Magic Pen to vaporize MR tanks"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Crit amplification on top of massive AP ratios"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Eureka",
+                            "note": "High AP → Ability Haste for constant rotations"
+                      }
+                ],
+                "chain": [
+                      "Draft Spellcraft + Chroma Flux early (especially broken in Guest of Honor: Hwei lobbies!)",
+                      "Pick Red/Blue/Green Spellcraft-tagged augments to retroactively scale BOTH augments",
+                      "Hit 1,000+ AP with Rabadon's + Void Staff / Shadowflame",
+                      "Single Chroma Flux detonation + Spellcraft cone unleashes 1,000–1,730% AP ratio 1-frame wipes"
+                ],
+                "interaction": "Individually Spellcraft and Chroma Flux look modest, but both scale retroactively with every Red (+Damage), Blue (+CC), and Green (+Healing) Spellcraft Shard augment you draft — especially in Guest of Honor: Hwei lobbies. Stacking Red Shards + 1,000+ AP pushes their combined burst to 1,730% AP ratio.",
+                "result": "Showcased by King Nidhogg on Lux (184k views) deleting full-HP targets in a single proc detonation.",
+                "caution": "Requires hitting Spellcraft + Chroma Flux early AND drafting Red-Shard augments afterward — weak if taken as a 4th augment with zero shards.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: 1730% AP Ratio Lux (184k views)",
+                            "url": "https://www.youtube.com/watch?v=5kru4dRlnzs"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-nidhogg-mage-draven",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg Dec 15",
+                "title": "Mage Draven — Blood Brother + Firebrand Perma-Burn & Bleed",
+                "champs": [
+                      "Draven"
+                ],
+                "champDisplay": "Draven (champion-exclusive Blood Brother)",
+                "summary": "Draven's exclusive Gold Blood Brother grants Darius's Hemorrhage bleed on BOTH attacks AND abilities (E/R). Paired with Firebrand + Infernal Conduit + Pyromancer's Cloak, kiting Mage Draven deals 140k+ damage in perma-bleed + %HP burn.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "BloodBrother",
+                            "note": "Gold (Draven-exclusive) — attacks AND abilities (E/R) apply 5-stack Darius Hemorrhage bleed + Noxian Might AD!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Firebrand",
+                            "note": "Gold — infinitely stacking 3–5% Max-HP magic burn layered on top of physical Hemorrhage bleed"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "InfernalConduit",
+                            "note": "Burn ticks refund Stand Aside (E) cooldown continuously for perma-kiting Mage Draven"
+                      },
+                      {
+                            "type": "item",
+                            "key": "PyromancersCloak",
+                            "note": "Spawns healing/damaging Blazes off stacked burns while kiting"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "EtherealWeapon",
+                            "note": "Lets Stand Aside (E) & R directly apply Firebrand on-hit burns from range!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "LiandrysTorment",
+                            "note": "Extra % Max-HP burn source + Infernal Conduit ticks"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlackfireTorch",
+                            "note": "Extra burn + AP/AH scaling"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "Allows both Hemorrhage bleed and Firebrand/Liandry burns to critically strike!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndCheese",
+                            "note": "Massive E (Stand Aside) Ability Haste"
+                      }
+                ],
+                "chain": [
+                      "Roll Draven-exclusive Blood Brother (Darius Hemorrhage on attacks & E/R) + Firebrand",
+                      "Layer Ethereal Weapon / Infernal Conduit + Pyromancer's Cloak + Liandry's",
+                      "Throw Stand Aside (E) & weave hits to refresh 5-stack physical bleed + stacking % Max-HP magic burn",
+                      "Kite infinitely through healing Pyromancer Blazes (King Nidhogg: 142,000 total damage!)"
+                ],
+                "interaction": "Blood Brother gives Draven Darius's Hemorrhage passive on both attacks and damaging abilities (E/R), granting massive Noxian Might Bonus AD at 5 stacks. Pairing it with Firebrand, Ethereal Weapon / Infernal Conduit, and Pyromancer's Cloak turns Draven into a relentless mixed-damage DoT kiter.",
+                "result": "Showcased by King Nidhogg on Dec 15, 2026 (42.5k views in 8 hours) dealing 142,000 total damage.",
+                "caution": "Draven-exclusive (Blood Brother only rolls on Draven); needs Infernal Conduit or Ethereal Weapon / high E haste to play the full 'Mage Draven' kiting loop.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Mage Draven (Dec 15, 2026)",
+                            "url": "https://www.youtube.com/watch?v=fC-L4AmOUkg"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-nidhogg-puppeteer-friendly-fire",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Forced Friendly-Fire Infinite Puppeteer",
+                "champs": [
+                      "Milio",
+                      "Lulu",
+                      "Sona",
+                      "Karma",
+                      "Seraphine",
+                      "Renata",
+                      "Kayle",
+                      "Senna"
+                ],
+                "champDisplay": "Milio, Lulu, Sona, Karma, Seraphine, Renata, Kayle, Senna",
+                "summary": "Puppeteer Berserks enemies for 2.0s after 4 hits (forcing fed carries to murder their own ally) and shaves 5.0s off its 25s CD per unique heal/shield/buff — looping back-to-back with Blossoming Dawn + Angel of Retribution AS.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "Puppeteer",
+                            "note": "Prismatic — 4 hits apply 2.0s Berserk (+40% MS, forced friendly fire) or 2.0s Fear in 1v1; heal/shield/buff shaves 5.0s off 25s CD (3s per-spell lockout)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlossomingDawn",
+                            "note": "+1.2% AS per 1% HSP lets enchanters apply 4 Puppeteer stacks in <1s while healing allies"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "AngelOfRetribution",
+                            "note": "Gold Quest — grants +100% AS + massive HSP-scaled magic on-hit damage"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "RunaansHurricane",
+                            "note": "Applies Puppeteer stacks to BOTH enemies simultaneously!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "+20% total AS + extra on-hit bolt for <0.7s 4-stack procs"
+                      },
+                      {
+                            "type": "item",
+                            "key": "MoonstoneRenewer",
+                            "note": "Chains heals/shields while sustaining your partner"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndJam",
+                            "note": "+100 / +200 W AH for faster heal/shield ability rotation"
+                      }
+                ],
+                "chain": [
+                      "Stack HSP → Sword of Blossoming Dawn + Quest: Angel of Retribution give 3.5+ AS",
+                      "Land 4 rapid autos (on BOTH enemies with Runaan's) → 2.0s Berserk forces enemy ADC to kill their partner",
+                      "Rotate multiple heal/shield/buff abilities (W/E/R) — each distinct spell shaves 5.0s off Puppeteer's 25s CD",
+                      "Chain Berserks into 2.0s Fears in the 1v1 while melting targets with Angel on-hit damage"
+                ],
+                "interaction": "Puppeteer's 5.0s cooldown refund has a 3.0s per-spell-ID lockout, so multi-buff enchanters (Milio, Lulu, Sona, Karma) who rotate distinct heal/shield/buff spells rapidly reset Pull Their Strings while Sword of Blossoming Dawn and Angel of Retribution provide the Attack Speed to re-stack 4 hits in under a second.",
+                "result": "Showcased by King Nidhogg (Oct 10, 2026) — turns the enemy's fed hypercarry into your personal assassin against their own duo partner.",
+                "caution": "Must rotate multiple heal/shield/buff Spell IDs (3.0s per-spell lockout); Tenacity/QSS/Cleanse reduces Berserk duration, and Apex Inventor does NOT reduce Puppeteer's CD.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Infinite Puppeteer (Oct 10, 2026)",
+                            "url": "https://www.youtube.com/watch?v=abXdX4WlkJw"
+                      },
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-moonflair-apm-demon",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Moonflair Spellblade — Infinite-APM Reset Demon",
+                "champs": [
+                      "Volibear",
+                      "Jax",
+                      "Sylas",
+                      "Gwen",
+                      "Diana",
+                      "Ekko",
+                      "Mordekaiser",
+                      "Udyr"
+                ],
+                "champDisplay": "Volibear, Jax, Sylas, Gwen, Diana, Ekko, Mordekaiser, Udyr",
+                "summary": "Moonflair Spellblade resets your AA timer + grants +90% AS and +100 range for 3 hits, refunding 0.3s/hit (0.9s/burst) off non-dash spells — paired with Accelerating Sorcery or Bread Haste, shields/heals/stuns hit 0s downtime.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "MoonflairSpellblade",
+                            "note": "Prismatic (85 AP, 400 HP, 30% Tenacity) — cast resets AA + 90% AS & +100 range for 3 hits, refunding 0.3s/hit off non-dash spells!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "AcceleratingSorcery",
+                            "note": "Prismatic — +8 stacking AH per ability cast collapses every basic cooldown as you weave"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BreadAndButter",
+                            "note": "Gold — +100 / +200 Q AH (or Bread & Jam / Cheese for W/E) to start the 0-downtime loop immediately"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "MirageBlade",
+                            "note": "Refunds 15% remaining CD on Dash/Blink spells — covers the exact abilities Moonflair excludes!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "NavoriFlickerblade",
+                            "note": "15% remaining basic CD refund on-hit stacks with Moonflair"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "MysticPunch",
+                            "note": "Adds flat 1.25s universal refund on top of Moonflair's 0.3s/hit"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "LightningStrikes",
+                            "note": "+20% total AS + 40 magic on-hit at 3.5 AS"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "Omnivamp + AP combat amp for unkillable melee brawling"
+                      }
+                ],
+                "chain": [
+                      "Cast any non-dash shield/heal/stun ability → instant AA reset + 3 rapid +90% AS autos",
+                      "3 autos refund 0.9s flat off all non-dash abilities while stacking Accelerating Sorcery (+8 AH/cast)",
+                      "Next ability is immediately up → another AA reset + 3 more +90% AS autos",
+                      "Nonstop high-APM shield, heal, and stun cycling with permanent 30% Tenacity"
+                ],
+                "interaction": "Moonflair Spellblade's Relentless passive turns every spell cast into an instant auto-reset + 3 rapid +90% AS, +100-range attacks that refund 0.3s each (0.9s per burst) off non-dash/non-blink abilities. Layered with Accelerating Sorcery or Bread Haste, fighters like Volibear, Jax, Sylas, Gwen, and Diana maintain zero downtime on defensive and damage spells.",
+                "result": "Showcased by King Nidhogg (Oct 11, 2026) — turns ability-weaving fighters into unkillable high-APM reset machines.",
+                "caution": "Relentless excludes Dash and Blink abilities (pair with Mirage Blade for dash coverage). Requires clean auto-weaving and loses tempo into heavy AS slows (Frozen Heart) or Blinds (Teemo Q, Jax E).",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Unkillable APM Demon (Oct 11, 2026)",
+                            "url": "https://www.youtube.com/watch?v=Bj30baNoTJQ"
+                      },
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-nidhogg-skilled-sniper-wallhack",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg 2026",
+                "title": "Skilled Sniper — 0.5s Infinite-Range Trap & Artillery Lock",
+                "champs": [
+                      "Yorick",
+                      "Taliyah",
+                      "Ezreal",
+                      "Nidalee",
+                      "Jayce",
+                      "Lux",
+                      "Xerath",
+                      "Kaisa"
+                ],
+                "champDisplay": "Yorick, Taliyah, Ezreal, Nidalee, Jayce, Lux, Xerath, AP Kai'Sa",
+                "summary": "Single Gold Skilled Sniper (online from Round 1 with zero Haste!) resets any ≥600-range non-ult skillshot to 0.5s CD — enabling permanent Yorick cage/trap locks or infinite Horizon Focus + Phenomenal Evil artillery barrages.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "SkilledSniper",
+                            "note": "Gold — landing any non-Ultimate ability from ≥600 units sets its CD to 0.5s (or -3.0s for periodic spells)!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "HorizonFocus",
+                            "note": "Shares the exact 600-unit range threshold for constant damage amplification + vision"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SeraphsEmbrace",
+                            "note": "Solves rapid-fire 0.5s Mana burn (or Muramana on AD snipers like Ezreal/Jayce)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "PhenomenalEvil",
+                            "note": "Stacks permanent AP effortlessly off 0.5s skillshot spam"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "AcceleratingSorcery",
+                            "note": "+8 AH per 0.5s cast rapidly ramps your entire kit"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Overflow",
+                            "note": "Doubles mana costs for massive Max-Mana ability damage amp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Banks 20–25% of 0.5s snipe chains for instant cross-map executes"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Muramana",
+                            "note": "AD alternative for Ezreal / Jayce / Varus snipers"
+                      }
+                ],
+                "chain": [
+                      "Roll Gold Skilled Sniper on Round 1 (zero Ability Haste required to go infinite!)",
+                      "Hold ≥600 unit spacing using portals, blast cones, and peel",
+                      "Every landed long-range trap, spear, E, or W hard-resets to 0.5s CD",
+                      "Perma-trap or barrage enemies from off-screen while stacking Phenomenal Evil & Horizon Focus"
+                ],
+                "interaction": "Unlike Haste-dependent builds that need 3+ items to come online, Gold Skilled Sniper works from Round 1: any non-Ultimate ability hitting from ≥600 units immediately resets to 0.5s CD (and triggers Horizon Focus at the exact same 600-unit threshold).",
+                "result": "Showcased by King Nidhogg (Oct 9, 2026) — turns long-range cages, traps, and artillery skillshots into permanent 0.5s-CD lockdown.",
+                "caution": "Completely shuts down inside 600 units (vulnerable to Clown College / Prowler's / Dashing divers without peel). Missing a skillshot puts you on full base CD, and 0.5s spam drains Mana fast without a Tear item.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Infinite Wall Hack (Oct 9, 2026)",
+                            "url": "https://www.youtube.com/watch?v=CPZJFVlapLE"
+                      },
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-nidhogg-senna-doubletap-juiced",
+                "isRequest": true,
+                "tierLabel": "King Nidhogg",
+                "difficulty": "Medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "King Nidhogg Dec 10",
+                "title": "Senna — Double Tap + Juiced Crit On-Hit Nuclear Autos",
+                "champs": [
+                      "Senna"
+                ],
+                "champDisplay": "Senna (best with frontline/peel partner)",
+                "summary": "Arena-buffed Senna hits 100% Crit via Souls + Double Tap + Runaan's, firing double On-Hit procs per crit while Juiced adds Max-Mana-scaled magic On-Hit damage that natively crits for 1,500+ on-hit damage per auto.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "DoubleTap",
+                            "note": "Prismatic (+25% Crit) — every critical strike triggers an extra On-Hit proc on autos and Runaan's bolts"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Juiced",
+                            "note": "Silver — adds Max-Mana-scaled magic On-Hit damage (~5.6% Max Mana ranged) that NATIVELY CRITS + ramps on mana spent at max level!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RunaansHurricane",
+                            "note": "+25% Crit + 40% AD bolts that apply On-Hit, can Crit, and refund 1s off Senna Q per bolt"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Muramana",
+                            "note": "Mandatory Mana scaling for Juiced — without Mana items, Juiced adds minimal damage"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "Upgrades this finite multiplier into the full #10 True Exodia cascade (21+ procs/auto)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "EssenceReaver",
+                            "note": "Crit + Mana sustain + Spellblade for Juiced scaling"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Terminus",
+                            "note": "Dual Armor/Magic Pen + resistances for mixed physical/magic autos"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BladeOfRuinedKing",
+                            "note": "% current-HP on-hit doubled by Double Tap"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Extra on-hit bolt & AS to offset Senna's slow base attack windup"
+                      },
+                      {
+                            "type": "item",
+                            "key": "InfinityEdge",
+                            "note": "Boosts critical strike multiplier on autos and Juiced crits"
+                      }
+                ],
+                "chain": [
+                      "Stack Souls + Double Tap (+25% Crit) + Runaan's (+25% Crit) to hit 100% Crit Chance",
+                      "Build Mana items (Muramana / Essence Reaver / Mana Anvils) to scale Juiced's Max-Mana magic on-hit",
+                      "Every auto & Runaan's bolt crits → Double Tap doubles On-Hits + Juiced crits for 1,500+ mixed on-hit damage",
+                      "Runaan's bolts refund 1s off Q per hit while melting 2v2 clumps (King Nidhogg: 124,000 total damage)"
+                ],
+                "interaction": "Live Patch 26.24 senna.bin.json has Arena buffs only (Q bAD 0.60 → 0.75, Q heal AP 0.35 → 0.80, zero passive nerfs). Unlike #10 Vulnerability + Double Tap (which cascades 4–5 items into 21+ procs/auto), Double Tap + Juiced is a finite crit/on-hit multiplier: 100% Crit triggers Double Tap on every auto and Runaan's bolt, doubling Juiced's Max-Mana magic on-hit damage (which natively crits).",
+                "result": "Showcased by King Nidhogg on Dec 10, 2026 dealing 124,000 total damage with 1,500+ on-hit mixed nuclear autos.",
+                "caution": "You MUST build Mana (Muramana/Essence Reaver/Anvils) for Juiced to scale; Runaan's adds 0 bolt damage in 1v1s or split fights; immobile glass cannon countered by point-and-click dive, Randuin's (-30% crit), 80% GW, and Ring of Fire.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: Double Tap + Juiced (Dec 10, 2026)",
+                            "url": "https://www.youtube.com/watch?v=_-KIaIrXu3w"
+                      },
+                      {
+                            "label": "Live CDragon 16.24 Senna Data",
+                            "url": "https://raw.communitydragon.org/latest/game/data/characters/senna/senna.bin.json"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-draw-your-sword-bruiser",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Low–medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Draw Your Sword — Melee-Bruiser Conversion",
+                "champs": [
+                      "Graves",
+                      "Urgot",
+                      "Samira",
+                      "Caitlyn",
+                      "MissFortune",
+                      "Ezreal"
+                ],
+                "champDisplay": "Graves, Urgot, Samira (zero downside) · Caitlyn, MF, Ezreal (500–650 range bonus)",
+                "summary": "Draw Your Sword converts ranged carries to 200-range melee for +25–35% AD & HP, +25% Lifesteal, melee Death's Dance, and instant 40% Vamp activation on Hemomancer's Helm's 10% AoE drain.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "DrawYourSword",
+                            "note": "Sets range to 200 melee for +25–35% AD, +25–35% HP, +20–30% AS, +25% Lifesteal, +15% MS (+up to 30% extra for 500–650 base range)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "HemomancersHelm",
+                            "note": "15% Omnivamp + Draw Your Sword's 25% Lifesteal = 40% Vamp → instantly activates +500 HP & 10% AoE enemy damage drain!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DeathsDance",
+                            "note": "Melee classification upgrades Death's Dance to full melee bleed + takedown cleanse"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "ScopiestWeapons",
+                            "note": "Grants the MELEE range bonus (+150 to +300) because you are coded as melee!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "BladeWaltz",
+                            "note": "Gap-closes onto kiters while untargetable"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Converts Draw Your Sword's huge bonus HP into even more AD"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SteraksGage",
+                            "note": "Full melee Lifeline shield + AD"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SunderedSky",
+                            "note": "Guaranteed melee crit + missing-HP heal"
+                      }
+                ],
+                "chain": [
+                      "Roll Draw Your Sword on Graves (pellet range), Urgot (fixed 350 W range), or Samira (melee diver)",
+                      "Gain +25–35% AD & HP + 25% Lifesteal + full melee item classification",
+                      "Buy Hemomancer's Helm (25% + 15% = 40% Vamp → instant 30% threshold +500 HP & 10% AoE drain)",
+                      "Pair with melee Death's Dance / Scopiest Weapons (+150–300 melee range) to stat-check entire lobbies"
+                ],
+                "interaction": "Draw Your Sword grants a raid-boss stat block and converts ranged champions into melee for item passives (full Death's Dance bleed, Sterak's, melee Scopiest Weapons). Graves (425), Urgot (350), and Samira (500) pay virtually zero downside (Urgot W keeps its 350 lock-on range), while Caitlyn (650) and MF/Ezreal (550) also trigger the 500–650 range-loss bonus multiplier. Pairing Draw Your Sword's 25% Lifesteal with Hemomancer's Helm's 15% Omnivamp instantly activates Helm's 30% Vamp aura.",
+                "result": "Turns short-range ADCs into unkillable 40%-vamp melee juggernauts that two-tap squishies and out-brawl tanks.",
+                "caution": "Avoid on Nilah (already melee) and Jayce (locks Cannon form). Vulnerable to heavy kiting without Scopiest Weapons, Blade Waltz, or Dashing; 40–80% Grievous Wounds reduces vamp sustain.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-crit-spell-oneshot",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Crit-Spell One-Shot Nuke (JG + Sword of the Divine + Detonation Orb)",
+                "champs": [
+                      "MissFortune",
+                      "Evelynn",
+                      "Syndra",
+                      "Viktor",
+                      "Smolder",
+                      "Brand"
+                ],
+                "champDisplay": "Miss Fortune, Evelynn, Syndra, Viktor, Smolder, Brand",
+                "summary": "Jeweled Gauntlet + Sword of the Divine (110 AF, 50% Crit + up to +50% bonus Crit Dmg) hits 100% ability crit chance for ~200%+ spell nukes, with Detonation Orb auto-executing anyone who barely lives.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Abilities crit for 140–160% damage (+25% Crit + 4–6% Crit per 100 AP)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SwordOfTheDivine",
+                            "note": "Arena Prismatic: 110 Adaptive Force, 50% Crit Chance + Excoriate bonus random Crit Damage up to +50% of Crit Chance"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Banks 20–25% of the massive crit burst and auto-executes instantly when lethal"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "RiteOfRuin",
+                            "note": "+25% to +45% Crit Chance + spell-cast shields"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "+25% Crit & lets Detonation Orb's stored blast itself critically strike!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "InfinityEdge",
+                            "note": "Boosts crit damage multiplier further"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Shadowflame",
+                            "note": "Penetration + low-HP crit amp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "AxiomArc",
+                            "note": "+20% Ultimate Damage for Miss Fortune R"
+                      }
+                ],
+                "chain": [
+                      "Combine Jeweled Gauntlet (25% + AP Crit) + Sword of the Divine (50%) = 100% Crit Chance",
+                      "Cast high-ratio ultimate (Syndra R, Evelynn R, Viktor E/R, Brand R, MF R)",
+                      "Every spell crits with Jeweled Gauntlet + Excoriate (+up to 50% bonus crit damage)",
+                      "Detonation Orb pops 20–25% stored damage immediately for a 1-frame deletion"
+                ],
+                "interaction": "Jeweled Gauntlet plus Arena's passive Prismatic Sword of the Divine (110 AF, 50% Crit, +up to 50% bonus crit damage at 100% Crit) pushes non-infinite spell burst to ~190%–210%+ damage. Detonation Orb banks 20%–25% of that post-crit burst and immediately executes survivors at 15%–20% HP.",
+                "result": "The premier non-infinite 1-button burst high-roll in Arena — deletes carries and bruisers in one spell rotation.",
+                "caution": "Requires double Prismatic item luck for both Sword of the Divine and Detonation Orb (either one + Jeweled Gauntlet + Rite of Ruin/IE still hits hard). Countered by Zhonya's/spellshields; note natively-critting spells (MF R) do not double-crit with JG.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 85
+          },
+          {
+                "id": "req-cruelty-cc-comet-tank",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "CC-Comet Immortal Tank (Cruelty + Courage + Slap Around)",
+                "champs": [
+                      "Nautilus",
+                      "Leona",
+                      "Alistar",
+                      "Maokai",
+                      "Zac",
+                      "Rell",
+                      "Ornn"
+                ],
+                "champDisplay": "Nautilus, Leona, Alistar, Maokai, Zac, Rell, Ornn",
+                "summary": "Every distinct hard-CC spell independently procs Cruelty comets (50–150 + 40% AP + 4% Max HP), stacking Courage of the Colossus Max-HP shields, and Slap Around (+15–25 AF per CC) that directly scales Cruelty.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "Cruelty",
+                            "note": "Immobilizing/Grounding drops a 300-radius comet (50–150 + 40% AP + 4% Max HP) — 6s lockout PER SPELL!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "CourageColossus",
+                            "note": "3–11% Max HP shield + size + tenacity per distinct CC spell (6s per-spell lockout, shields stack!)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "SlapAround",
+                            "note": "Silver — +15–25 Adaptive Force per CC for the entire round (5s per spell) → directly scales Cruelty's 40% AP ratio!"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "BlackHoleGauntlet",
+                            "note": "+5 Accretion stacks per immobilize + zone pull to trap enemies in comets"
+                      },
+                      {
+                            "type": "item",
+                            "key": "UnendingDespair",
+                            "note": "Sustained AoE drain during CC chains"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Fimbulwinter",
+                            "note": "Extra mana shields on every immobilize"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "50% Item CDR (Lv. 1) / 75% Item CDR (Lv. 2) on Unending Despair, Fimbulwinter, and Black Hole"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Reverberation",
+                            "note": "On-hit CC synergy"
+                      }
+                ],
+                "chain": [
+                      "Chain 3–4 distinct hard-CC spells (e.g., Nautilus P/Q/R, Leona Q/E/R, Alistar Q/W/E, Maokai Q/W/R)",
+                      "Per-spell lockouts (6s/6s/5s) let all 3–4 spells drop overlapping Cruelty comets simultaneously",
+                      "Courage of the Colossus stacks multi-thousand-HP shields while Slap Around ramps AP all round",
+                      "Full tanks routinely top lobby damage charts (20k–50k+ Cruelty damage) while never dying"
+                ],
+                "interaction": "Cruelty, Courage of the Colossus, and Slap Around all track cooldowns per distinct spell ID rather than globally. Multi-CC tanks (Nautilus, Leona, Alistar, Maokai, Zac) trigger 3–4 overlapping comets, stacking Max-HP shields, and permanent round Adaptive Force in a single rotation, with Slap Around's AP directly boosting Cruelty's 40% AP comet damage.",
+                "result": "Turns full-tank CC supports/vanguards into unkillable shield fortresses that out-damage carries.",
+                "caution": "Cruelty comets have a 1.0s landing delay (dashers can escape if not chain-CC'd), and Serpent's Fang cuts through Courage shields.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-tankzilla-blackhole",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Tankzilla — 20k HP Black Hole & Slow Cooker Juggernaut",
+                "champs": [
+                      "Chogath",
+                      "TahmKench",
+                      "DrMundo",
+                      "Sion",
+                      "Ornn"
+                ],
+                "champDisplay": "Cho'Gath, Tahm Kench, Dr. Mundo, Sion, Ornn",
+                "summary": "Quest: Steel Your Heart (3× Heartsteel stacks) + Goliath multiplies HP to 15k–30k+, stretching Black Hole Gauntlet's 5% Max-HP/s vortex to 12+ seconds while Slow Cooker stacks infinitely inside.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "SteelYourHeart",
+                            "note": "At 400+ Heartsteel stacks, TRIPLES stacks (3×) + converts 12.5% of stacks to HP regen"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Heartsteel",
+                            "note": "Permanent Max HP stacking engine"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Goliath",
+                            "note": "+15% / +30% / +50% Max HP, +10% / +20% / +30% Adaptive Force & +30% / +60% / +100% Size (Lv. 1–3)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlackHoleGauntlet",
+                            "note": "Dark Star deals 5% Max HP/s magic DPS and lasts 2s + 1s per 1,000 Bonus HP (12s+ at 10k bonus HP!)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "SlowCooker",
+                            "note": "Applies 1.3–2.25% Max HP burn every 1s within 500 range (5 concurrent stacks = 6.5–11.25% Max HP/s)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TankEngine",
+                            "note": "+2% / +5% Bonus Health & +10–15% Size per takedown"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Converts 3% Bonus HP into massive raw AD"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "HeavyHitter",
+                            "note": "3.5% (Lv. 1) / 5% (Lv. 2) Max HP bonus physical damage on autos"
+                      }
+                ],
+                "chain": [
+                      "Stack Heartsteel to 400+ → Quest: Steel Your Heart triples stacks (3×)",
+                      "Goliath + Tank Engine inflate HP to 15,000–30,000+ and giant size",
+                      "Cast Black Hole Gauntlet → 12+ second, 3×-size vortex dealing 5% Max HP/s (~1,000+ DPS)",
+                      "Stand in melee with Slow Cooker burning for another 6.5–11.25% Max HP/s"
+                ],
+                "interaction": "Quest: Steel Your Heart (3× Heartsteel stacks) plus Goliath multiplies Max HP into the 15k–30k+ range. Black Hole Gauntlet's Dark Star scales both its damage (5% Max HP/s) and duration (2s + 1s per 1,000 Bonus HP = 12s+ vortexes) directly off HP, trapping enemies inside Slow Cooker's stacking Max-HP burn.",
+                "result": "Completely dominates any lobby that lacks a Reaper's Toll user with 20k+ HP bars and 1,500+ passive zone DPS.",
+                "caution": "Hard-countered by Reaper's Toll (permanent round Max-HP shred) and Vayne/Kog'Maw/Bel'Veth/Varus — that single counter is why this sits in High-Roll Requests rather than main Exodia.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-omni-soul-dragonheart",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Very high",
+                "category": "universal",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Omni Soul + Dragonheart — Fast Elder Dragon Execute",
+                "champs": [
+                      "Brand",
+                      "Smolder",
+                      "AurelionSol",
+                      "Twitch",
+                      "Swain"
+                ],
+                "champDisplay": "Any champion — best: Brand, Smolder, Aurelion Sol, Twitch, Swain",
+                "summary": "Omni Soul (2/3/4 instant Dragon Souls across Lv. 1–3) + Dragonheart (+4% ALL stats per soul + catch-up souls) unlocks all 6 elemental souls AND permanent Aspect of the Dragon (20% Max-HP true execute) every round.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "OmniSoul",
+                            "note": "Prismatic — immediately grants 2 (Lv. 1) / 3 (Lv. 2) / 4 (Lv. 3) random Dragon Souls"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Dragonheart",
+                            "note": "Prismatic — +4% HP/Armor/MR/AD/AP/AS/AH per soul + 1 soul every 2 rounds; 7th soul awakens permanent Elder Dragon (20% Max-HP execute)!"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "DemonKingsCrown",
+                            "note": "Multiplicative all-stat stacking alongside +28% Dragonheart"
+                      },
+                      {
+                            "type": "item",
+                            "key": "PyromancersCloak",
+                            "note": "Lingering burns automatically trigger Elder's 20% Max-HP execute"
+                      },
+                      {
+                            "type": "item",
+                            "key": "LiandrysTorment",
+                            "note": "Continuous DoT ticks guarantee instant Elder execution below 20% HP"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Vulnerability",
+                            "note": "Crits DoT ticks to push enemies into the 20% Elder threshold"
+                      }
+                ],
+                "chain": [
+                      "Roll Omni Soul (2–4 instant souls) + Dragonheart (Prismatic item)",
+                      "Accumulate all 6 elemental souls (Infernal, Mountain, Ocean, Cloud, Hextech, Chemtech)",
+                      "Next Dragonheart soul tick awakens permanent Aspect of the Dragon (Elder Buff)",
+                      "Gain +28% ALL stats, all 6 soul passives, and a 20% Max-HP true-damage execute every round"
+                ],
+                "interaction": "Dragonheart grants +4% to all 7 combat stats per Dragon Soul and explicitly awakens permanent Elder Dragon (true-damage burn + 20% Max-HP execute) once you gain a soul past all 6 elemental souls. Omni Soul jumps you straight to 3 souls so you actually unlock Elder in live games.",
+                "result": "Arena's ultimate universal jackpot high-roll — permanently cuts every enemy's effective HP bar by 20% while granting +28% all-stats and all 6 Dragon Souls.",
+                "caution": "Double-Prismatic RNG (Prismatic Augment + Prismatic Item) and takes until late mid-game/late-game rounds to awaken Elder; best on AoE/DoT carries.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-darksteel-talons-armor",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Darksteel Talons Armor-to-True-Damage Shredder",
+                "champs": [
+                      "Rammus",
+                      "Malphite",
+                      "Ornn",
+                      "KSante"
+                ],
+                "champDisplay": "Rammus, Malphite, Ornn, K'Sante",
+                "summary": "Darksteel Talons converts 25% of Bonus Armor into flat on-hit TRUE DAMAGE — with Rammus W / Malphite W + Jak'Sho (+40% resists) crossing 1,000+ Bonus Armor, Guinsoo's / Dual Wield turns tanks into 1,200+ True-DPS shredders.",
+                "core": [
+                      {
+                            "type": "item",
+                            "key": "DarksteelTalons",
+                            "note": "Prismatic — 50% AS, 55 Armor; Gash deals 20–40 + 25% Bonus Armor as TRUE DAMAGE on-hit"
+                      },
+                      {
+                            "type": "item",
+                            "key": "JakSho",
+                            "note": "+40% Bonus Armor & MR after 5s in combat — multiplies Rammus W / Malphite W / Ornn passive"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Thornmail",
+                            "note": "High Armor + 20 + 10% Bonus Armor magic reflect against anyone autoing back"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GuinsoosRageblade",
+                            "note": "Phantom Hit doubles Darksteel Talons' true-damage Gash procs every 3rd attack"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "+20–30% total AS + extra 40% on-hit bolt for massive true-DPS scaling"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TwiceThrice",
+                            "note": "Extra on-hit trigger every 2–3 autos"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TapDancer",
+                            "note": "Stacking MS + AS to stick on targets"
+                      },
+                      {
+                            "type": "item",
+                            "key": "GargoyleStoneplate",
+                            "note": "Armor + MR + giant shield vs AP burst"
+                      }
+                ],
+                "chain": [
+                      "Stack Bonus Armor + Jak'Sho (+40%) on Rammus W (+30–50% Bonus Armor) or Malphite W / Ornn",
+                      "Cross 800–1,400+ Bonus Armor → Darksteel Talons adds 220–390+ TRUE DAMAGE per auto",
+                      "Pair with Guinsoo's Phantom Hit / Dual Wield / Twice Thrice for 1,200+ unmitigable True DPS",
+                      "Thornmail + 90%+ physical reduction make AD teams kill themselves trying to fight back"
+                ],
+                "interaction": "Darksteel Talons' Gash passive converts 25% of Bonus Armor directly into flat on-hit true damage (completely bypassing enemy armor and MR). Armor multipliers on Rammus W, Malphite W, Ornn, and Jak'Sho (+40% resists) push Bonus Armor past 1,000+, solving tanks' late-game damage falloff.",
+                "result": "Unkillable physical-immune armor tanks that melt 15k HP juggernauts with 1,200+ true DPS.",
+                "caution": "Vulnerable to heavy AP magic-penetration burst (build MR via Jak'Sho/Gargoyle) and Trundle R (steals 40% of your Armor, neutering Gash).",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-heavy-hitter-juggernaut",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Low–medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Heavy Hitter — Max-HP Auto-Attack Juggernaut",
+                "champs": [
+                      "DrMundo",
+                      "TahmKench",
+                      "Chogath",
+                      "Sett",
+                      "Sion"
+                ],
+                "champDisplay": "Dr. Mundo, Tahm Kench, Cho'Gath, Sett, Sion",
+                "summary": "A single Silver augment (Heavy Hitter: 3.5% Lv. 1 / 5% Lv. 2 Max HP bonus physical damage on every auto) turns 15k–20k HP Heartsteel + Goliath juggernauts into 1,000–1,500+ damage per auto two-shot machines.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "HeavyHitter",
+                            "note": "Silver — every basic attack deals 3.5% (Lv. 1) / 5.0% (Lv. 2) of your Max HP as bonus physical damage!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Heartsteel",
+                            "note": "Infinitely stacks Max HP across rounds, directly scaling Heavy Hitter"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Goliath",
+                            "note": "+15% / +30% / +50% Max HP & +10% / +20% / +30% Adaptive Force (Lv. 1–3)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "SteelYourHeart",
+                            "note": "Triples Heartsteel stacks at 400+"
+                      },
+                      {
+                            "type": "item",
+                            "key": "TitanicHydra",
+                            "note": "Layers a second % Max HP on-hit + auto-attack reset"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Converts huge Bonus HP into raw AD (stacks with Mundo E!)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Doubles attack cadence for Heavy Hitter procs"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TankEngine",
+                            "note": "+2–5% Max HP per takedown"
+                      }
+                ],
+                "chain": [
+                      "Roll Silver Heavy Hitter (very accessible compared to triple-Prismatic high-rolls)",
+                      "Stack 12,000–20,000 HP via Heartsteel + Goliath / Quest: Steel Your Heart",
+                      "Heavy Hitter alone adds 420–700+ flat physical damage to EVERY basic attack",
+                      "Stacks with Mundo E + Titanic Hydra + Overlord's Bloodmail to two-shot carries as a 15k HP tank"
+                ],
+                "interaction": "Heavy Hitter is a Silver augment that delivers Prismatic-tier DPS on HP-stacking juggernauts (3.5% Lv. 1 / 5% Lv. 2 Max HP bonus physical damage per auto). On Dr. Mundo, Tahm Kench, Cho'Gath, Sett, and Sion, stacking 12k–20k HP turns every auto-attack into a 1,000–1,500+ physical nuke.",
+                "result": "One of the most consistent, accessible 'Thanos tank' high-rolls in Arena — two-shots squishies while sitting on 15,000+ HP.",
+                "caution": "Heavy Hitter's bonus damage CANNOT critically strike (do not build crit for it), is mitigated by Armor, and is vulnerable to Reaper's Toll.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-cross-screen-sniper",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "onhit",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Cross-Screen Untouchable Sniper (Scopiest + Diamond-Tipped Spear)",
+                "champs": [
+                      "Senna",
+                      "Caitlyn",
+                      "Kayle",
+                      "Jinx",
+                      "Tristana",
+                      "KogMaw"
+                ],
+                "champDisplay": "Senna, Caitlyn, Kayle, Jinx, Tristana, Kog'Maw",
+                "summary": "Scopiest Weapons (+90–180 range) + Diamond-Tipped Spear (+75 range & max +30% Attack / +50% Ability amp at 700 units) + RFC pushes range to 950–1,200+ — free-hitting enemies across Arena quadrants.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "ScopiestWeapons",
+                            "note": "Prismatic — +90 / +135 / +180 flat ranged attack range"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DiamondTippedSpear",
+                            "note": "Prismatic — +75 range + Sweet Spot grants up to +30% Attack & +50% Ability damage capping at 700 distance!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RapidFirecannon",
+                            "note": "+150 energized range pushes first shots past 1,050–1,200+ units"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "SymphonyOfWar",
+                            "note": "Reworked Lethal Tempo — high attack speed + bonus on-hit bolts at 6 stacks (note: no longer grants +50 range)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "DualWield",
+                            "note": "Turns 1,000-range autos into a rapid-fire turret"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "TapDancer",
+                            "note": "Infinite kiting MS to keep enemies permanently beyond 700 units"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ReapersToll",
+                            "note": "Shreds tanks from 1,000+ range before they can even enter dash range"
+                      }
+                ],
+                "chain": [
+                      "Start with a 600–725 range marksman (Caitlyn, Senna, Lv16 Kayle, Jinx Q, Tristana, Kog W)",
+                      "Stack Scopiest Weapons (+90–180) + Diamond-Tipped Spear (+75) + RFC (+150)",
+                      "Hit 950–1,200+ attack range → 100% uptime on Diamond-Tipped Spear's max +30% Attack / +50% Ability amp",
+                      "Kill immobile bruisers & tanks across Arena quadrants before they ever enter engage range"
+                ],
+                "interaction": "All range increases stack additively and permanently max out Diamond-Tipped Spear's 700-unit Sweet Spot cap (+30% Attack / +50% Ability damage). High-range carries break Arena's spacing rules entirely, killing melee teams before they can cross the map.",
+                "result": "1,000+ range hypercarry autos with a permanent +30% damage multiplier from across the screen.",
+                "caution": "Weak against instant-access untargetable divers (Blade Waltz, Zed, Master Yi, Fizz, Nocturne) and small late-round Ring of Fire circles where you can no longer maintain 700+ spacing.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 83
+          },
+          {
+                "id": "req-sylas-unshackled-duo",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Low–medium",
+                "category": "cooldown",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Sylas — Unshackled Ally-Ultimate Duo Printer",
+                "champs": [
+                      "Sylas",
+                      "Karthus",
+                      "Malphite",
+                      "Chogath",
+                      "Malzahar"
+                ],
+                "champDisplay": "Sylas + Karthus / Malphite / Cho'Gath / Malzahar / Nocturne",
+                "duoRoles": [
+                      {
+                            "role": "Unshackled Hijacker",
+                            "champs": [
+                                  "Sylas"
+                            ],
+                            "core": [
+                                  {
+                                        "type": "aug",
+                                        "key": "Unshackled",
+                                        "note": "Gold (Sylas-exclusive) — Hijack your own ally's R + 60 Ultimate Haste + 20% lockout refund on takedown!"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "Malignance",
+                                        "note": "70 AP, 600 Mana, 20 AH + Ultimate Haste + MR-shred Hatefog"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "DetonationOrb",
+                                        "note": "Banks 20–25% of double-ult burst for instant lethal executes"
+                                  }
+                            ],
+                            "optimal": [
+                                  {
+                                        "type": "aug",
+                                        "key": "UltimateRevolution",
+                                        "note": "Refreshes Hijack once per round for TRIPLE ally ults!"
+                                  },
+                                  {
+                                        "type": "aug",
+                                        "key": "JeweledGauntlet",
+                                        "note": "Lets stolen Karthus R / Malphite R critically strike"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "RabadonsDeathcap",
+                                        "note": "Maximizes AP scaling on stolen ultimates"
+                                  }
+                            ]
+                      },
+                      {
+                            "role": "Ultimate Donor",
+                            "champs": [
+                                  "Karthus",
+                                  "Malphite",
+                                  "Chogath",
+                                  "Malzahar"
+                            ],
+                            "core": [
+                                  {
+                                        "type": "item",
+                                        "key": "Malignance",
+                                        "note": "Syncs Ultimate Haste + Hatefog MR shred for synchronized double-ult wombos"
+                                  }
+                            ],
+                            "optimal": [
+                                  {
+                                        "type": "item",
+                                        "key": "DetonationOrb",
+                                        "note": "Guaranteed double-ult execute"
+                                  },
+                                  {
+                                        "type": "item",
+                                        "key": "Cruelty",
+                                        "note": "Double comet drops on Malphite / Malzahar R"
+                                  }
+                            ]
+                      }
+                ],
+                "summary": "Single Gold Sylas-exclusive augment lets Sylas Hijack his own teammate's ultimate every round with +60 Ultimate Haste — guaranteeing double Karthus R, double Malphite R, or permanent Cho'Gath Feast HP stacking.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Unshackled",
+                            "note": "Gold — Hijack your ally's ultimate + 60 Ultimate Haste + 20% takedown refund"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Malignance",
+                            "note": "Ultimate Haste + Hatefog MR shred on stolen ults"
+                      },
+                      {
+                            "type": "item",
+                            "key": "DetonationOrb",
+                            "note": "Instant lethal execute after double-ult wombo"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "UltimateRevolution",
+                            "note": "TRIPLE ally ults per round!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "JeweledGauntlet",
+                            "note": "Crit stolen Karthus / Malphite R"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Huge AP scaling"
+                      }
+                ],
+                "chain": [
+                      "Pre-draft Sylas + high-impact ultimate partner (Karthus, Malphite, Cho'Gath, Malzahar)",
+                      "Roll Gold Unshackled (+60 free Ultimate Haste, zero reliance on enemy draft RNG)",
+                      "Hijack ally R at round start → synchronize double Requiem / double Unstoppable Force / double Feast",
+                      "Add Ultimate Revolution for TRIPLE ally ultimates in a single round"
+                ],
+                "interaction": "Unshackled completely eliminates Sylas's biggest Arena weakness (useless enemy ults) by letting him steal his premade partner's ultimate every round with +60 Ultimate Haste. Double Karthus Requiem deletes squishy lobbies from spawn, double Malphite R one-shots in knockup, and stealing ally Cho'Gath R permanently stacks Feast HP on Sylas.",
+                "result": "One of Sylas's highest-winrate Gold high-rolls — turns premade drafts into guaranteed double- or triple-ult wipes.",
+                "caution": "Requires a pre-planned duo draft (useless with random teammates on Jayce/Udyr) and can be answered by Zhonya's, QSS, spellshields, or high-HP tanks.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 83
+          },
+          {
+                "id": "req-minionmancer-voidgrub-swarm",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "universal",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Minionmancer Voidgrub Swarm (Reality Fracture + Apex Inventor)",
+                "champs": [
+                      "Heimerdinger",
+                      "Zyra",
+                      "Malzahar",
+                      "Yorick",
+                      "Annie",
+                      "Ivern",
+                      "Shaco"
+                ],
+                "champDisplay": "Heimerdinger, Zyra, Malzahar, Yorick, Annie, Ivern, Shaco",
+                "summary": "Minionmancer (+55% Lv. 1 / +70% Lv. 2 summon size, HP & damage) supercharges both champion pets AND Reality Fracture's 8 Voidgrubs (dropped from 12s → 6s at Lv. 1 / 3.0s at Lv. 2 Apex Inventor) into a skillshot-blocking fortress.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "Minionmancer",
+                            "note": "Gold — +55% (Lv. 1) / +70% (Lv. 2) summon size, HP, and damage"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RealityFracture",
+                            "note": "Prismatic — spawns 8 Voidgrubs on hit/ability (12s CD → 6s w/ Apex Lv. 1, 3.0s w/ Apex Lv. 2!) + 6 more on death"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RylaisCrystalScepter",
+                            "note": "30% slow traps enemies inside the giant minion-block swarm"
+                      },
+                      {
+                            "type": "item",
+                            "key": "LiandrysTorment",
+                            "note": "Sustained % Max-HP burn applied by pets"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "ApexInventor",
+                            "note": "50% Item CDR (Lv. 1 → 6s) / 75% Item CDR (Lv. 2 → 3.0s CD for 100% Voidgrub uptime!)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "BlackfireTorch",
+                            "note": "Extra burn + AP scaling"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "InfernalConduit",
+                            "note": "Burn ticks refund summon cooldowns"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Malignance",
+                            "note": "Ult haste + Hatefog on Annie Tibbers / Ivern Daisy / Heimer R"
+                      }
+                ],
+                "chain": [
+                      "Deploy native pets (Heimer turrets, Zyra plants, Malzahar Voidlings, Tibbers, Daisy, Yorick ghouls)",
+                      "Hit an enemy → Reality Fracture spawns 8 giant Minionmancer-buffed Voidgrubs (every 3.0s with Apex Inventor Lv. 2!)",
+                      "Oversized pets + Voidgrubs body-block melee champions and eat every linear skillshot",
+                      "Rylai's + Liandry's melt trapped enemies (and 6 more buffed grubs spawn even if you die)"
+                ],
+                "interaction": "Minionmancer buffs both champion pets and Reality Fracture's 8 Voidgrubs by +55% (Lv. 1) to +70% (Lv. 2) size, HP, and damage. Adding Apex Inventor Lv. 2 (300 Item Haste = 75% Item CDR) collapses Reality Fracture's 12s cooldown to 3.0s (matching the Voidgrubs' 3.0s lifetime for 100% uptime), creating an oppressive wall of minion-block and DoT damage.",
+                "result": "Makes single-target skillshot and melee comps miserable while shredding anyone trapped inside the pet army.",
+                "caution": "Weak against heavy AoE waveclear / cleave bruisers (Irelia, Hecarim, Garen, Smolder) or Ravenous Hydra lifesteal users (buy Morello anti-heal).",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 82
+          },
+          {
+                "id": "req-clown-college-prowlers-assassin",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Clown College + Prowler's Claw — Stealth & Double Death-Bomb",
+                "champs": [
+                      "Shaco",
+                      "Zed",
+                      "Talon",
+                      "Khazix",
+                      "Rengar",
+                      "Qiyana",
+                      "Renekton",
+                      "Pyke"
+                ],
+                "champDisplay": "Shaco, Zed, Talon, Kha'Zix, Rengar, Qiyana, Renekton, Pyke",
+                "summary": "Clown College's 3s Deceive stealth blink + Prowler's Claw (12% Max HP + +20% dmg amp for 3s) + Duskblade (+18% missing-HP amp + 1.5s untargetable) deletes carries from stealth — and detonates for 40% Max HP AoE on death with Dive Bomber.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "ClownCollege",
+                            "note": "Prismatic — grants Deceive (400-unit blink + 3s Invisibility + backstab burst) AND a 25% Max HP + 1.0s Fear death explosion!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "ProwlersClaw",
+                            "note": "Prismatic (5s CD) — dashes through target for 12% Max HP physical damage + +20% total damage amp for 3.0s"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Duskblade",
+                            "note": "Prismatic — +18% ability damage vs low-HP targets + 1.5s Untargetable on takedown (10s CD)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "aug",
+                            "key": "DiveBomber",
+                            "note": "Silver — 15% (Lv. 1) / 30% (Lv. 2) Max HP true-damage death nuke stacks with Clown College's 25% explosion = 40–55% Max HP AoE!"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Vanish",
+                            "note": "Gold — extra 3.0s Invisibility + 25% MS for double-stealth setups"
+                      },
+                      {
+                            "type": "item",
+                            "key": "InfinityEdge",
+                            "note": "Guaranteed crit-stealth one-shots on Rengar / Shaco / Renekton"
+                      }
+                ],
+                "chain": [
+                      "Blink out of vision with Clown College Deceive (3.0s Invisibility)",
+                      "Prowler's Claw through carry → 12% Max HP burst + +20% total damage amp for 3.0s",
+                      "Unload stealth backstab + Duskblade (+18% amp) → instant kill + 1.5s Untargetable escape",
+                      "Even if focused down, Clown College (25% Max HP + Fear) + Dive Bomber (15–30% true dmg) wipe melee clumps"
+                ],
+                "interaction": "Clown College gives any assassin or burst bruiser ('Ghost Gator' Renekton, Zed, Talon, Kha'Zix, Rengar) Shaco's 3-second Deceive blink-stealth plus a 25% Max HP + 1.0s Fear death bomb. Pairing it with Prowler's Claw (+20% damage amp for 3s + 12% Max HP) and Duskblade creates an unavoidable stealth deletion with a massive 40%+ Max-HP revenge nuke via Dive Bomber.",
+                "result": "Unpredictable stealth one-shots with built-in untargetable resets and a win-even-if-you-die 40% Max-HP AoE explosion.",
+                "caution": "Glass-cannon execution check — if the target survives your 3-second Prowler's window via Zhonya's, Wooglet's, Kayle/Taric R, or huge enchanter shields, you can get burst down quickly.",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Item Data",
+                            "url": "https://raw.communitydragon.org/latest/game/items.cdtb.bin.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
+          },
+          {
+                "id": "req-raid-boss-twin-mask",
+                "isRequest": true,
+                "tierLabel": "Superlative",
+                "difficulty": "High",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Patch 26.24 verified",
+                "title": "Raid Boss + Twin Mask — Stat-Multiplied 1v2 Juggernaut",
+                "champs": [
+                      "Pyke",
+                      "Vladimir",
+                      "Mordekaiser",
+                      "Aatrox",
+                      "Swain",
+                      "Darius",
+                      "Illaoi",
+                      "Volibear"
+                ],
+                "champDisplay": "Pyke (HP→AD), Vladimir, Mordekaiser, Aatrox, Swain, Darius, Illaoi, Volibear",
+                "summary": "Raid Boss breaks out with a 25–40% Max-HP shield and +35–55% ALL stats & size, stacking multiplicatively with Twin Mask (+20–35% of your ally's entire stat sheet) and Overlord's Bloodmail / Pyke Passive / Wooglet's.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "RaidBoss",
+                            "note": "Prismatic — 9s imprisonment w/ 40–70% DR (early breakout at 50% HP) → knockback, 25–40% Max-HP shield & +35% (Lv. 1) / +55% (Lv. 2) ALL stats & size!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "TwinMask",
+                            "note": "Prismatic — +20% of ally's HP/Armor/MR/AD/AP/AS/AH (+35% if BOTH teammates own Twin Mask and are alive!)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Converts 3% of Raid Boss + Twin Mask's massive Bonus HP into raw AD (+17.5% AD at ≤30% HP)"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "AP alternative: converts Bonus HP → AP + Omnivamp on Vladimir / Mordekaiser / Swain"
+                      },
+                      {
+                            "type": "item",
+                            "key": "WoogletsWitchcap",
+                            "note": "Requires Quest: Wooglet's — +50% total AP multiplier on top of Raid Boss + Twin Mask"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Goliath",
+                            "note": "+15/30/50% Max HP & +10/20/30% AF stacks with Raid Boss breakout"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "escAPADe",
+                            "note": "Converts Twin Mask AP → Bonus AD on AD juggernauts"
+                      }
+                ],
+                "chain": [
+                      "Survive opening 9.0s imprisonment (40–70% DR; ally kites or baits enemies to pop your 50% HP early breakout)",
+                      "Break out with AoE knockback, 25–40% Max-HP shield, and +35–55% ALL stats & size",
+                      "Twin Mask layers +20% (or +35% if duo holds Twin Mask) of your ally's entire stat sheet on top",
+                      "Pyke Passive / Overlord's Bloodmail / Riftmaker convert massive HP into absurd AD/AP to 1v2 stat-check"
+                ],
+                "interaction": "Raid Boss's +35% (Lv. 1) / +55% (Lv. 2) total stat multiplier compounds with Twin Mask's +20%–35% ally stat share. On stat-converting champions like Pyke (all Bonus HP converts directly to flat AD!), Vladimir (HP↔AP), Mordekaiser, Aatrox, and Darius, the breakout stat sheet dwarfs normal Arena builds.",
+                "result": "A literal 1v2 stat-checking raid boss with massive shields, size, resistances, and offensive stats.",
+                "caution": "Your teammate MUST survive the opening 9.0s 1v2 (or bait early 50% HP breakout); if your ally dies, Twin Mask's stat share vanishes. Still vulnerable to % Max-HP true damage (Reaper's Toll, Vayne, Fiora).",
+                "sources": [
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      },
+                      {
+                            "label": "r/LeagueArena",
+                            "url": "https://www.reddit.com/r/LeagueArena/new/"
+                      }
+                ],
+                "powerScore": 84
           }
     ];
 
@@ -5504,6 +7840,7 @@
     ];
 
     const CAVEATS = [
+      { interaction: "Universal AP Recursion (#9) — Slow & Steady removed (Patch 26.15)", situation: "Patch 26.24 audit confirmed Slow & Steady (id=250) was removed from Arena in Patch 26.15 and is absent from live 16.24 arena/en_us.json. Flagged for review." },
       { interaction: "ADAPt Ryze (Do NOT chase)",                   situation: "ADAPt was removed from Ryze's augment pool and historical infinite stat loops were patched." },
       { interaction: "Twin Mask infinite stats (Do NOT chase)",     situation: "Riot explicitly patched recursive stat interactions on Twin Mask." },
       { interaction: "Master Yi permanent untargetability (Moonflair-only)", situation: "Moonflair Spellblade no longer reduces Q (blink/dash) cooldowns; however, Patch 26.02 reverted Mystic Punch back to flat 1.25s on-hit, restoring Perma-Q Master Yi when paired with Mystic Punch + Mirage Blade / Dashing / Dual Wield (now added to Verified Additions)." },
@@ -5514,6 +7851,7 @@
       { interaction: "Talisman mana regeneration + Dawncore",       situation: "Previously disabled; patch history documents removal of that restriction, but sources conflict on present behavior — not classified as fully verified yet." },
       { interaction: "Sword of Blossoming Dawn + Echoes of Helia", situation: "Reported to no longer trigger together." },
       { interaction: "Puppeteer perma-Berserk (Patched / Throttled)", situation: "Live Patch 26.23 enforces a 3.0s per-SpellID ICD on Puppeteer's 5s CDR (active abilities only) and Apex Inventor does NOT reduce its 25s CD — no longer perma-CC." },
+      { interaction: "Smolder \"24 Hydra Procs\" Ethereal Weapon (Montage Artifact)", situation: "Viral 24-Hydra burst required a 4-body Illaoi E spirit/clone pile. In standard 2v2 Arena, Ethereal Weapon (Lv. 1–3 HitCount 1/2/3, 1.5s ICD) yields only 3 procs at Lv. 1 (7 at Lv. 3) if both enemies stack <285 units and 0 splash if they split >350 units." },
       { interaction: "Mordekaiser R + Chauffeur (2v1 Death Realm gimmick)", situation: "Mordekaiser R still drags a Chauffeur-tethered ally into the Death Realm, but it is notoriously bug-prone (desync/movement soft-locks) and easily countered by QSS/Mikael's or stat-checking Mordekaiser — excluded from Exodia roster." },
       { interaction: "Fiora 100% single-Vital one-shot (Arena passive halved)", situation: "Live Arena binary data (fiora.bin.json cherry override) halves Fiora's passive from 3% + 4%/100 bAD down to 2% + 2%/100 bAD — requiring an unrealistic 4,900 Bonus AD to hit 100% Max HP on a single Vital (cut from Exodia roster)." },
       { interaction: "Hellfire Hatchet 100% Lethality burn (Nerfed 26.4)", situation: "Patch 26.4 gutted base Current-HP burn from 15–37% down to 7–21% (+0.05–0.15% per Lethality); realistic builds deal only ~26–32% current HP post-mitigation over 4s." },
@@ -5801,7 +8139,7 @@
       // Col 4: Strength (OP → Moderate)
       const tdStrength = document.createElement("td");
       tdStrength.className = "col-strength";
-      tdStrength.innerHTML = renderStrengthText(build.powerScore);
+      tdStrength.innerHTML = build.tierLabel ? `<span class="strength-text strength-high">${build.tierLabel}</span>` : renderStrengthText(build.powerScore);
 
       // Col 5: Difficulty + chevron
       const tdDiff = document.createElement("td");
@@ -5811,7 +8149,7 @@
       tr.append(tdRank, thBuild, tdIcons, tdStrength, tdDiff);
       tr.addEventListener("click", (e) => {
         if (e.target.closest(".icon-chip") || e.target.closest(".icon-tooltip")) return;
-        navigateToBuild(build.id);
+        build.isRequest ? navigateToRequest(build.id) : navigateToBuild(build.id);
       });
       return tr;
     }
@@ -5863,11 +8201,12 @@
     // Render Full Build Detail Page
     const detailSection = document.getElementById("view-detail");
 
-    function renderBuildDetail(buildId) {
-      const idx = BUILDS.findIndex((b) => b.id === buildId);
-      const build = idx >= 0 ? BUILDS[idx] : BUILDS[0];
-      const prevBuild = BUILDS[(idx - 1 + BUILDS.length) % BUILDS.length];
-      const nextBuild = BUILDS[(idx + 1) % BUILDS.length];
+    function renderBuildDetail(buildId, isRequest = false) {
+      const list = isRequest ? REQUEST_BUILDS : BUILDS;
+      const idx = list.findIndex((b) => b.id === buildId);
+      const build = idx >= 0 ? list[idx] : list[0];
+      const prevBuild = list[(idx - 1 + list.length) % list.length];
+      const nextBuild = list[(idx + 1) % list.length];
 
       detailSection.innerHTML = "";
 
@@ -5875,7 +8214,7 @@
       const navBar = document.createElement("div");
       navBar.className = "detail-nav-bar";
       navBar.innerHTML = `
-        <button type="button" class="back-btn" id="detail-back-btn">${ARROW_LEFT_SVG} Back to all builds</button>
+        <button type="button" class="back-btn" id="detail-back-btn">${ARROW_LEFT_SVG} ${isRequest ? "Back to requests" : "Back to all builds"}</button>
         <div class="detail-pager">
           <button type="button" class="ghost-btn" id="detail-prev-btn">${ARROW_LEFT_SVG} ${prevBuild.title}</button>
           <button type="button" class="ghost-btn" id="detail-next-btn">${nextBuild.title} ${ARROW_RIGHT_SVG}</button>
@@ -5883,9 +8222,9 @@
       `;
       detailSection.appendChild(navBar);
 
-      navBar.querySelector("#detail-back-btn").addEventListener("click", () => navigateToView("builds"));
-      navBar.querySelector("#detail-prev-btn").addEventListener("click", () => navigateToBuild(prevBuild.id));
-      navBar.querySelector("#detail-next-btn").addEventListener("click", () => navigateToBuild(nextBuild.id));
+      navBar.querySelector("#detail-back-btn").addEventListener("click", () => navigateToView(isRequest ? "requests" : "builds"));
+      navBar.querySelector("#detail-prev-btn").addEventListener("click", () => isRequest ? navigateToRequest(prevBuild.id) : navigateToBuild(prevBuild.id));
+      navBar.querySelector("#detail-next-btn").addEventListener("click", () => isRequest ? navigateToRequest(nextBuild.id) : navigateToBuild(nextBuild.id));
 
       // Header
       const header = document.createElement("div");
@@ -6428,6 +8767,13 @@
         unverifiedTbody.appendChild(tr);
       });
 
+      const requestsTbody = document.getElementById("requests-tbody");
+      if (requestsTbody) {
+        requestsTbody.innerHTML = "";
+        REQUEST_BUILDS.forEach((b, i) => requestsTbody.appendChild(createBuildRow(b, i + 1)));
+        wireHintAria(requestsTbody);
+      }
+
       wireHintAria(document.getElementById("view-pivots"));
     }
 
@@ -6436,18 +8782,27 @@
       builds: document.getElementById("view-builds"),
       detail: document.getElementById("view-detail"),
       pivots: document.getElementById("view-pivots"),
+      requests: document.getElementById("view-requests"),
       caveats: document.getElementById("view-caveats"),
     };
     const navButtons = [...document.querySelectorAll(".nav-btn")];
 
     function applyRouteFromHash() {
       const hash = (location.hash || "#builds").replace(/^#/, "");
+      let detailOrigin = "builds";
       if (hash.startsWith("build/")) {
         const id = hash.slice(6);
         state.view = "detail";
         state.buildId = id;
-        renderBuildDetail(id);
-      } else if (hash === "pivots" || hash === "caveats") {
+        detailOrigin = "builds";
+        renderBuildDetail(id, false);
+      } else if (hash.startsWith("request/")) {
+        const id = hash.slice(8);
+        state.view = "detail";
+        state.buildId = id;
+        detailOrigin = "requests";
+        renderBuildDetail(id, true);
+      } else if (hash === "pivots" || hash === "requests" || hash === "caveats") {
         state.view = hash;
         state.buildId = null;
       } else {
@@ -6459,7 +8814,7 @@
         el.hidden = key !== state.view;
       });
       navButtons.forEach((btn) => {
-        const active = btn.dataset.view === (state.view === "detail" ? "builds" : state.view);
+        const active = btn.dataset.view === (state.view === "detail" ? detailOrigin : state.view);
         if (active) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
@@ -6472,6 +8827,10 @@
 
     function navigateToBuild(id) {
       location.hash = `build/${id}`;
+    }
+
+    function navigateToRequest(id) {
+      location.hash = `request/${id}`;
     }
 
     window.addEventListener("hashchange", applyRouteFromHash);

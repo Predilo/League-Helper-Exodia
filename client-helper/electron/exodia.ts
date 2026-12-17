@@ -146,34 +146,7 @@ export function resolveExodiaHtmlPath(): string | null {
   return null;
 }
 
-/**
- * Parses `const BUILDS = [...]` from arena-exodia-builds.html and returns all builds
- * where the given champion is a MAIN or ALTERNATIVE MAIN (never secondary duo).
- *
- * Rule:
- * - If a build defines `duoRoles`, only `duoRoles[0].champs` are Main / Alternative Main.
- *   (`duoRoles[1].champs` are secondary duo partners and are excluded.)
- * - Otherwise, all entries in `build.champs` are Main / Alternative Main.
- */
-export function findMainExodiaBuilds(
-  champIdentifiers: string[]
-): ExodiaBuildMatch[] {
-  const htmlPath = resolveExodiaHtmlPath();
-  if (!htmlPath) return [];
-
-  const targetTokens = new Set(
-    champIdentifiers.map(normalizeChampToken).filter(Boolean)
-  );
-  if (targetTokens.size === 0) return [];
-
-  let html: string;
-  try {
-    html = fs.readFileSync(htmlPath, 'utf8');
-  } catch {
-    return [];
-  }
-
-  const marker = 'const BUILDS = [';
+function extractJsArrayFromHtml(html: string, marker: string): ExodiaBuildRaw[] {
   const startIdx = html.indexOf(marker);
   if (startIdx === -1) return [];
 
@@ -215,35 +188,66 @@ export function findMainExodiaBuilds(
 
   if (arrayEnd === -1) return [];
 
-  let builds: ExodiaBuildRaw[] = [];
   try {
     const arraySource = html.slice(arrayStart, arrayEnd + 1);
-    builds = new Function(`"use strict"; return (${arraySource});`)() as ExodiaBuildRaw[];
+    return new Function(`"use strict"; return (${arraySource});`)() as ExodiaBuildRaw[];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Parses `const BUILDS = [...]` and `const REQUEST_BUILDS = [...]` from
+ * arena-exodia-builds.html and returns all non-duo builds where the given
+ * champion is listed in `build.champs`.
+ */
+export function findMainExodiaBuilds(
+  champIdentifiers: string[]
+): ExodiaBuildMatch[] {
+  const htmlPath = resolveExodiaHtmlPath();
+  if (!htmlPath) return [];
+
+  const targetTokens = new Set(
+    champIdentifiers.map(normalizeChampToken).filter(Boolean)
+  );
+  if (targetTokens.size === 0) return [];
+
+  let html: string;
+  try {
+    html = fs.readFileSync(htmlPath, 'utf8');
   } catch {
     return [];
   }
 
+  const sources: Array<{ marker: string; hashPrefix: 'build' | 'request' }> = [
+    { marker: 'const BUILDS = [', hashPrefix: 'build' },
+    { marker: 'const REQUEST_BUILDS = [', hashPrefix: 'request' },
+  ];
+
   const baseFileUrl = pathToFileURL(htmlPath).toString();
   const matches: ExodiaBuildMatch[] = [];
 
-  for (const build of builds) {
-    if (!build || typeof build.id !== 'string') continue;
+  for (const { marker, hashPrefix } of sources) {
+    const builds = extractJsArrayFromHtml(html, marker);
+    for (const build of builds) {
+      if (!build || typeof build.id !== 'string') continue;
 
-    // Never open duo-required or supporting-duo builds
-    if (Array.isArray(build.duoRoles) && build.duoRoles.length > 0) continue;
+      // Never open duo-required or supporting-duo builds
+      if (Array.isArray(build.duoRoles) && build.duoRoles.length > 0) continue;
 
-    const mainChamps = build.champs ?? [];
+      const mainChamps = build.champs ?? [];
 
-    const isMain = mainChamps.some((c) =>
-      targetTokens.has(normalizeChampToken(c))
-    );
+      const isMain = mainChamps.some((c) =>
+        targetTokens.has(normalizeChampToken(c))
+      );
 
-    if (isMain) {
-      matches.push({
-        id: build.id,
-        title: build.title || build.id,
-        url: `${baseFileUrl}#build/${encodeURIComponent(build.id)}`,
-      });
+      if (isMain) {
+        matches.push({
+          id: build.id,
+          title: build.title || build.id,
+          url: `${baseFileUrl}#${hashPrefix}/${encodeURIComponent(build.id)}`,
+        });
+      }
     }
   }
 
