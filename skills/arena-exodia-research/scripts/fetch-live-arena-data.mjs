@@ -90,9 +90,12 @@ if (flag === '--aug') {
 
 if (flag === '--item') {
   if (!query) { console.error('Provide an item name or numeric ID.'); process.exit(1); }
-  const [items, bin] = await Promise.all([
+  const versions = await fetchJson('https://ddragon.leagueoflegends.com/api/versions.json');
+  const ddVer = versions[0];
+  const [items, bin, ddItems] = await Promise.all([
     fetchJson('https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/items.json'),
-    fetchJson('https://raw.communitydragon.org/latest/game/items.cdtb.bin.json')
+    fetchJson('https://raw.communitydragon.org/latest/game/items.cdtb.bin.json'),
+    fetchJson(`https://ddragon.leagueoflegends.com/cdn/${ddVer}/data/en_US/item.json`)
   ]);
   const qLower = query.toLowerCase();
   const isNum = /^\d+$/.test(query);
@@ -100,18 +103,23 @@ if (flag === '--item') {
     isNum ? String(it.id) === query : (it.name || '').toLowerCase().includes(qLower)
   );
 
-  // Prefer Arena items (22xxxx / 44xxxx / 40xx) first
+  // Prefer items actively enabled on Map 30 (Arena), then Arena ID prefixes
   matches.sort((a, b) => {
+    const mA = ddItems.data[String(a.id)]?.maps?.['30'] ? 0 : 1;
+    const mB = ddItems.data[String(b.id)]?.maps?.['30'] ? 0 : 1;
+    if (mA !== mB) return mA - mB;
     const score = id => (String(id).startsWith('44') || String(id).startsWith('22') || (id >= 4000 && id < 4100)) ? 0 : 1;
     return score(a.id) - score(b.id);
   });
 
-  console.log(`=== v1/items.json (${matches.length} match(es), showing up to 4) ===`);
+  console.log(`=== v1/items.json + DDragon ${ddVer} Map 30 check (${matches.length} match(es), showing up to 4) ===`);
   for (const it of matches.slice(0, 4)) {
     const binEntry = bin[`Items/${it.id}`];
+    const ddEntry = ddItems.data[String(it.id)];
     console.log(JSON.stringify({
       id: it.id,
       name: it.name,
+      enabledOnMap30: Boolean(ddEntry?.maps?.['30']),
       priceTotal: it.priceTotal,
       description: it.description,
       binDataValues: binEntry?.mDataValues ?? null

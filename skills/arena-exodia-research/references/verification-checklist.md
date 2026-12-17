@@ -49,7 +49,7 @@ Test every candidate against all 7 Arena mechanics:
 - **`ADAPt` Ryze:** `ADAPt` removed from Ryze's augment pool.
 - **`Back to Basics` on Udyr / Elise / Jayce / Nidalee:** Blocked from rolling it.
 - **`Jeweled Gauntlet` double-crit:** Abilities that natively crit (GP Q/E, Garen E, MF R, Lucian R, Samira R) cannot double-crit multiplicatively with JG or Vulnerability.
-- **`Twin Mask` infinite recursion:** Patched out (finite `+20%`/`+35%` share only).
+- **`Twin Mask` (`443080`):** Currently **DISABLED / out of Arena rotation** (`maps["30"]: false` in live Data Dragon) — ALWAYS verify `enabledOnMap30: true` via `fetch-live-arena-data.mjs --item` before citing any Arena item! (Even when enabled historically, Riot patched its infinite recursion.)
 - **`Wordless Promise` (`4016`):** Nerfed `20% → 10%` AP/AH share; no longer recursive.
 - **`Talisman of Ascension` + `Dawncore`:** Conflicting/disabled BMR conversion.
 - **`Hellfire Hatchet` (`4017`):** Patch 26.4 gutted base Current-HP burn `15–37% → 7–21% (+0.05–0.15% * Lethality)`.

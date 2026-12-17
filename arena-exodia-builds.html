@@ -1920,7 +1920,7 @@
       RapidFirecannon:    { name: "Rapid Firecannon",         tier: "item",      kind: "Legendary Item", img: itemUrl("223094") },
       InnervatingLocket:  { name: "Innervating Locket",       tier: "prismatic", kind: "Prismatic Item", img: itemUrl("447104") },
       HorizonFocus:       { name: "Horizon Focus",            tier: "item",      kind: "Legendary Item", img: itemUrl("224628") },
-      ProwlersClaw:       { name: "Prowler's Claw",           tier: "prismatic", kind: "Prismatic Item", img: itemUrl("446693") },
+      ProwlersClaw:       { name: "Prowler's Claw",           tier: "item",      kind: "Legendary Item", img: itemUrl("226693") },
       Duskblade:          { name: "Duskblade of Draktharr",   tier: "prismatic", kind: "Prismatic Item", img: itemUrl("446691") },
       TwinMask:           { name: "Twin Mask",                tier: "prismatic", kind: "Prismatic Item", img: itemUrl("443080") },
     };
@@ -7666,7 +7666,7 @@
                       {
                             "type": "item",
                             "key": "ProwlersClaw",
-                            "note": "Prismatic (5s CD) — dashes through target for 12% Max HP physical damage + +20% total damage amp for 3.0s"
+                            "note": "Arena Legendary (226693: 55 AD, 22 Lethality, 15 AH) — Sandswipe dashes through target for % Max HP physical + 3.0s damage amp"
                       },
                       {
                             "type": "item",
@@ -7713,14 +7713,14 @@
                 "powerScore": 84
           },
           {
-                "id": "req-raid-boss-twin-mask",
+                "id": "req-raid-boss-juggernaut",
                 "isRequest": true,
                 "tierLabel": "Superlative",
                 "difficulty": "High",
                 "category": "scaling",
                 "verification": "recent",
                 "verificationLabel": "Patch 26.24 verified",
-                "title": "Raid Boss + Twin Mask — Stat-Multiplied 1v2 Juggernaut",
+                "title": "Raid Boss — Stat-Multiplied 1v2 Juggernaut",
                 "champs": [
                       "Pyke",
                       "Vladimir",
@@ -7732,7 +7732,7 @@
                       "Volibear"
                 ],
                 "champDisplay": "Pyke (HP→AD), Vladimir, Mordekaiser, Aatrox, Swain, Darius, Illaoi, Volibear",
-                "summary": "Raid Boss breaks out with a 25–40% Max-HP shield and +35–55% ALL stats & size, stacking multiplicatively with Twin Mask (+20–35% of your ally's entire stat sheet) and Overlord's Bloodmail / Pyke Passive / Wooglet's.",
+                "summary": "Raid Boss breaks out with a 25–40% Max-HP shield and +35–55% ALL stats & size, stacking multiplicatively with Dragonheart / Demon King's Crown / Goliath and converting huge HP into AD/AP via Overlord's Bloodmail, Pyke Passive, or Riftmaker.",
                 "core": [
                       {
                             "type": "aug",
@@ -7741,16 +7741,21 @@
                       },
                       {
                             "type": "item",
-                            "key": "TwinMask",
-                            "note": "Prismatic — +20% of ally's HP/Armor/MR/AD/AP/AS/AH (+35% if BOTH teammates own Twin Mask and are alive!)"
+                            "key": "OverlordsBloodmail",
+                            "note": "Arena Prismatic (447111) — converts 3% of Raid Boss's massive Bonus HP into raw AD (+17.5% AD at ≤30% HP)"
                       },
                       {
                             "type": "item",
-                            "key": "OverlordsBloodmail",
-                            "note": "Converts 3% of Raid Boss + Twin Mask's massive Bonus HP into raw AD (+17.5% AD at ≤30% HP)"
+                            "key": "Dragonheart",
+                            "note": "Live Map 30 Prismatic — +4% ALL stats per Dragon Soul multiplies Raid Boss's +35–55% breakout stat sheet"
                       }
                 ],
                 "optimal": [
+                      {
+                            "type": "item",
+                            "key": "DemonKingsCrown",
+                            "note": "Multiplicative % all-stat amplification alongside Raid Boss"
+                      },
                       {
                             "type": "item",
                             "key": "Riftmaker",
@@ -7759,7 +7764,7 @@
                       {
                             "type": "item",
                             "key": "WoogletsWitchcap",
-                            "note": "Requires Quest: Wooglet's — +50% total AP multiplier on top of Raid Boss + Twin Mask"
+                            "note": "Requires Quest: Wooglet's — +50% total AP multiplier on top of Raid Boss"
                       },
                       {
                             "type": "aug",
@@ -7769,18 +7774,18 @@
                       {
                             "type": "aug",
                             "key": "escAPADe",
-                            "note": "Converts Twin Mask AP → Bonus AD on AD juggernauts"
+                            "note": "Converts AP into Bonus AD on AD juggernauts"
                       }
                 ],
                 "chain": [
                       "Survive opening 9.0s imprisonment (40–70% DR; ally kites or baits enemies to pop your 50% HP early breakout)",
                       "Break out with AoE knockback, 25–40% Max-HP shield, and +35–55% ALL stats & size",
-                      "Twin Mask layers +20% (or +35% if duo holds Twin Mask) of your ally's entire stat sheet on top",
+                      "Stack live % stat amplifiers (Dragonheart / Demon King's Crown / Goliath)",
                       "Pyke Passive / Overlord's Bloodmail / Riftmaker convert massive HP into absurd AD/AP to 1v2 stat-check"
                 ],
-                "interaction": "Raid Boss's +35% (Lv. 1) / +55% (Lv. 2) total stat multiplier compounds with Twin Mask's +20%–35% ally stat share. On stat-converting champions like Pyke (all Bonus HP converts directly to flat AD!), Vladimir (HP↔AP), Mordekaiser, Aatrox, and Darius, the breakout stat sheet dwarfs normal Arena builds.",
+                "interaction": "Raid Boss's +35% (Lv. 1) / +55% (Lv. 2) total stat multiplier compounds with live % stat multipliers (Dragonheart, Demon King's Crown, Goliath). On stat-converting champions like Pyke (all Bonus HP converts directly to flat AD!), Vladimir (HP↔AP), Mordekaiser, Aatrox, and Darius, the breakout stat sheet dwarfs normal Arena builds.",
                 "result": "A literal 1v2 stat-checking raid boss with massive shields, size, resistances, and offensive stats.",
-                "caution": "Your teammate MUST survive the opening 9.0s 1v2 (or bait early 50% HP breakout); if your ally dies, Twin Mask's stat share vanishes. Still vulnerable to % Max-HP true damage (Reaper's Toll, Vayne, Fiora).",
+                "caution": "Your teammate MUST survive the opening 9.0s 1v2 (or bait early 50% HP breakout). Note: Twin Mask (443080) is currently disabled / out of Arena rotation on Map 30. Still vulnerable to % Max-HP true damage (Reaper's Toll, Vayne).",
                 "sources": [
                       {
                             "label": "Live CDragon 16.24 Arena Data",
@@ -7842,7 +7847,7 @@
     const CAVEATS = [
       { interaction: "Universal AP Recursion (#9) — Slow & Steady removed (Patch 26.15)", situation: "Patch 26.24 audit confirmed Slow & Steady (id=250) was removed from Arena in Patch 26.15 and is absent from live 16.24 arena/en_us.json. Flagged for review." },
       { interaction: "ADAPt Ryze (Do NOT chase)",                   situation: "ADAPt was removed from Ryze's augment pool and historical infinite stat loops were patched." },
-      { interaction: "Twin Mask infinite stats (Do NOT chase)",     situation: "Riot explicitly patched recursive stat interactions on Twin Mask." },
+      { interaction: "Twin Mask infinite stats (Do NOT chase)",     situation: "Twin Mask (443080) is currently DISABLED / out of Arena rotation (maps["30"]: false in live 16.24.1), and Riot previously patched its recursive stat loops." },
       { interaction: "Master Yi permanent untargetability (Moonflair-only)", situation: "Moonflair Spellblade no longer reduces Q (blink/dash) cooldowns; however, Patch 26.02 reverted Mystic Punch back to flat 1.25s on-hit, restoring Perma-Q Master Yi when paired with Mystic Punch + Mirage Blade / Dashing / Dual Wield (now added to Verified Additions)." },
       { interaction: "Fulmination + Statikk Shiv (Do NOT chase)",   situation: "The standalone infinite lightning interaction was restricted in May/June." },
       { interaction: "Hamstringer + Vulnerability (Do NOT chase)",  situation: "The recursive infinite bleed loop was patched out." },
