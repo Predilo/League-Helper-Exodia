@@ -58,3 +58,4 @@ Test every candidate against all 7 Arena mechanics:
 - **`Knight's Vow` & `Spirit Link` on Warmog's Yuumi:** Redirected damage puts Yuumi in combat and constantly breaks Warmog's `4s` OOC timer.
 - **`Dual Wield` on Jhin:** Bugged/bait interaction with Whisper's fixed AS conversion.
 - **`Aim for the Head` (`id=336`):** Caps Crit Chance at `50%` (severe anti-synergy with `Sword of the Divine`).
+- **`Unique: Manaflow` (Only ONE Tear item in Arena):** Base shop items (`Archangel's Staff`, `Manamune`, `Winter's Approach`) share `Unique: Manaflow` — you **cannot** buy multiple Tear items (`Muramana` + `Seraph's` / `Fimbulwinter`) together! Always pair your 1 chosen Tear item (`Muramana` with `ADAPt`, or `Seraph's` otherwise) with non-Manaflow Mana items (`Rod of Ages`, `Blackfire Torch`, `Malignance`, `Detonation Orb`, `Frozen Heart`).
