@@ -2045,7 +2045,7 @@
       healing: "Healing & Sustain",
     };
 
-                        // Verified & Audited True Exodia Roster — Ranked #1 to #41 by Strength (Patch 26.23)
+                        // Verified & Audited True Exodia Roster — Ranked #1 to #42 by Strength (Patch 26.23)
     const BUILDS = [
           {
                 "id": "recursive-braum",
@@ -4981,6 +4981,113 @@
                 "powerScore": 89
           },
           {
+                "id": "universal-mana-adapt-engine",
+                "isNewAddition": true,
+                "difficulty": "Medium",
+                "category": "scaling",
+                "verification": "recent",
+                "verificationLabel": "Recent evidence",
+                "title": "Universal Mana → HP → AD → AP Engine (15k HP Tibbers)",
+                "champs": [
+                      "Annie",
+                      "Kassadin",
+                      "Cassiopeia",
+                      "Swain",
+                      "Veigar",
+                      "Ivern",
+                      "Viktor",
+                      "Malzahar",
+                      "Syndra",
+                      "Orianna"
+                ],
+                "champDisplay": "Any Mana AP champ (NOT Ryze) — premier: Annie (15k HP Tibbers), Kassadin, Cassiopeia, Swain, Veigar, Ivern",
+                "summary": "Two Silver augments (Mind to Matter + ADAPt) + multi-Tear Mana stacking (Muramana + Fimbulwinter + Seraph's) + Overlord's Bloodmail convert 6k+ Mana into 10k+ HP and 2,000–3,500+ AP — spawning a 15,000 HP Tibbers on Annie.",
+                "core": [
+                      {
+                            "type": "aug",
+                            "key": "MindToMatter",
+                            "note": "Silver — converts Max Mana → Bonus HP at 70% (Lv. 1) / 140% (Lv. 2) (uncapped) → +4,200 to +8,400+ Bonus HP"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "ADAPt",
+                            "note": "Silver — converts ALL Bonus AD from Muramana + Overlord's Bloodmail into AP at 1.67× (Lv. 1) / 2.22× (Lv. 2) + 10–20% AP Amp!"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Muramana",
+                            "note": "Map 30 enabled (1,000 Mana, 40 AD + 2.5% Max Mana → Bonus AD → converted to AP by ADAPt)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "OverlordsBloodmail",
+                            "note": "Arena Prismatic (447111) — converts 3% of your massive Mind to Matter Bonus HP into Bonus AD (+up to 17.5% at low HP) → ADAPt!"
+                      }
+                ],
+                "optimal": [
+                      {
+                            "type": "item",
+                            "key": "Fimbulwinter",
+                            "note": "1,000 Mana + 400 HP + Bonus Mana → Bonus HP (stacks with Muramana & Seraph's in Arena!)"
+                      },
+                      {
+                            "type": "item",
+                            "key": "SeraphsEmbrace",
+                            "note": "1,200 Mana + 4% Bonus Mana → AP + massive Mana Lifeline shield"
+                      },
+                      {
+                            "type": "item",
+                            "key": "Riftmaker",
+                            "note": "Converts another 2% of your huge Bonus HP straight into AP + Omnivamp"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RodOfAges",
+                            "note": "700 Mana + 650 HP + 110 AP after 2 rounds"
+                      },
+                      {
+                            "type": "item",
+                            "key": "RabadonsDeathcap",
+                            "note": "Multiplies your 2,000–3,500+ AP pool (or Quest: Wooglet's Witchcap)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Minionmancer",
+                            "note": "+55%/+70% HP & size on Annie's Tibbers / Ivern's Daisy (15,000+ HP Tibbers!)"
+                      },
+                      {
+                            "type": "aug",
+                            "key": "Overflow",
+                            "note": "Huge Max-Mana ability damage multiplier on top of 3,500 AP"
+                      },
+                      {
+                            "type": "item",
+                            "key": "VoidStaff",
+                            "note": "40% Magic Pen so 250+ MR tanks can't soak your 3.5k AP burst"
+                      }
+                ],
+                "chain": [
+                      "Stack 5,500–7,000+ Mana via multi-Tear (Muramana + Fimbulwinter + Seraph's — no shared Manaflow lockout in Arena!) + RoA/Anvils",
+                      "Mind to Matter (70%/140% Mana→HP) + Fimbulwinter inflate Bonus HP to 7,000–11,500+",
+                      "Muramana (~190 bAD) + Overlord's Bloodmail (~250–450 bAD) generate 440–640+ Bonus AD",
+                      "ADAPt (1.67×–2.22× + 10–20% AP Amp) + Seraph's + Riftmaker + Rabadon's = 2,000–3,500+ AP & 10k+ HP (15k HP Tibbers on Annie!)"
+                ],
+                "interaction": "Unlike Summoner's Rift, live Patch 26.24 Arena allows stacking multiple Tear items (Muramana, Fimbulwinter, Seraph's Embrace have no shared Manaflow lockout). Pairing two Silver augments — Mind to Matter (70%/140% Max Mana → Bonus HP) and ADAPt (1.67×/2.22× Bonus AD → AP + 10–20% AP Amp) — with Muramana and Overlord's Bloodmail (3% Bonus HP → Bonus AD) turns Mana stacking into 10,000+ HP and 2,000–3,500+ AP on any Mana AP champion. Even with Annie's 0.5× Arena Tibbers HP override, 3,500 AP + Minionmancer spawns an unkillable 15,000 HP Tibbers.",
+                "result": "Demonstrated by King Nidhogg on Dec 2, 2026 hitting 3,500 AP and a 15,000 Max HP Tibbers on Annie — works on any Mana AP champion except Ryze.",
+                "caution": "Cannot run on Ryze (ADAPt is removed from Ryze's augment pool) or manaless AP champions (Vladimir, Mordekaiser). Multi-Tear stacking has a slower early ramp, and Reaper's Toll shreds your 10k HP pool if you don't burst them first — build Void Staff/Perplexity vs heavy MR.",
+                "sources": [
+                      {
+                            "label": "King Nidhogg: 15k HP Tibbers + 3.5k AP (Dec 2, 2026)",
+                            "url": "https://www.youtube.com/watch?v=ecRSUnqcLck"
+                      },
+                      {
+                            "label": "Live CDragon 16.24 Arena Data",
+                            "url": "https://raw.communitydragon.org/latest/cdragon/arena/en_us.json"
+                      }
+                ],
+                "powerScore": 89
+          },
+          {
                 "id": "gangplank-barrel-oneshot",
                 "difficulty": "High",
                 "category": "scaling",
@@ -7837,9 +7944,7 @@
     ];
 
     const UNVERIFIED_DISCOVERIES = [
-      { discovery: "Trundle — AP pillar kills",             result: "Killing opponents with AP pillar damage", recency: "Dec 5–6" },
-      { discovery: "Annie summon scaling",                  result: "3,500 AP and 15,000 HP Tibbers",          recency: "Dec 2" },
-      { discovery: "Nasus recursive HP/AD stacking",        result: "5,000 AD",                                recency: "Nov 30" },
+      { discovery: "Trundle — AP pillar kills",             result: "Killing opponents with AP pillar damage", recency: "Dec 5–6" },      { discovery: "Nasus recursive HP/AD stacking",        result: "5,000 AD",                                recency: "Nov 30" },
       { discovery: "AP Thresh + ADAPt + Jeweled Gauntlet",  result: "1,400 AP burst build",                    recency: "November" },
       { discovery: "Iceborn Gauntlet conversion",           result: "800 true damage attacks",                 recency: "November" },
     ];
