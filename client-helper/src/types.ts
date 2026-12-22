@@ -43,6 +43,7 @@ export interface HelperConfig {
   autoAccept: boolean;
   autoBanEnabled: boolean;
   autoPickEnabled: boolean;
+  draftPickEnabled: boolean;
   randomizePick: boolean;
   openExodiaOnPick: boolean;
   autoPlayAgain: boolean;
@@ -143,6 +144,11 @@ export interface UpdateInfo {
   canSelfUpdate: boolean;
 }
 
+export interface ArenaDraftOffer {
+  actionId: number;
+  championIds: number[];
+}
+
 export const SPECIAL_CHAMPIONS = {
   NO_BAN: -1,
   BRAVERY: -3,
@@ -198,9 +204,15 @@ export interface ArenaHelperApi {
     error?: string;
   }>;
   openReleasePage: () => Promise<void>;
+  getDraftOffer: () => Promise<ArenaDraftOffer | null>;
+  selectDraftChampion: (
+    actionId: number,
+    championId: number
+  ) => Promise<{ ok: boolean; error?: string }>;
   onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
   onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
   onUpdateAvailable: (cb: (info: UpdateInfo) => void) => () => void;
+  onDraftOffer: (cb: (offer: ArenaDraftOffer | null) => void) => () => void;
   windowMinimize: () => void;
   windowClose: () => void;
 }

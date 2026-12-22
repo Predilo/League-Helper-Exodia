@@ -68,6 +68,14 @@ export class ConfigStore {
             parsed.pickPriority,
             DEFAULT_CONFIG.pickPriority
           ),
+          draftPickEnabled: (() => {
+            const picks = parseNumberArray(
+              parsed.pickPriority,
+              DEFAULT_CONFIG.pickPriority
+            );
+            const hasEnough = picks.filter((id) => id > 0).length >= 10;
+            return Boolean(parsed.draftPickEnabled) && hasEnough && !parsed.autoPickEnabled;
+          })(),
           aramMayhemPickPriority: parseNumberArray(
             parsed.aramMayhemPickPriority,
             DEFAULT_CONFIG.aramMayhemPickPriority
@@ -122,10 +130,25 @@ export class ConfigStore {
   }
 
   update(patch: Partial<HelperConfig>): HelperConfig {
-    this.config = {
+    const next: HelperConfig = {
       ...this.config,
       ...patch,
     };
+
+    // Enforce mutual exclusion between Auto-Pick and Draft-of-3
+    if (patch.draftPickEnabled === true) {
+      next.autoPickEnabled = false;
+    } else if (patch.autoPickEnabled === true) {
+      next.draftPickEnabled = false;
+    }
+
+    // Require at least 10 real champions in Arena Pick Priority for Draft-of-3
+    const realArenaPickCount = next.pickPriority.filter((id) => id > 0).length;
+    if (realArenaPickCount < 10) {
+      next.draftPickEnabled = false;
+    }
+
+    this.config = next;
     this.save();
     return this.get();
   }

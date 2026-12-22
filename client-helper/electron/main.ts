@@ -30,6 +30,8 @@ const isDev =
   !app.isPackaged &&
   Boolean(process.env.VITE_DEV_SERVER_URL || process.env.NODE_ENV === 'development');
 
+let lastRevealedDraftActionId: number | null = null;
+
 function showMainWindow() {
   if (!mainWindow) {
     createWindow();
@@ -40,6 +42,16 @@ function showMainWindow() {
   }
   mainWindow.show();
   mainWindow.focus();
+}
+
+function forceRevealWindow() {
+  showMainWindow();
+  if (!mainWindow) return;
+  mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  mainWindow.focus();
+  setTimeout(() => {
+    mainWindow?.setAlwaysOnTop(false);
+  }, 350);
 }
 
 function quitApp() {
@@ -150,6 +162,15 @@ if (!gotLock) {
         onLog: (entry) => {
           mainWindow?.webContents.send('logs:entry', entry);
         },
+        onDraftOffer: (offer) => {
+          mainWindow?.webContents.send('draft:offer', offer);
+          if (offer && offer.actionId !== lastRevealedDraftActionId) {
+            lastRevealedDraftActionId = offer.actionId;
+            forceRevealWindow();
+          } else if (!offer) {
+            lastRevealedDraftActionId = null;
+          }
+        },
       },
       friendsCache
     );
@@ -210,6 +231,17 @@ if (!gotLock) {
         await shell.openExternal(latestUpdateInfo.releaseUrl);
       }
     });
+    ipcMain.handle('draft:getOffer', () => engine.getActiveDraftOffer());
+    ipcMain.handle(
+      'draft:select',
+      async (_event, actionId: number, championId: number) => {
+        const res = await engine.selectDraftChampion(actionId, championId);
+        if (res.ok) {
+          mainWindow?.hide();
+        }
+        return res;
+      }
+    );
 
     ipcMain.on('window:minimize', () => mainWindow?.minimize());
     ipcMain.on('window:close', () => mainWindow?.hide());

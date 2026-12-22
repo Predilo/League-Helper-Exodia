@@ -11,6 +11,7 @@ import {
 import { fetchChampions } from './ddragon';
 import {
   ActivityLogEntry,
+  ArenaDraftOffer,
   BRAVERY_ENTRY,
   ChampionEntry,
   ClientStatus,
@@ -28,6 +29,7 @@ import { ToggleSwitch } from './components/ToggleSwitch';
 import { PriorityColumn } from './components/PriorityColumn';
 import { UtilitiesTab } from './components/UtilitiesTab';
 import { FriendsSubTab, FriendsTab } from './components/FriendsTab';
+import { ArenaDraftModal } from './components/ArenaDraftModal';
 
 type ActiveTab = 'toggles' | 'priority' | 'friends' | 'utilities';
 
@@ -35,6 +37,7 @@ const FALLBACK_CONFIG: HelperConfig = {
   autoAccept: true,
   autoBanEnabled: false,
   autoPickEnabled: false,
+  draftPickEnabled: false,
   randomizePick: false,
   openExodiaOnPick: false,
   autoPlayAgain: false,
@@ -208,6 +211,7 @@ export const App: React.FC = () => {
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [draftOffer, setDraftOffer] = useState<ArenaDraftOffer | null>(null);
 
   useEffect(() => {
     const api = window.arenaHelper;
@@ -215,6 +219,7 @@ export const App: React.FC = () => {
       void api.getConfig().then(setConfig);
       void api.getStatus().then(setStatus);
       void api.getLogs().then(setLogs);
+      void api.getDraftOffer().then(setDraftOffer);
       void api.getUpdateInfo().then((info) => {
         if (info?.updateAvailable) setUpdateInfo(info);
       });
@@ -229,10 +234,12 @@ export const App: React.FC = () => {
           setUpdateDismissed(false);
         }
       });
+      const unsubDraft = api.onDraftOffer(setDraftOffer);
       return () => {
         unsubStatus();
         unsubLog();
         unsubUpdate();
+        unsubDraft();
       };
     }
     return undefined;
@@ -335,6 +342,9 @@ export const App: React.FC = () => {
       setUpdating(false);
     }
   };
+
+  const arenaRealPickCount = config.pickPriority.filter((id) => id > 0).length;
+  const canEnableDraftPick = arenaRealPickCount >= 10;
 
   const latestLog = logs[0] ?? null;
 
@@ -647,7 +657,13 @@ export const App: React.FC = () => {
               <div>
                 <ToggleSwitch
                   checked={config.autoPickEnabled}
-                  onChange={(autoPickEnabled) => patchConfig({ autoPickEnabled })}
+                  onChange={(autoPickEnabled) =>
+                    patchConfig(
+                      autoPickEnabled
+                        ? { autoPickEnabled: true, draftPickEnabled: false }
+                        : { autoPickEnabled: false }
+                    )
+                  }
                   label="Auto-Pick"
                   description={
                     config.randomizePick
@@ -658,7 +674,10 @@ export const App: React.FC = () => {
                   meta={
                     <button
                       type="button"
-                      onClick={() => setActiveTab('priority')}
+                      onClick={() => {
+                        setPriorityMode('arena');
+                        setActiveTab('priority');
+                      }}
                       className="text-xs text-[#8f949e] hover:text-[#e5be67] underline underline-offset-4 cursor-pointer"
                     >
                       {config.pickPriority.length === 0
@@ -677,16 +696,55 @@ export const App: React.FC = () => {
                   description="Picks randomly from your Pick list when on; follows priority order when off."
                   accent="gold"
                 />
+              </div>
+
+              <div>
+                <ToggleSwitch
+                  checked={config.draftPickEnabled}
+                  disabled={!canEnableDraftPick && !config.draftPickEnabled}
+                  onChange={(draftPickEnabled) =>
+                    patchConfig(
+                      draftPickEnabled
+                        ? { draftPickEnabled: true, autoPickEnabled: false }
+                        : { draftPickEnabled: false }
+                    )
+                  }
+                  label="Arena Draft 3"
+                  description={
+                    canEnableDraftPick
+                      ? 'Pops open in Arena Champ Select with 3 random open champions from your list (+ Bravery), then minimizes after you pick.'
+                      : `Requires at least 10 champions in your Arena Pick list to enable (${arenaRealPickCount}/10).`
+                  }
+                  accent="gold"
+                  meta={
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPriorityMode('arena');
+                        setActiveTab('priority');
+                      }}
+                      className={`text-xs underline underline-offset-4 cursor-pointer ${
+                        canEnableDraftPick
+                          ? 'text-[#8f949e] hover:text-[#e5be67]'
+                          : 'text-[#e5be67] hover:text-[#f0e6d2]'
+                      }`}
+                    >
+                      {canEnableDraftPick
+                        ? `${arenaRealPickCount} champs ready`
+                        : `${arenaRealPickCount}/10 champs`}
+                    </button>
+                  }
+                />
 
                 <ToggleSwitch
                   checked={config.openExodiaOnPick}
                   onChange={(openExodiaOnPick) =>
                     patchConfig({ openExodiaOnPick })
                   }
-                  disabled={!config.autoPickEnabled}
+                  disabled={!config.autoPickEnabled && !config.draftPickEnabled}
                   nestLevel={1}
                   label="Open Exodia Build"
-                  description="Opens a new browser window with main Exodia builds and MetaSrc Arena tabs once your champion locks in."
+                  description="Opens a new browser window with main Exodia builds and MetaSrc Arena tabs once your champion locks in (works with Auto-Pick or Arena Draft 3)."
                   accent="gold"
                 />
               </div>
@@ -1015,6 +1073,21 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Force-Opened Arena Draft 3 Picker Overlay */}
+      {draftOffer && (
+        <ArenaDraftModal
+          offer={draftOffer}
+          champions={champions}
+          onSelect={async (championId) => {
+            const res = await window.arenaHelper?.selectDraftChampion(
+              draftOffer.actionId,
+              championId
+            );
+            return res ?? { ok: false, error: 'Client Helper API unavailable.' };
+          }}
+        />
+      )}
     </div>
   );
 };

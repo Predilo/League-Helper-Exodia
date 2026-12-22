@@ -44,6 +44,8 @@ export interface HelperConfig {
   autoAccept: boolean;
   autoBanEnabled: boolean;
   autoPickEnabled: boolean;
+  /** Separate from Auto-Pick: shows 3 random open Arena champs + Bravery in Champ Select */
+  draftPickEnabled: boolean;
   randomizePick: boolean;
   openExodiaOnPick: boolean;
   autoPlayAgain: boolean;
@@ -162,6 +164,11 @@ export interface FriendsListSnapshot {
   accountName: string | null;
 }
 
+export interface ArenaDraftOffer {
+  actionId: number;
+  championIds: number[];
+}
+
 export const SPECIAL_CHAMPIONS = {
   NO_BAN: -1,
   BRAVERY: -3,
@@ -171,6 +178,7 @@ export const DEFAULT_CONFIG: HelperConfig = {
   autoAccept: true,
   autoBanEnabled: false,
   autoPickEnabled: false,
+  draftPickEnabled: false,
   randomizePick: false,
   openExodiaOnPick: false,
   autoPlayAgain: false,

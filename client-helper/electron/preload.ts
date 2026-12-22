@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type {
   ActivityLogEntry,
+  ArenaDraftOffer,
   CapsuleSummary,
   ChampionShardSummary,
   ClientStatus,
@@ -48,9 +49,15 @@ export interface ArenaHelperApi {
     error?: string;
   }>;
   openReleasePage: () => Promise<void>;
+  getDraftOffer: () => Promise<ArenaDraftOffer | null>;
+  selectDraftChampion: (
+    actionId: number,
+    championId: number
+  ) => Promise<{ ok: boolean; error?: string }>;
   onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
   onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
   onUpdateAvailable: (cb: (info: UpdateInfo) => void) => () => void;
+  onDraftOffer: (cb: (offer: ArenaDraftOffer | null) => void) => () => void;
   windowMinimize: () => void;
   windowClose: () => void;
 }
@@ -77,6 +84,9 @@ const api: ArenaHelperApi = {
   getUpdateInfo: () => ipcRenderer.invoke('update:getInfo'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openReleasePage: () => ipcRenderer.invoke('update:openRelease'),
+  getDraftOffer: () => ipcRenderer.invoke('draft:getOffer'),
+  selectDraftChampion: (actionId, championId) =>
+    ipcRenderer.invoke('draft:select', actionId, championId),
   onStatusChange: (cb) => {
     const listener = (_event: Electron.IpcRendererEvent, status: ClientStatus) =>
       cb(status);
@@ -98,6 +108,14 @@ const api: ArenaHelperApi = {
     ) => cb(info);
     ipcRenderer.on('update:available', listener);
     return () => ipcRenderer.removeListener('update:available', listener);
+  },
+  onDraftOffer: (cb) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      offer: ArenaDraftOffer | null
+    ) => cb(offer);
+    ipcRenderer.on('draft:offer', listener);
+    return () => ipcRenderer.removeListener('draft:offer', listener);
   },
   windowMinimize: () => ipcRenderer.send('window:minimize'),
   windowClose: () => ipcRenderer.send('window:close'),

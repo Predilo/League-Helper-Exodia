@@ -1,4 +1,5 @@
 import https from 'node:https';
+import { randomInt } from 'node:crypto';
 import { LcuClient, discoverLcuCredentials } from './lcu';
 import type { FriendsCacheStore } from './store';
 import {
@@ -8,6 +9,7 @@ import {
 } from './exodia';
 import {
   ActivityLogEntry,
+  ArenaDraftOffer,
   CapsuleSummary,
   ChampionShardSummary,
   ClientStatus,
@@ -223,12 +225,15 @@ export class ArenaAutomationEngine {
   private autoInvitedThisLobby = false;
   private appliedRolesThisLobby = false;
   private acceptedInvitationIds = new Set<string>();
+  private activeDraftOffer: ArenaDraftOffer | null = null;
+  private draftOfferedActionIds = new Set<number>();
   private championNameLookup = new Map<number, string>();
   private championKeyLookup = new Map<number, string>();
   private liveAgent = new https.Agent({ rejectUnauthorized: false });
 
   private onStatusChange: (status: ClientStatus) => void;
   private onLog: (entry: ActivityLogEntry) => void;
+  private onDraftOffer?: (offer: ArenaDraftOffer | null) => void;
   private friendsCache: FriendsCacheStore | null;
 
   constructor(
@@ -236,12 +241,14 @@ export class ArenaAutomationEngine {
     callbacks: {
       onStatusChange: (status: ClientStatus) => void;
       onLog: (entry: ActivityLogEntry) => void;
+      onDraftOffer?: (offer: ArenaDraftOffer | null) => void;
     },
     friendsCache?: FriendsCacheStore
   ) {
     this.config = initialConfig;
     this.onStatusChange = callbacks.onStatusChange;
     this.onLog = callbacks.onLog;
+    this.onDraftOffer = callbacks.onDraftOffer;
     this.friendsCache = friendsCache ?? null;
   }
 
@@ -279,6 +286,69 @@ export class ArenaAutomationEngine {
 
   getLogs(): ActivityLogEntry[] {
     return [...this.logs];
+  }
+
+  getActiveDraftOffer(): ArenaDraftOffer | null {
+    return this.activeDraftOffer
+      ? {
+          actionId: this.activeDraftOffer.actionId,
+          championIds: [...this.activeDraftOffer.championIds],
+        }
+      : null;
+  }
+
+  private emitDraftOffer(offer: ArenaDraftOffer | null) {
+    this.activeDraftOffer = offer
+      ? { actionId: offer.actionId, championIds: [...offer.championIds] }
+      : null;
+    this.onDraftOffer?.(this.getActiveDraftOffer());
+  }
+
+  async selectDraftChampion(
+    actionId: number,
+    championId: number
+  ): Promise<{ ok: boolean; error?: string }> {
+    if (!this.status.connected) {
+      return { ok: false, error: 'League Client is not connected.' };
+    }
+
+    const ok = await this.lockAction(actionId, championId);
+    if (!ok) {
+      return {
+        ok: false,
+        error: `Could not lock in ${this.champLabel(championId)}. It may have just been taken or banned.`,
+      };
+    }
+
+    this.emitDraftOffer(null);
+    const msg = `Drafted ${this.champLabel(championId)}`;
+    this.emitStatus({ lastAction: msg });
+    this.addLog('success', msg);
+
+    if (
+      this.status.isArena &&
+      this.config.openExodiaOnPick &&
+      !this.exodiaOpenedForMatch
+    ) {
+      if (championId === SPECIAL_CHAMPIONS.BRAVERY) {
+        if (!this.pendingBraveryExodia) {
+          this.pendingBraveryExodia = true;
+          this.addLog(
+            'info',
+            'Bravery locked — will open Exodia build once champion loads'
+          );
+        }
+      } else if (championId > 0) {
+        const name = this.championNameLookup.get(championId);
+        const key = this.championKeyLookup.get(championId);
+        void this.triggerExodiaLookup(
+          [name, key].filter((v): v is string => Boolean(v)),
+          this.champLabel(championId)
+        );
+      }
+    }
+
+    return { ok: true };
   }
 
   clearLogs() {
@@ -1168,6 +1238,10 @@ export class ArenaAutomationEngine {
     this.loggedChampSelectActions = false;
     this.pickableIds = null;
     this.bannableIds = null;
+    this.draftOfferedActionIds.clear();
+    if (this.activeDraftOffer) {
+      this.emitDraftOffer(null);
+    }
   }
 
   private async refreshGameflowSession(phase: GameflowPhase) {
@@ -1471,7 +1545,13 @@ export class ArenaAutomationEngine {
   }
 
   private async handleChampSelect() {
-    if (!this.config.autoBanEnabled && !this.config.autoPickEnabled) return;
+    if (
+      !this.config.autoBanEnabled &&
+      !this.config.autoPickEnabled &&
+      !this.config.draftPickEnabled
+    ) {
+      return;
+    }
 
     const activeMode = this.status.activeMode;
 
@@ -1605,6 +1685,66 @@ export class ArenaAutomationEngine {
         if (candidates.length > 0) {
           await this.executeWithFallback(action.id, 'ban', candidates);
         }
+      } else if (
+        isPickAction &&
+        this.config.draftPickEnabled &&
+        this.status.isArena
+      ) {
+        await this.refreshPool('pick');
+        const realArenaPool = this.config.pickPriority.filter((id) => id > 0);
+        if (realArenaPool.length >= 10) {
+          const openPool = realArenaPool.filter((id) => {
+            if (bannedIds.has(id) || pickedIds.has(id) || teammateProtectedIds.has(id)) {
+              return false;
+            }
+            if (
+              this.pickableIds &&
+              this.pickableIds.size > 0 &&
+              !this.pickableIds.has(id)
+            ) {
+              return false;
+            }
+            return true;
+          });
+
+          if (!this.draftOfferedActionIds.has(action.id)) {
+            const shuffled = this.cryptoShuffle(openPool);
+            const offered = shuffled.slice(0, 3);
+            this.draftOfferedActionIds.add(action.id);
+            this.emitDraftOffer({
+              actionId: action.id,
+              championIds: offered,
+            });
+            const labels = offered.map((id) => this.champLabel(id)).join(', ');
+            this.addLog(
+              'info',
+              `Arena Draft 3 ready: ${labels || 'Bravery only'}`
+            );
+          } else if (
+            this.activeDraftOffer &&
+            this.activeDraftOffer.actionId === action.id
+          ) {
+            // Live-replace any offered champion that was banned or picked/hovered by a teammate
+            const openSet = new Set(openPool);
+            const stillValid = this.activeDraftOffer.championIds.filter((id) =>
+              openSet.has(id)
+            );
+            if (stillValid.length !== this.activeDraftOffer.championIds.length) {
+              const used = new Set(stillValid);
+              const replacements = this.cryptoShuffle(
+                openPool.filter((id) => !used.has(id))
+              );
+              const nextOffered = [...stillValid];
+              while (nextOffered.length < 3 && replacements.length > 0) {
+                nextOffered.push(replacements.shift()!);
+              }
+              this.emitDraftOffer({
+                actionId: action.id,
+                championIds: nextOffered,
+              });
+            }
+          }
+        }
       } else if (isPickAction && this.config.autoPickEnabled) {
         await this.refreshPool('pick');
         const candidates = this.getPickCandidates(
@@ -1624,11 +1764,21 @@ export class ArenaAutomationEngine {
       }
     }
 
-    // Auto-open Exodia build(s) in Arena when Auto-Pick + Open Exodia are ON
+    // Dismiss any active Draft-of-3 modal if our pick action is no longer in progress
+    if (this.activeDraftOffer) {
+      const stillActive = myActiveActions.some(
+        (a) => a.id === this.activeDraftOffer?.actionId
+      );
+      if (!stillActive) {
+        this.emitDraftOffer(null);
+      }
+    }
+
+    // Auto-open Exodia build(s) in Arena when Auto-Pick or Draft-of-3 + Open Exodia are ON
     // and our champion is actually locked in (completed)
     if (
       this.status.isArena &&
-      this.config.autoPickEnabled &&
+      (this.config.autoPickEnabled || this.config.draftPickEnabled) &&
       this.config.openExodiaOnPick &&
       !this.exodiaOpenedForMatch
     ) {
@@ -1684,7 +1834,7 @@ export class ArenaAutomationEngine {
     if (
       !this.pendingBraveryExodia ||
       this.exodiaOpenedForMatch ||
-      !this.config.autoPickEnabled ||
+      (!this.config.autoPickEnabled && !this.config.draftPickEnabled) ||
       !this.config.openExodiaOnPick
     ) {
       return;
@@ -1754,6 +1904,15 @@ export class ArenaAutomationEngine {
       });
       req.end();
     });
+  }
+
+  private cryptoShuffle(items: number[]): number[] {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = randomInt(0, i + 1);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
   }
 
   private getBanCandidates(
