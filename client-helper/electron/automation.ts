@@ -1691,7 +1691,9 @@ export class ArenaAutomationEngine {
         this.status.isArena
       ) {
         await this.refreshPool('pick');
-        const realArenaPool = this.config.pickPriority.filter((id) => id > 0);
+        const realArenaPool = Array.from(
+          new Set(this.config.pickPriority.filter((id) => id > 0))
+        );
         if (realArenaPool.length >= 10) {
           const openPool = realArenaPool.filter((id) => {
             if (bannedIds.has(id) || pickedIds.has(id) || teammateProtectedIds.has(id)) {
@@ -1959,10 +1961,7 @@ export class ArenaAutomationEngine {
 
     if (this.config.randomizePick) {
       if (out.length > 1) {
-        for (let i = out.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [out[i], out[j]] = [out[j], out[i]];
-        }
+        return this.cryptoShuffle(out);
       } else if (out.length === 0 && allowBravery) {
         // Exception fallback: only pick Bravery in Arena if none of the real champions are available
         out.push(SPECIAL_CHAMPIONS.BRAVERY);

@@ -1,10 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Dice5, Sparkles } from 'lucide-react';
+import { ChevronRight, Dice5 } from 'lucide-react';
 import {
   ArenaDraftOffer,
   ChampionEntry,
   SPECIAL_CHAMPIONS,
 } from '../types';
+
+const BRAVERY_ICON_URL =
+  'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-champ-select/global/default/images/champion-grid/bravery-champion-circle.png';
 
 interface ArenaDraftModalProps {
   offer: ArenaDraftOffer;
@@ -24,6 +27,7 @@ export const ArenaDraftModal: React.FC<ArenaDraftModalProps> = ({
   const [lockingId, setLockingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [failedArtIds, setFailedArtIds] = useState<Set<number>>(new Set());
+  const [braveryIconFailed, setBraveryIconFailed] = useState(false);
 
   const champMap = useMemo(() => {
     const map = new Map<number, ChampionEntry>();
@@ -72,10 +76,6 @@ export const ArenaDraftModal: React.FC<ArenaDraftModalProps> = ({
     >
       {/* Header */}
       <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2a2417] border border-[#c89b3c]/35 text-[11px] font-semibold tracking-wider uppercase text-[#e5be67] mb-2">
-          <Sparkles className="w-3 h-3" />
-          Arena Draft 3
-        </div>
         <h2 className="font-display text-2xl font-bold tracking-wide text-[#f0e6d2]">
           Choose Your Champion
         </h2>
@@ -164,26 +164,41 @@ export const ArenaDraftModal: React.FC<ArenaDraftModalProps> = ({
         type="button"
         disabled={lockingId !== null}
         onClick={() => void handlePick(SPECIAL_CHAMPIONS.BRAVERY)}
-        className="mt-5 max-w-[700px] w-full px-4 py-3 rounded-xl border border-dashed border-[#3a3e48] hover:border-[#c89b3c] bg-[#16171b] hover:bg-[#1e1b14] flex items-center justify-between gap-4 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+        className={`group relative overflow-hidden mt-5 max-w-[700px] w-full px-4 py-3 rounded-xl border bg-gradient-to-r from-[#1a1813] via-[#17181d] to-[#1a1813] flex items-center justify-between gap-4 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-wait ${
+          lockingId === SPECIAL_CHAMPIONS.BRAVERY
+            ? 'border-[#c89b3c] shadow-[0_0_24px_rgba(200,155,60,0.28)]'
+            : 'border-[#3a3322] hover:border-[#c89b3c] hover:shadow-[0_10px_28px_rgba(200,155,60,0.18)]'
+        }`}
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[#2a2417] border border-[#c89b3c]/40 flex items-center justify-center shrink-0">
-            <Dice5 className="w-4 h-4 text-[#e5be67]" />
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="relative w-11 h-11 rounded-full shrink-0 flex items-center justify-center bg-[#231e14] ring-1 ring-[#c89b3c]/50 group-hover:ring-[#e5be67] transition-all shadow-[0_0_16px_rgba(200,155,60,0.2)]">
+            {!braveryIconFailed ? (
+              <img
+                src={BRAVERY_ICON_URL}
+                alt="Bravery"
+                draggable={false}
+                onError={() => setBraveryIconFailed(true)}
+                className="w-11 h-11 rounded-full object-cover transition-transform duration-200 group-hover:scale-105"
+              />
+            ) : (
+              <Dice5 className="w-5 h-5 text-[#e5be67]" />
+            )}
           </div>
           <div className="text-left min-w-0">
-            <div className="text-sm font-semibold text-[#f0e6d2]">
+            <div className="font-display text-[15px] font-bold tracking-wide text-[#f0e6d2] group-hover:text-[#f7eedb]">
               {lockingId === SPECIAL_CHAMPIONS.BRAVERY
                 ? 'Locking Bravery...'
-                : 'Pick Bravery Instead'}
+                : 'Bravery'}
             </div>
-            <p className="text-xs text-[#8f949e] truncate">
-              Don&apos;t like any of these 3? Roll a random Arena champion.
+            <p className="text-xs text-[#9ea3ae] truncate mt-0.5">
+              None of these 3? Roll a random Arena champion with Bravery bonus.
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold text-[#e5be67] shrink-0">
-          Bravery
-        </span>
+        <div className="flex items-center gap-1 text-xs font-semibold text-[#e5be67] shrink-0">
+          <span>Lock Bravery</span>
+          <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+        </div>
       </button>
 
       {error && (
