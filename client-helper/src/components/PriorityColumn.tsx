@@ -35,6 +35,8 @@ interface DragState {
 }
 
 const AUTO_SCROLL_EDGE_PX = 52;
+const BRAVERY_ICON_URL =
+  'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-champ-select/global/default/images/champion-grid/bravery-champion-circle.png';
 
 export const PriorityColumn: React.FC<PriorityColumnProps> = ({
   mode,
@@ -342,7 +344,12 @@ export const PriorityColumn: React.FC<PriorityColumnProps> = ({
             className="w-full px-3 py-1.5 rounded-lg border border-dashed border-[#373a42] hover:border-[#c89b3c] bg-transparent hover:bg-[#1c1d21] text-xs text-[#c4c7cf] hover:text-[#f0e6d2] flex items-center justify-between gap-2 transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2 truncate">
-              <Dice5 className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
+              <img
+                src={BRAVERY_ICON_URL}
+                alt=""
+                draggable={false}
+                className="w-4 h-4 rounded-full object-cover shrink-0"
+              />
               <span className="font-medium text-[#f0e6d2]">
                 Add {specialEntry.name}
               </span>
@@ -509,6 +516,7 @@ const ChampionAvatar: React.FC<{
   entry: ChampionEntry;
   size: 'sm' | 'md';
 }> = ({ entry, size }) => {
+  const [braveryImgFailed, setBraveryImgFailed] = useState(false);
   const dim = size === 'sm' ? 'w-6 h-6' : 'w-8 h-8';
 
   if (entry.special === 'no-ban') {
@@ -522,6 +530,18 @@ const ChampionAvatar: React.FC<{
   }
 
   if (entry.special === 'bravery') {
+    if (!braveryImgFailed) {
+      return (
+        <img
+          src={BRAVERY_ICON_URL}
+          alt={entry.name}
+          loading="lazy"
+          draggable={false}
+          onError={() => setBraveryImgFailed(true)}
+          className={`${dim} rounded-md object-cover shrink-0 border border-[#c89b3c]/50 bg-[#1a1710] pointer-events-none`}
+        />
+      );
+    }
     return (
       <div
         className={`${dim} rounded-md flex items-center justify-center shrink-0 bg-[#261f12] border border-[#c89b3c]/50 text-[#c89b3c]`}

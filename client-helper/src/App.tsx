@@ -654,201 +654,110 @@ export const App: React.FC = () => {
                 }
               />
 
-              {/* Pick Mode: Auto-Pick & Arena Draft 3 side-by-side + shared sub-options */}
-              <div className="py-3.5">
-                <div className="grid grid-cols-2 gap-3 mb-2.5">
-                  {/* Left: Auto-Pick */}
-                  <div
-                    className={`rounded-xl border px-3.5 py-2.5 transition-colors ${
-                      config.autoPickEnabled
-                        ? 'border-[#c89b3c]/65 bg-[#1e1b14]'
-                        : 'border-[#282b33] bg-[#17181c]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            onClick={() =>
-                              patchConfig(
-                                config.autoPickEnabled
-                                  ? { autoPickEnabled: false }
-                                  : {
-                                      autoPickEnabled: true,
-                                      draftPickEnabled: false,
-                                    }
-                              )
-                            }
-                            className="text-[15px] font-semibold text-[#f0e6d2] cursor-pointer leading-snug"
-                          >
-                            Auto-Pick
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPriorityMode('arena');
-                              setActiveTab('priority');
-                            }}
-                            className="text-xs text-[#8f949e] hover:text-[#e5be67] underline underline-offset-4 cursor-pointer"
-                          >
-                            {config.pickPriority.length === 0
-                              ? 'Add picks'
-                              : `${config.pickPriority.length} in list`}
-                          </button>
-                        </div>
-                        <p className="text-xs text-[#8f949e] mt-1 leading-snug">
-                          {config.randomizePick
-                            ? 'Locks in a random open champion from your list.'
-                            : 'Locks in the first open champion by priority.'}
-                        </p>
-                      </div>
-
+              {/* Pick Mode: Compact flat row with segmented control + nested sub-options */}
+              <div>
+                <div className="flex items-center justify-between gap-4 py-3.5 pr-1">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="text-[15px] font-semibold text-[#f0e6d2] leading-snug">
+                        Champion Pick
+                      </span>
                       <button
                         type="button"
-                        role="switch"
-                        aria-checked={config.autoPickEnabled}
-                        aria-label="Toggle Auto-Pick"
-                        onClick={() =>
-                          patchConfig(
-                            config.autoPickEnabled
-                              ? { autoPickEnabled: false }
-                              : {
-                                  autoPickEnabled: true,
-                                  draftPickEnabled: false,
-                                }
-                          )
-                        }
-                        className="relative inline-flex shrink-0 h-6 w-11 items-center rounded-full border transition-colors duration-150 cursor-pointer mt-0.5"
-                        style={{
-                          backgroundColor: config.autoPickEnabled
-                            ? '#c89b3c'
-                            : '#25272c',
-                          borderColor: config.autoPickEnabled
-                            ? '#c89b3c'
-                            : '#373a42',
+                        onClick={() => {
+                          setPriorityMode('arena');
+                          setActiveTab('priority');
                         }}
+                        className="text-xs text-[#8f949e] hover:text-[#e5be67] underline underline-offset-4 cursor-pointer"
                       >
-                        <span
-                          className="pointer-events-none inline-block h-4 w-4 rounded-full bg-[#f0e6d2] shadow-sm transition-transform duration-150"
-                          style={{
-                            transform: config.autoPickEnabled
-                              ? 'translateX(22px)'
-                              : 'translateX(3px)',
-                          }}
-                        />
+                        {config.pickPriority.length === 0
+                          ? 'Add picks'
+                          : `${config.pickPriority.length} in list`}
                       </button>
+                      {!canEnableDraftPick && (
+                        <span className="text-xs text-[#7d828d]">
+                          · {arenaRealPickCount}/10 for Draft 3
+                        </span>
+                      )}
                     </div>
+                    <p className="text-[13px] text-[#8f949e] mt-0.5 leading-snug">
+                      {config.draftPickEnabled
+                        ? 'Pops up 3 random open Arena champions (+ Bravery) to click and lock.'
+                        : config.autoPickEnabled
+                          ? config.randomizePick
+                            ? 'Locks in a random open champion from your Pick list.'
+                            : 'Locks in the first open champion from your Pick Priority list.'
+                          : 'Off — choose your champion manually in Champion Select.'}
+                    </p>
                   </div>
 
-                  {/* Right: Arena Draft 3 */}
                   <div
-                    className={`rounded-xl border px-3.5 py-2.5 transition-all ${
-                      !canEnableDraftPick && !config.draftPickEnabled
-                        ? 'border-[#24262c] bg-[#15161a] opacity-60'
-                        : config.draftPickEnabled
-                          ? 'border-[#c89b3c]/65 bg-[#1e1b14]'
-                          : 'border-[#282b33] bg-[#17181c]'
-                    }`}
+                    role="radiogroup"
+                    aria-label="Champion pick mode"
+                    className="flex items-center gap-1 bg-[#1c1d21] p-1 rounded-lg border border-[#30333b] shrink-0"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            onClick={() => {
-                              if (!canEnableDraftPick && !config.draftPickEnabled) {
-                                return;
-                              }
-                              patchConfig(
-                                config.draftPickEnabled
-                                  ? { draftPickEnabled: false }
-                                  : {
-                                      draftPickEnabled: true,
-                                      autoPickEnabled: false,
-                                    }
-                              );
-                            }}
-                            className={`text-[15px] font-semibold leading-snug ${
-                              !canEnableDraftPick && !config.draftPickEnabled
-                                ? 'text-[#8f949e] cursor-not-allowed'
-                                : 'text-[#f0e6d2] cursor-pointer'
-                            }`}
-                          >
-                            Arena Draft 3
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPriorityMode('arena');
-                              setActiveTab('priority');
-                            }}
-                            className={`text-xs underline underline-offset-4 cursor-pointer ${
-                              canEnableDraftPick
-                                ? 'text-[#8f949e] hover:text-[#e5be67]'
-                                : 'text-[#e5be67] hover:text-[#f0e6d2]'
-                            }`}
-                          >
-                            {canEnableDraftPick
-                              ? `${arenaRealPickCount} ready`
-                              : `${arenaRealPickCount}/10 min`}
-                          </button>
-                        </div>
-                        <p className="text-xs text-[#8f949e] mt-1 leading-snug">
-                          {canEnableDraftPick
-                            ? 'Pops up 3 random open champs (+ Bravery) to click & lock.'
-                            : 'Add at least 10 Arena champions to unlock.'}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        role="switch"
-                        disabled={!canEnableDraftPick && !config.draftPickEnabled}
-                        aria-checked={config.draftPickEnabled}
-                        aria-label="Toggle Arena Draft 3"
-                        onClick={() =>
-                          patchConfig(
-                            config.draftPickEnabled
-                              ? { draftPickEnabled: false }
-                              : {
-                                  draftPickEnabled: true,
-                                  autoPickEnabled: false,
-                                }
-                          )
-                        }
-                        className={`relative inline-flex shrink-0 h-6 w-11 items-center rounded-full border transition-colors duration-150 mt-0.5 ${
-                          !canEnableDraftPick && !config.draftPickEnabled
-                            ? 'cursor-not-allowed'
-                            : 'cursor-pointer'
-                        }`}
-                        style={{
-                          backgroundColor:
-                            !canEnableDraftPick && !config.draftPickEnabled
-                              ? '#1e2024'
-                              : config.draftPickEnabled
-                                ? '#c89b3c'
-                                : '#25272c',
-                          borderColor:
-                            !canEnableDraftPick && !config.draftPickEnabled
-                              ? '#2c2e34'
-                              : config.draftPickEnabled
-                                ? '#c89b3c'
-                                : '#373a42',
-                        }}
-                      >
-                        <span
-                          className={`pointer-events-none inline-block h-4 w-4 rounded-full shadow-sm transition-transform duration-150 ${
-                            !canEnableDraftPick && !config.draftPickEnabled
-                              ? 'bg-[#6d717a]'
-                              : 'bg-[#f0e6d2]'
-                          }`}
-                          style={{
-                            transform: config.draftPickEnabled
-                              ? 'translateX(22px)'
-                              : 'translateX(3px)',
-                          }}
-                        />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={
+                        !config.autoPickEnabled && !config.draftPickEnabled
+                      }
+                      onClick={() =>
+                        patchConfig({
+                          autoPickEnabled: false,
+                          draftPickEnabled: false,
+                        })
+                      }
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                        !config.autoPickEnabled && !config.draftPickEnabled
+                          ? 'bg-[#2e313a] text-[#f0e6d2]'
+                          : 'text-[#8f949e] hover:text-[#f0e6d2]'
+                      }`}
+                    >
+                      Off
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={config.autoPickEnabled}
+                      onClick={() =>
+                        patchConfig({
+                          autoPickEnabled: true,
+                          draftPickEnabled: false,
+                        })
+                      }
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                        config.autoPickEnabled
+                          ? 'bg-[#c89b3c] text-[#121315]'
+                          : 'text-[#8f949e] hover:text-[#f0e6d2]'
+                      }`}
+                    >
+                      Auto-Pick
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      disabled={!canEnableDraftPick && !config.draftPickEnabled}
+                      aria-checked={config.draftPickEnabled}
+                      title={
+                        canEnableDraftPick
+                          ? 'Pop up 3 random open Arena champions (+ Bravery)'
+                          : `Requires at least 10 Arena champions (${arenaRealPickCount}/10)`
+                      }
+                      onClick={() =>
+                        patchConfig({
+                          draftPickEnabled: true,
+                          autoPickEnabled: false,
+                        })
+                      }
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        config.draftPickEnabled
+                          ? 'bg-[#c89b3c] text-[#121315]'
+                          : 'text-[#8f949e] hover:text-[#f0e6d2]'
+                      }`}
+                    >
+                      Arena Draft 3
+                    </button>
                   </div>
                 </div>
 
