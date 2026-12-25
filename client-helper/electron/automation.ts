@@ -1755,8 +1755,12 @@ export class ArenaAutomationEngine {
           pickedIds,
           allowBravery
         );
-        // If one of our candidates is already hovered, prioritize locking it in first
-        if (action.championId !== 0 && candidates.includes(action.championId)) {
+        // If one of our candidates is already hovered, prioritize locking it in first (only when not randomizing)
+        if (
+          !this.config.randomizePick &&
+          action.championId !== 0 &&
+          candidates.includes(action.championId)
+        ) {
           const rest = candidates.filter((id) => id !== action.championId);
           candidates.splice(0, candidates.length, action.championId, ...rest);
         }
