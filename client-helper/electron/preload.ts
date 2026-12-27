@@ -57,6 +57,13 @@ export interface ArenaHelperApi {
   onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
   onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
   onUpdateAvailable: (cb: (info: UpdateInfo) => void) => () => void;
+  onUpdateStatus: (
+    cb: (status: {
+      state: 'checking' | 'done';
+      manual: boolean;
+      info?: UpdateInfo;
+    }) => void
+  ) => () => void;
   onDraftOffer: (cb: (offer: ArenaDraftOffer | null) => void) => () => void;
   windowMinimize: () => void;
   windowClose: () => void;
@@ -108,6 +115,14 @@ const api: ArenaHelperApi = {
     ) => cb(info);
     ipcRenderer.on('update:available', listener);
     return () => ipcRenderer.removeListener('update:available', listener);
+  },
+  onUpdateStatus: (cb) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      status: { state: 'checking' | 'done'; manual: boolean; info?: UpdateInfo }
+    ) => cb(status);
+    ipcRenderer.on('update:status', listener);
+    return () => ipcRenderer.removeListener('update:status', listener);
   },
   onDraftOffer: (cb) => {
     const listener = (

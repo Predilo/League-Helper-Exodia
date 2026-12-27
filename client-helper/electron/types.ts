@@ -22,6 +22,17 @@ export interface RolePriorityLists {
 
 export type RankedRolePriorities = Record<RankedRole, RolePriorityLists>;
 
+export interface PriorityPreset {
+  id: string;
+  name: string;
+  mode: PriorityMode;
+  /** Used when mode === 'ranked' */
+  role?: RankedRole;
+  banPriority: number[];
+  pickPriority: number[];
+  createdAt: string;
+}
+
 export const RANKED_ROLES: RankedRole[] = [
   'TOP',
   'JUNGLE',
@@ -49,6 +60,7 @@ export interface HelperConfig {
   randomizePick: boolean;
   openExodiaOnPick: boolean;
   autoPlayAgain: boolean;
+  soundEnabled: boolean;
   /** Only trigger auto-ban and auto-pick in Arena (queueId 1700 / mapId 30) */
   arenaOnly: boolean;
   /** Delay in ms before locking in ban/pick so you have a split-second to react */
@@ -66,6 +78,8 @@ export interface HelperConfig {
   rankedSecondaryRole: RankedPositionPreference;
   /** Ranked Solo/Duo role-specific Ban & Pick priority lists */
   rankedRolePriorities: RankedRolePriorities;
+  /** Saved local Ban + Pick priority presets */
+  priorityPresets: PriorityPreset[];
   /** Saved friend names / Riot IDs for one-click Invite Squad */
   squadMembers: string[];
   /** Starred friend IDs (puuid or chat id) */
@@ -182,6 +196,7 @@ export const DEFAULT_CONFIG: HelperConfig = {
   randomizePick: false,
   openExodiaOnPick: false,
   autoPlayAgain: false,
+  soundEnabled: true,
   arenaOnly: true,
   actionDelayMs: 600,
   banPriority: [SPECIAL_CHAMPIONS.NO_BAN],
@@ -191,6 +206,7 @@ export const DEFAULT_CONFIG: HelperConfig = {
   rankedPrimaryRole: 'MIDDLE',
   rankedSecondaryRole: 'TOP',
   rankedRolePriorities: createEmptyRankedRolePriorities(),
+  priorityPresets: [],
   squadMembers: [],
   starredFriends: [],
   autoAcceptInvitesEnabled: false,

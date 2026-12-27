@@ -13,6 +13,7 @@ import {
   LobbyMode,
   OpenCapsulesResult,
 } from '../types';
+import { playSound } from '../sound';
 
 type DisenchantMode = 'duplicates' | 'all' | 'owned-cosmetics' | 'eternals';
 
@@ -95,6 +96,7 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
                     : 'No Eternals shards found in your loot.',
           });
         } else {
+          playSound('loot');
           setFeedback({
             tone: 'success',
             text: `Disenchanted ${res.disenchantedCount} shard${
@@ -104,6 +106,7 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
         }
         await refreshLoot();
       } else {
+        playSound('error');
         setFeedback({
           tone: 'error',
           text: res.error ?? 'Disenchant failed.',
@@ -124,6 +127,9 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
     try {
       const res: OpenCapsulesResult = await api.openAllCapsules();
       if (res.ok) {
+        if (res.openedCount > 0) {
+          playSound('loot');
+        }
         setFeedback({
           tone: 'success',
           text:
@@ -135,6 +141,7 @@ export const UtilitiesTab: React.FC<UtilitiesTabProps> = ({ connected }) => {
         });
         await refreshLoot();
       } else {
+        playSound('error');
         setFeedback({
           tone: 'error',
           text: res.error ?? 'Could not open capsules.',

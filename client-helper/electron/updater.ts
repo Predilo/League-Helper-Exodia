@@ -17,6 +17,7 @@ export interface UpdateInfo {
   downloadUrl: string | null;
   releaseNotes: string;
   canSelfUpdate: boolean;
+  error?: string;
 }
 
 interface GitHubReleaseAsset {
@@ -47,12 +48,14 @@ function isNewerVersion(latest: string, current: string): boolean {
   return lPat > cPat;
 }
 
-function fetchJson<T>(url: string): Promise<T | null> {
+function fetchJson<T>(
+  url: string
+): Promise<{ data: T | null; error?: string }> {
   return new Promise((resolve) => {
     const req = https.get(
       url,
       {
-        timeout: 6000,
+        timeout: 8000,
         headers: {
           'User-Agent': 'Client-Tools-Updater',
           Accept: 'application/vnd.github+json',
@@ -71,24 +74,34 @@ function fetchJson<T>(url: string): Promise<T | null> {
         }
         if (res.statusCode !== 200) {
           res.resume();
-          resolve(null);
+          resolve({
+            data: null,
+            error:
+              res.statusCode === 403
+                ? 'GitHub rate limit reached. Try again in a minute.'
+                : `GitHub returned HTTP ${res.statusCode ?? 0}.`,
+          });
           return;
         }
         const chunks: Buffer[] = [];
         res.on('data', (chunk: Buffer) => chunks.push(chunk));
         res.on('end', () => {
           try {
-            resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')) as T);
+            resolve({
+              data: JSON.parse(Buffer.concat(chunks).toString('utf8')) as T,
+            });
           } catch {
-            resolve(null);
+            resolve({ data: null, error: 'Invalid response from GitHub.' });
           }
         });
       }
     );
-    req.on('error', () => resolve(null));
+    req.on('error', () =>
+      resolve({ data: null, error: 'Could not reach GitHub. Check your internet.' })
+    );
     req.on('timeout', () => {
       req.destroy();
-      resolve(null);
+      resolve({ data: null, error: 'Update check timed out.' });
     });
   });
 }
@@ -163,9 +176,13 @@ export async function checkForGitHubUpdate(): Promise<UpdateInfo> {
     canSelfUpdate: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
   };
 
-  const release = await fetchJson<GitHubReleaseResponse>(LATEST_RELEASE_URL);
+  const { data: release, error } =
+    await fetchJson<GitHubReleaseResponse>(LATEST_RELEASE_URL);
   if (!release || !release.tag_name || release.draft) {
-    return fallback;
+    return {
+      ...fallback,
+      error: error ?? 'No published release found.',
+    };
   }
 
   const latestVersion = release.tag_name.replace(/^v/i, '');

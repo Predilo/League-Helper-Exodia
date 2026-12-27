@@ -4,8 +4,11 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  Loader2,
   Minus,
   Trash2,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { fetchChampions } from './ddragon';
@@ -19,6 +22,7 @@ import {
   HelperConfig,
   NO_BAN_ENTRY,
   PriorityMode,
+  PriorityPreset,
   RANKED_ROLES,
   RankedPositionPreference,
   RankedRole,
@@ -27,9 +31,11 @@ import {
 } from './types';
 import { ToggleSwitch } from './components/ToggleSwitch';
 import { PriorityColumn } from './components/PriorityColumn';
+import { PresetsBar } from './components/PresetsBar';
 import { UtilitiesTab } from './components/UtilitiesTab';
 import { FriendsSubTab, FriendsTab } from './components/FriendsTab';
 import { ArenaDraftModal } from './components/ArenaDraftModal';
+import { playSound, setSoundEnabled } from './sound';
 
 type ActiveTab = 'toggles' | 'priority' | 'friends' | 'utilities';
 
@@ -41,6 +47,7 @@ const FALLBACK_CONFIG: HelperConfig = {
   randomizePick: false,
   openExodiaOnPick: false,
   autoPlayAgain: false,
+  soundEnabled: true,
   arenaOnly: true,
   actionDelayMs: 600,
   banPriority: [SPECIAL_CHAMPIONS.NO_BAN],
@@ -50,6 +57,7 @@ const FALLBACK_CONFIG: HelperConfig = {
   rankedPrimaryRole: 'MIDDLE',
   rankedSecondaryRole: 'TOP',
   rankedRolePriorities: createEmptyRankedRolePriorities(),
+  priorityPresets: [],
   squadMembers: [],
   starredFriends: [],
   autoAcceptInvitesEnabled: false,
@@ -209,9 +217,26 @@ export const App: React.FC = () => {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [updateCheckBanner, setUpdateCheckBanner] = useState<{
+    kind: 'checking' | 'up-to-date' | 'error';
+    message: string;
+  } | null>(null);
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [draftOffer, setDraftOffer] = useState<ArenaDraftOffer | null>(null);
+  const lastDraftActionIdRef = useRef<number | null>(null);
+
+  // Auto-dismiss "up to date" update check banner after 4.5s
+  useEffect(() => {
+    if (updateCheckBanner?.kind !== 'up-to-date') return;
+    const t = setTimeout(() => setUpdateCheckBanner(null), 4500);
+    return () => clearTimeout(t);
+  }, [updateCheckBanner]);
+
+  // Sync audio module flag with persisted config
+  useEffect(() => {
+    setSoundEnabled(config.soundEnabled);
+  }, [config.soundEnabled]);
 
   useEffect(() => {
     const api = window.arenaHelper;
@@ -219,7 +244,10 @@ export const App: React.FC = () => {
       void api.getConfig().then(setConfig);
       void api.getStatus().then(setStatus);
       void api.getLogs().then(setLogs);
-      void api.getDraftOffer().then(setDraftOffer);
+      void api.getDraftOffer().then((offer) => {
+        lastDraftActionIdRef.current = offer?.actionId ?? null;
+        setDraftOffer(offer);
+      });
       void api.getUpdateInfo().then((info) => {
         if (info?.updateAvailable) setUpdateInfo(info);
       });
@@ -227,18 +255,79 @@ export const App: React.FC = () => {
       const unsubStatus = api.onStatusChange(setStatus);
       const unsubLog = api.onLog((entry) => {
         setLogs((prev) => [entry, ...prev].slice(0, 60));
+        if (entry.level === 'success') {
+          const msg = entry.message;
+          if (
+            msg.includes('Auto-accepted ready check') ||
+            msg.includes('Auto-accepted lobby invite')
+          ) {
+            playSound('accept');
+          } else if (msg.includes('Auto Play Again')) {
+            playSound('playAgain');
+          } else if (msg.startsWith('Banned ')) {
+            playSound('ban');
+          } else if (
+            msg.startsWith('Picked ') ||
+            msg.startsWith('Locked ') ||
+            msg.startsWith('Drafted ') ||
+            msg.includes('from ARAM bench')
+          ) {
+            playSound('lock');
+          }
+        }
       });
       const unsubUpdate = api.onUpdateAvailable((info) => {
         if (info.updateAvailable) {
           setUpdateInfo(info);
           setUpdateDismissed(false);
+          setUpdateCheckBanner(null);
         }
       });
-      const unsubDraft = api.onDraftOffer(setDraftOffer);
+      const unsubUpdateStatus = api.onUpdateStatus((status) => {
+        if (status.state === 'checking') {
+          if (status.manual) {
+            setUpdateCheckBanner({
+              kind: 'checking',
+              message: 'Checking for updates...',
+            });
+          }
+          return;
+        }
+        const info = status.info;
+        if (!info) {
+          setUpdateCheckBanner(null);
+          return;
+        }
+        if (info.updateAvailable) {
+          setUpdateInfo(info);
+          setUpdateDismissed(false);
+          setUpdateCheckBanner(null);
+        } else if (status.manual) {
+          if (info.error) {
+            setUpdateCheckBanner({
+              kind: 'error',
+              message: info.error,
+            });
+          } else {
+            setUpdateCheckBanner({
+              kind: 'up-to-date',
+              message: `You're up to date (v${info.currentVersion}).`,
+            });
+          }
+        }
+      });
+      const unsubDraft = api.onDraftOffer((offer) => {
+        if (offer && offer.actionId !== lastDraftActionIdRef.current) {
+          playSound('draftOffer');
+        }
+        lastDraftActionIdRef.current = offer?.actionId ?? null;
+        setDraftOffer(offer);
+      });
       return () => {
         unsubStatus();
         unsubLog();
         unsubUpdate();
+        unsubUpdateStatus();
         unsubDraft();
       };
     }
@@ -268,6 +357,48 @@ export const App: React.FC = () => {
   const patchConfig = (patch: Partial<HelperConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
     void window.arenaHelper?.updateConfig(patch).then(setConfig);
+  };
+
+  const handleToggleSound = () => {
+    const next = !config.soundEnabled;
+    setSoundEnabled(next);
+    patchConfig({ soundEnabled: next });
+    if (next) {
+      playSound('preset', true);
+    }
+  };
+
+  const handleApplyPreset = (preset: PriorityPreset) => {
+    if (preset.mode === 'arena') {
+      patchConfig({
+        banPriority: [...preset.banPriority],
+        pickPriority: [...preset.pickPriority],
+      });
+    } else if (preset.mode === 'aram-mayhem') {
+      patchConfig({
+        aramMayhemPickPriority: [...preset.pickPriority],
+      });
+    } else if (preset.mode === 'aram') {
+      patchConfig({
+        aramPickPriority: [...preset.pickPriority],
+      });
+    } else if (preset.mode === 'ranked' && preset.role) {
+      const current =
+        config.rankedRolePriorities ?? createEmptyRankedRolePriorities();
+      patchConfig({
+        rankedRolePriorities: {
+          ...current,
+          [preset.role]: {
+            banPriority: [...preset.banPriority],
+            pickPriority: [...preset.pickPriority],
+          },
+        },
+      });
+    }
+  };
+
+  const handleSavePresets = (priorityPresets: PriorityPreset[]) => {
+    patchConfig({ priorityPresets });
   };
 
   const updateRankedRolePriority = (
@@ -409,8 +540,34 @@ export const App: React.FC = () => {
           )}
         </div>
 
-        {/* Right: Window Controls */}
+        {/* Right: Sound Toggle & Window Controls */}
         <div className="titlebar-no-drag flex items-center gap-1 justify-self-end">
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            aria-label={
+              config.soundEnabled
+                ? 'Mute sound notifications'
+                : 'Enable sound notifications'
+            }
+            title={
+              config.soundEnabled
+                ? 'Sound notifications on (click to mute)'
+                : 'Sound notifications muted (click to enable)'
+            }
+            className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+              config.soundEnabled
+                ? 'text-[#c89b3c] hover:text-[#e5be67] hover:bg-[#25272c]'
+                : 'text-[#6d717a] hover:text-[#f0e6d2] hover:bg-[#25272c]'
+            }`}
+          >
+            {config.soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+          </button>
+          <span className="h-3.5 w-px bg-[#2b2d34] mx-0.5 shrink-0" />
           <button
             type="button"
             onClick={() => window.arenaHelper?.windowMinimize()}
@@ -567,6 +724,42 @@ export const App: React.FC = () => {
           >
             Automation
           </button>
+        </div>
+      )}
+
+      {/* Manual Update Check Feedback Banner */}
+      {updateCheckBanner && (
+        <div
+          className={`px-5 py-2 border-b flex items-center justify-between gap-3 shrink-0 text-xs ${
+            updateCheckBanner.kind === 'error'
+              ? 'border-[#e04f5f]/40 bg-[#2a1720] text-[#f5b4bc]'
+              : updateCheckBanner.kind === 'up-to-date'
+                ? 'border-[#0ac8b9]/35 bg-[#112426] text-[#8ef0e8]'
+                : 'border-[#2b2d34] bg-[#1a1b20] text-[#c4c7cf]'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {updateCheckBanner.kind === 'checking' ? (
+              <Loader2 className="w-3.5 h-3.5 text-[#c89b3c] animate-spin shrink-0" />
+            ) : updateCheckBanner.kind === 'up-to-date' ? (
+              <Check className="w-3.5 h-3.5 text-[#0ac8b9] shrink-0" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-[#f28b97] shrink-0" />
+            )}
+            <span className="font-medium truncate">
+              {updateCheckBanner.message}
+            </span>
+          </div>
+          {updateCheckBanner.kind !== 'checking' && (
+            <button
+              type="button"
+              onClick={() => setUpdateCheckBanner(null)}
+              aria-label="Dismiss update status"
+              className="p-0.5 rounded opacity-70 hover:opacity-100 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       )}
 
@@ -845,35 +1038,55 @@ export const App: React.FC = () => {
             )}
 
             {priorityMode === 'arena' ? (
-              <div className="flex-1 min-h-0 grid grid-cols-2 gap-6">
-                <PriorityColumn
-                  mode="ban"
-                  title="Arena Ban Priority"
-                  enabled={config.autoBanEnabled}
-                  priorityIds={config.banPriority}
-                  onChangePriority={(banPriority) =>
-                    patchConfig({ banPriority })
-                  }
-                  champions={champions}
-                  specialEntry={NO_BAN_ENTRY}
-                  specialDescription="skip banning"
+              <>
+                <PresetsBar
+                  mode="arena"
+                  hasBans
+                  banPriority={config.banPriority}
+                  pickPriority={config.pickPriority}
+                  presets={config.priorityPresets ?? []}
+                  onApplyPreset={handleApplyPreset}
+                  onSavePresets={handleSavePresets}
                 />
+                <div className="flex-1 min-h-0 grid grid-cols-2 gap-6">
+                  <PriorityColumn
+                    mode="ban"
+                    title="Arena Ban Priority"
+                    enabled={config.autoBanEnabled}
+                    priorityIds={config.banPriority}
+                    onChangePriority={(banPriority) =>
+                      patchConfig({ banPriority })
+                    }
+                    champions={champions}
+                    specialEntry={NO_BAN_ENTRY}
+                    specialDescription="skip banning"
+                  />
 
-                <PriorityColumn
-                  mode="pick"
-                  title="Arena Pick Priority"
-                  enabled={config.autoPickEnabled}
-                  priorityIds={config.pickPriority}
-                  onChangePriority={(pickPriority) =>
-                    patchConfig({ pickPriority })
-                  }
-                  champions={champions}
-                  specialEntry={BRAVERY_ENTRY}
-                  specialDescription="random Arena pick"
-                />
-              </div>
+                  <PriorityColumn
+                    mode="pick"
+                    title="Arena Pick Priority"
+                    enabled={config.autoPickEnabled}
+                    priorityIds={config.pickPriority}
+                    onChangePriority={(pickPriority) =>
+                      patchConfig({ pickPriority })
+                    }
+                    champions={champions}
+                    specialEntry={BRAVERY_ENTRY}
+                    specialDescription="random Arena pick"
+                  />
+                </div>
+              </>
             ) : priorityMode === 'aram-mayhem' ? (
-              <div className="flex-1 min-h-0 max-w-[520px] w-full mx-auto flex flex-col">
+              <div className="flex-1 min-h-0 max-w-[520px] w-full mx-auto flex flex-col gap-3">
+                <PresetsBar
+                  mode="aram-mayhem"
+                  hasBans={false}
+                  banPriority={[]}
+                  pickPriority={config.aramMayhemPickPriority}
+                  presets={config.priorityPresets ?? []}
+                  onApplyPreset={handleApplyPreset}
+                  onSavePresets={handleSavePresets}
+                />
                 <PriorityColumn
                   mode="pick"
                   title="ARAM Mayhem Pick (Take) Priority"
@@ -887,7 +1100,16 @@ export const App: React.FC = () => {
                 />
               </div>
             ) : priorityMode === 'aram' ? (
-              <div className="flex-1 min-h-0 max-w-[520px] w-full mx-auto flex flex-col">
+              <div className="flex-1 min-h-0 max-w-[520px] w-full mx-auto flex flex-col gap-3">
+                <PresetsBar
+                  mode="aram"
+                  hasBans={false}
+                  banPriority={[]}
+                  pickPriority={config.aramPickPriority}
+                  presets={config.priorityPresets ?? []}
+                  onApplyPreset={handleApplyPreset}
+                  onSavePresets={handleSavePresets}
+                />
                 <PriorityColumn
                   mode="pick"
                   title="ARAM Pick (Take) Priority"
@@ -903,6 +1125,22 @@ export const App: React.FC = () => {
             ) : (
               /* Ranked Solo/Duo: Primary/Secondary Role Prefs + Role-Specific Ban & Pick */
               <div className="flex-1 min-h-0 flex flex-col gap-3">
+                <PresetsBar
+                  mode="ranked"
+                  role={selectedRankedRole}
+                  hasBans
+                  banPriority={
+                    config.rankedRolePriorities?.[selectedRankedRole]
+                      ?.banPriority ?? []
+                  }
+                  pickPriority={
+                    config.rankedRolePriorities?.[selectedRankedRole]
+                      ?.pickPriority ?? []
+                  }
+                  presets={config.priorityPresets ?? []}
+                  onApplyPreset={handleApplyPreset}
+                  onSavePresets={handleSavePresets}
+                />
                 <div className="px-3.5 py-2.5 rounded-lg border border-[#2a2c33] bg-[#17181c] flex items-center justify-between gap-4 flex-wrap shrink-0">
                   <div className="flex items-center gap-4 flex-wrap">
                     <RoleDropdown

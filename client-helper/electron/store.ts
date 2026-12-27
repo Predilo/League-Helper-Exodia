@@ -6,10 +6,22 @@ import {
   FriendEntry,
   FriendsListSnapshot,
   HelperConfig,
+  PriorityMode,
+  PriorityPreset,
   RANKED_ROLES,
   RankedPositionPreference,
+  RankedRole,
   RankedRolePriorities,
 } from './types';
+
+const VALID_PRIORITY_MODES = new Set<PriorityMode>([
+  'arena',
+  'aram-mayhem',
+  'aram',
+  'ranked',
+]);
+
+const VALID_RANKED_ROLES = new Set<RankedRole>(RANKED_ROLES);
 
 const VALID_POSITION_PREFS = new Set<RankedPositionPreference>([
   'TOP',
@@ -41,6 +53,45 @@ function parseRankedRolePriorities(value: unknown): RankedRolePriorities {
     }
   }
   return base;
+}
+
+function parsePriorityPresets(value: unknown): PriorityPreset[] {
+  if (!Array.isArray(value)) return [];
+  const out: PriorityPreset[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Partial<PriorityPreset>;
+    if (
+      typeof obj.id !== 'string' ||
+      !obj.id ||
+      typeof obj.name !== 'string' ||
+      !obj.name.trim() ||
+      typeof obj.mode !== 'string' ||
+      !VALID_PRIORITY_MODES.has(obj.mode as PriorityMode)
+    ) {
+      continue;
+    }
+    const role =
+      obj.mode === 'ranked' &&
+      typeof obj.role === 'string' &&
+      VALID_RANKED_ROLES.has(obj.role as RankedRole)
+        ? (obj.role as RankedRole)
+        : undefined;
+    if (obj.mode === 'ranked' && !role) continue;
+    out.push({
+      id: obj.id,
+      name: obj.name.trim(),
+      mode: obj.mode as PriorityMode,
+      ...(role ? { role } : {}),
+      banPriority: parseNumberArray(obj.banPriority, []),
+      pickPriority: parseNumberArray(obj.pickPriority, []),
+      createdAt:
+        typeof obj.createdAt === 'string'
+          ? obj.createdAt
+          : new Date().toISOString(),
+    });
+  }
+  return out;
 }
 
 export class ConfigStore {
@@ -98,9 +149,14 @@ export class ConfigStore {
             )
               ? (parsed.rankedSecondaryRole as RankedPositionPreference)
               : DEFAULT_CONFIG.rankedSecondaryRole,
+          soundEnabled:
+            typeof parsed.soundEnabled === 'boolean'
+              ? parsed.soundEnabled
+              : DEFAULT_CONFIG.soundEnabled,
           rankedRolePriorities: parseRankedRolePriorities(
             parsed.rankedRolePriorities
           ),
+          priorityPresets: parsePriorityPresets(parsed.priorityPresets),
           squadMembers: Array.isArray(parsed.squadMembers)
             ? parsed.squadMembers.filter((s): s is string => typeof s === 'string')
             : DEFAULT_CONFIG.squadMembers,

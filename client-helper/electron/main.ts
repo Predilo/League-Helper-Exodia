@@ -25,6 +25,7 @@ let store: ConfigStore;
 let friendsCache: FriendsCacheStore;
 let engine: ArenaAutomationEngine;
 let latestUpdateInfo: UpdateInfo | null = null;
+let checkingUpdates = false;
 
 const isDev =
   !app.isPackaged &&
@@ -62,12 +63,90 @@ function quitApp() {
   app.quit();
 }
 
-async function runUpdateCheck(): Promise<UpdateInfo> {
-  const info = await checkForGitHubUpdate();
+function updateTrayMenu() {
+  if (!tray) return;
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Show Client Tools',
+      click: () => showMainWindow(),
+    },
+    {
+      label: checkingUpdates ? 'Checking for Updates...' : 'Check for Updates',
+      enabled: !checkingUpdates,
+      click: () => {
+        showMainWindow();
+        void runUpdateCheck(true);
+      },
+    },
+    { type: 'separator' },
+    {
+      label: 'Exit Client Tools',
+      click: () => quitApp(),
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+}
+
+function sendAppLog(
+  level: 'info' | 'success' | 'warn' | 'error',
+  message: string
+) {
+  const now = new Date();
+  const timestamp = now.toTimeString().slice(0, 8);
+  mainWindow?.webContents.send('logs:entry', {
+    id: `app-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+    timestamp,
+    level,
+    message,
+  });
+}
+
+async function runUpdateCheck(manual = false): Promise<UpdateInfo> {
+  if (checkingUpdates && latestUpdateInfo) {
+    return latestUpdateInfo;
+  }
+  checkingUpdates = true;
+  updateTrayMenu();
+  if (manual) {
+    mainWindow?.webContents.send('update:status', {
+      state: 'checking',
+      manual: true,
+    });
+    sendAppLog('info', 'Checking for updates...');
+  }
+
+  let info: UpdateInfo;
+  try {
+    info = await checkForGitHubUpdate();
+  } finally {
+    checkingUpdates = false;
+    updateTrayMenu();
+  }
+
   latestUpdateInfo = info;
   if (info.updateAvailable) {
     mainWindow?.webContents.send('update:available', info);
+    sendAppLog(
+      'success',
+      `Update available: Client Tools v${info.latestVersion} (current v${info.currentVersion})`
+    );
+  } else if (manual) {
+    if (info.error) {
+      sendAppLog('warn', `Update check failed: ${info.error}`);
+    } else {
+      sendAppLog(
+        'info',
+        `You're up to date (v${info.currentVersion}).`
+      );
+    }
   }
+
+  mainWindow?.webContents.send('update:status', {
+    state: 'done',
+    manual,
+    info,
+  });
   return info;
 }
 
@@ -79,27 +158,7 @@ function createTray() {
 
   tray = new Tray(trayIcon);
   tray.setToolTip('Client Tools');
-
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: 'Show Client Tools',
-      click: () => showMainWindow(),
-    },
-    {
-      label: 'Check for Updates',
-      click: () => {
-        showMainWindow();
-        void runUpdateCheck();
-      },
-    },
-    { type: 'separator' },
-    {
-      label: 'Exit Client Tools',
-      click: () => quitApp(),
-    },
-  ]);
-
-  tray.setContextMenu(contextMenu);
+  updateTrayMenu();
   tray.on('click', () => showMainWindow());
   tray.on('double-click', () => showMainWindow());
 }
@@ -217,7 +276,7 @@ if (!gotLock) {
       (_event, chatId: string, label?: string) =>
         engine.removeFriend(chatId, label)
     );
-    ipcMain.handle('update:check', () => runUpdateCheck());
+    ipcMain.handle('update:check', () => runUpdateCheck(true));
     ipcMain.handle('update:getInfo', () => latestUpdateInfo);
     ipcMain.handle('update:install', async () => {
       const info = latestUpdateInfo ?? (await runUpdateCheck());

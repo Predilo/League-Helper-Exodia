@@ -5,6 +5,7 @@ import {
   ChampionEntry,
   SPECIAL_CHAMPIONS,
 } from '../types';
+import { playSound } from '../sound';
 
 const BRAVERY_ICON_URL =
   'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-champ-select/global/default/images/champion-grid/bravery-champion-circle.png';
@@ -58,10 +59,14 @@ export const ArenaDraftModal: React.FC<ArenaDraftModalProps> = ({
     try {
       const res = await onSelect(championId);
       if (!res.ok) {
+        playSound('error');
         setError(res.error ?? 'Could not lock in champion.');
         setLockingId(null);
+      } else {
+        playSound('lock');
       }
     } catch {
+      playSound('error');
       setError('Could not lock in champion.');
       setLockingId(null);
     }

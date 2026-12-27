@@ -21,6 +21,16 @@ export interface RolePriorityLists {
 
 export type RankedRolePriorities = Record<RankedRole, RolePriorityLists>;
 
+export interface PriorityPreset {
+  id: string;
+  name: string;
+  mode: PriorityMode;
+  role?: RankedRole;
+  banPriority: number[];
+  pickPriority: number[];
+  createdAt: string;
+}
+
 export const RANKED_ROLES: RankedRole[] = [
   'TOP',
   'JUNGLE',
@@ -47,6 +57,7 @@ export interface HelperConfig {
   randomizePick: boolean;
   openExodiaOnPick: boolean;
   autoPlayAgain: boolean;
+  soundEnabled: boolean;
   arenaOnly: boolean;
   actionDelayMs: number;
   banPriority: number[];
@@ -56,6 +67,7 @@ export interface HelperConfig {
   rankedPrimaryRole: RankedPositionPreference;
   rankedSecondaryRole: RankedPositionPreference;
   rankedRolePriorities: RankedRolePriorities;
+  priorityPresets: PriorityPreset[];
   squadMembers: string[];
   starredFriends: string[];
   autoAcceptInvitesEnabled: boolean;
@@ -142,6 +154,13 @@ export interface UpdateInfo {
   downloadUrl: string | null;
   releaseNotes: string;
   canSelfUpdate: boolean;
+  error?: string;
+}
+
+export interface UpdateCheckStatus {
+  state: 'checking' | 'done';
+  manual: boolean;
+  info?: UpdateInfo;
 }
 
 export interface ArenaDraftOffer {
@@ -212,6 +231,7 @@ export interface ArenaHelperApi {
   onStatusChange: (cb: (status: ClientStatus) => void) => () => void;
   onLog: (cb: (entry: ActivityLogEntry) => void) => () => void;
   onUpdateAvailable: (cb: (info: UpdateInfo) => void) => () => void;
+  onUpdateStatus: (cb: (status: UpdateCheckStatus) => void) => () => void;
   onDraftOffer: (cb: (offer: ArenaDraftOffer | null) => void) => () => void;
   windowMinimize: () => void;
   windowClose: () => void;
