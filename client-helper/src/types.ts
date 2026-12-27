@@ -57,7 +57,6 @@ export interface HelperConfig {
   randomizePick: boolean;
   openExodiaOnPick: boolean;
   autoPlayAgain: boolean;
-  soundEnabled: boolean;
   arenaOnly: boolean;
   actionDelayMs: number;
   banPriority: number[];

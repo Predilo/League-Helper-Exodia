@@ -7,8 +7,6 @@ import {
   Loader2,
   Minus,
   Trash2,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import { fetchChampions } from './ddragon';
@@ -35,7 +33,6 @@ import { PresetsBar } from './components/PresetsBar';
 import { UtilitiesTab } from './components/UtilitiesTab';
 import { FriendsSubTab, FriendsTab } from './components/FriendsTab';
 import { ArenaDraftModal } from './components/ArenaDraftModal';
-import { playSound, setSoundEnabled } from './sound';
 
 type ActiveTab = 'toggles' | 'priority' | 'friends' | 'utilities';
 
@@ -47,7 +44,6 @@ const FALLBACK_CONFIG: HelperConfig = {
   randomizePick: false,
   openExodiaOnPick: false,
   autoPlayAgain: false,
-  soundEnabled: true,
   arenaOnly: true,
   actionDelayMs: 600,
   banPriority: [SPECIAL_CHAMPIONS.NO_BAN],
@@ -224,7 +220,6 @@ export const App: React.FC = () => {
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [draftOffer, setDraftOffer] = useState<ArenaDraftOffer | null>(null);
-  const lastDraftActionIdRef = useRef<number | null>(null);
 
   // Auto-dismiss "up to date" update check banner after 4.5s
   useEffect(() => {
@@ -233,21 +228,13 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [updateCheckBanner]);
 
-  // Sync audio module flag with persisted config
-  useEffect(() => {
-    setSoundEnabled(config.soundEnabled);
-  }, [config.soundEnabled]);
-
   useEffect(() => {
     const api = window.arenaHelper;
     if (api) {
       void api.getConfig().then(setConfig);
       void api.getStatus().then(setStatus);
       void api.getLogs().then(setLogs);
-      void api.getDraftOffer().then((offer) => {
-        lastDraftActionIdRef.current = offer?.actionId ?? null;
-        setDraftOffer(offer);
-      });
+      void api.getDraftOffer().then(setDraftOffer);
       void api.getUpdateInfo().then((info) => {
         if (info?.updateAvailable) setUpdateInfo(info);
       });
@@ -255,26 +242,6 @@ export const App: React.FC = () => {
       const unsubStatus = api.onStatusChange(setStatus);
       const unsubLog = api.onLog((entry) => {
         setLogs((prev) => [entry, ...prev].slice(0, 60));
-        if (entry.level === 'success') {
-          const msg = entry.message;
-          if (
-            msg.includes('Auto-accepted ready check') ||
-            msg.includes('Auto-accepted lobby invite')
-          ) {
-            playSound('accept');
-          } else if (msg.includes('Auto Play Again')) {
-            playSound('playAgain');
-          } else if (msg.startsWith('Banned ')) {
-            playSound('ban');
-          } else if (
-            msg.startsWith('Picked ') ||
-            msg.startsWith('Locked ') ||
-            msg.startsWith('Drafted ') ||
-            msg.includes('from ARAM bench')
-          ) {
-            playSound('lock');
-          }
-        }
       });
       const unsubUpdate = api.onUpdateAvailable((info) => {
         if (info.updateAvailable) {
@@ -316,13 +283,7 @@ export const App: React.FC = () => {
           }
         }
       });
-      const unsubDraft = api.onDraftOffer((offer) => {
-        if (offer && offer.actionId !== lastDraftActionIdRef.current) {
-          playSound('draftOffer');
-        }
-        lastDraftActionIdRef.current = offer?.actionId ?? null;
-        setDraftOffer(offer);
-      });
+      const unsubDraft = api.onDraftOffer(setDraftOffer);
       return () => {
         unsubStatus();
         unsubLog();
@@ -357,15 +318,6 @@ export const App: React.FC = () => {
   const patchConfig = (patch: Partial<HelperConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
     void window.arenaHelper?.updateConfig(patch).then(setConfig);
-  };
-
-  const handleToggleSound = () => {
-    const next = !config.soundEnabled;
-    setSoundEnabled(next);
-    patchConfig({ soundEnabled: next });
-    if (next) {
-      playSound('preset', true);
-    }
   };
 
   const handleApplyPreset = (preset: PriorityPreset) => {
@@ -540,34 +492,8 @@ export const App: React.FC = () => {
           )}
         </div>
 
-        {/* Right: Sound Toggle & Window Controls */}
+        {/* Right: Window Controls */}
         <div className="titlebar-no-drag flex items-center gap-1 justify-self-end">
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            aria-label={
-              config.soundEnabled
-                ? 'Mute sound notifications'
-                : 'Enable sound notifications'
-            }
-            title={
-              config.soundEnabled
-                ? 'Sound notifications on (click to mute)'
-                : 'Sound notifications muted (click to enable)'
-            }
-            className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-              config.soundEnabled
-                ? 'text-[#c89b3c] hover:text-[#e5be67] hover:bg-[#25272c]'
-                : 'text-[#6d717a] hover:text-[#f0e6d2] hover:bg-[#25272c]'
-            }`}
-          >
-            {config.soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5" />
-            ) : (
-              <VolumeX className="w-3.5 h-3.5" />
-            )}
-          </button>
-          <span className="h-3.5 w-px bg-[#2b2d34] mx-0.5 shrink-0" />
           <button
             type="button"
             onClick={() => window.arenaHelper?.windowMinimize()}

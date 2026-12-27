@@ -149,10 +149,6 @@ export class ConfigStore {
             )
               ? (parsed.rankedSecondaryRole as RankedPositionPreference)
               : DEFAULT_CONFIG.rankedSecondaryRole,
-          soundEnabled:
-            typeof parsed.soundEnabled === 'boolean'
-              ? parsed.soundEnabled
-              : DEFAULT_CONFIG.soundEnabled,
           rankedRolePriorities: parseRankedRolePriorities(
             parsed.rankedRolePriorities
           ),

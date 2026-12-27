@@ -60,7 +60,6 @@ export interface HelperConfig {
   randomizePick: boolean;
   openExodiaOnPick: boolean;
   autoPlayAgain: boolean;
-  soundEnabled: boolean;
   /** Only trigger auto-ban and auto-pick in Arena (queueId 1700 / mapId 30) */
   arenaOnly: boolean;
   /** Delay in ms before locking in ban/pick so you have a split-second to react */
@@ -196,7 +195,6 @@ export const DEFAULT_CONFIG: HelperConfig = {
   randomizePick: false,
   openExodiaOnPick: false,
   autoPlayAgain: false,
-  soundEnabled: true,
   arenaOnly: true,
   actionDelayMs: 600,
   banPriority: [SPECIAL_CHAMPIONS.NO_BAN],

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronDown, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { PriorityMode, PriorityPreset, RankedRole } from '../types';
-import { playSound } from '../sound';
 
 interface PresetsBarProps {
   mode: PriorityMode;
@@ -152,7 +151,6 @@ export const PresetsBar: React.FC<PresetsBarProps> = ({
     setSavingNew(false);
     setNameDraft('');
     setNotice(existing ? `Updated "${trimmed}"` : `Saved "${trimmed}"`);
-    playSound('preset');
   };
 
   const handleOverwriteSelected = () => {
@@ -166,7 +164,6 @@ export const PresetsBar: React.FC<PresetsBarProps> = ({
       presets.map((p) => (p.id === selectedPreset.id ? updated : p))
     );
     setNotice(`Updated "${selectedPreset.name}"`);
-    playSound('preset');
   };
 
   const handleApply = (preset: PriorityPreset) => {
@@ -174,7 +171,6 @@ export const PresetsBar: React.FC<PresetsBarProps> = ({
     setLastSelectedId(preset.id);
     setOpen(false);
     setNotice(`Loaded "${preset.name}"`);
-    playSound('preset');
   };
 
   const handleDelete = (preset: PriorityPreset) => {
